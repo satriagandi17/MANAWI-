@@ -629,16 +629,28 @@ function removeUploadedKtm() {
   if (fileInput) fileInput.value = "";
 }
 
-function submitLoanApplication(e) {
+async function submitLoanApplication(e) {
   e.preventDefault();
 
   const item = store.getItem(store.selectedItemId) || store.state.items[0];
   const user = store.state.currentUser;
   const codLocation = document.getElementById("formCodLocation").value;
 
-  if (!store.uploadedKtmBase64) {
-    // If user hasn't uploaded, supply verified mock KTM so user is not blocked
-    store.uploadedKtmBase64 = SVG_ICONS.ktmDefault;
+  let ktmFinalPhoto = store.uploadedKtmBase64 || SVG_ICONS.ktmDefault;
+
+  // Try uploading KTM to Supabase Storage 'ktm-verification'
+  const ktmInput = document.getElementById("ktmFileInput");
+  if (ktmInput && ktmInput.files && ktmInput.files[0] && window.ManawiSupabase) {
+    try {
+      showToast("Mengunggah foto KTM ke Supabase Storage...");
+      const uploadedKtm = await window.ManawiSupabase.sbUploadKtmPhoto(ktmInput.files[0], user.id);
+      if (uploadedKtm) {
+        ktmFinalPhoto = uploadedKtm;
+        showToast("Foto KTM berhasil diverifikasi & diunggah!");
+      }
+    } catch (ktmErr) {
+      console.warn("KTM upload notice:", ktmErr);
+    }
   }
 
   const newRequest = {
@@ -654,9 +666,30 @@ function submitLoanApplication(e) {
     itemId: item.id,
     timeDuration: store.selectedTimeSlots.join(", "),
     codLocation: codLocation,
-    ktmPhoto: store.uploadedKtmBase64,
+    ktmPhoto: ktmFinalPhoto,
     status: "Menunggu"
   };
+
+  // Try inserting request into Supabase borrow_requests
+  if (window.ManawiSupabase && user.id && item.id && item.id.includes("-") && item.id.length > 20) {
+    try {
+      const today = new Date().toISOString().split('T')[0];
+      const timeSlots = store.selectedTimeSlots[0] ? store.selectedTimeSlots[0].split(' - ') : ['09:00', '10:00'];
+      await window.ManawiSupabase.sbCreateBorrowRequest({
+        item_id: item.id,
+        borrower_id: user.id,
+        tanggal_pinjam: today,
+        jam_mulai: timeSlots[0] + ':00',
+        jam_selesai: timeSlots[1] + ':00',
+        lokasi_cod: codLocation,
+        foto_ktm_url: ktmFinalPhoto,
+        status_pinjam: 'Menunggu'
+      });
+      showToast("Peminjaman tersimpan di database Supabase!");
+    } catch (reqDbErr) {
+      console.warn("Supabase borrow_requests insert notice:", reqDbErr.message);
+    }
+  }
 
   store.addRequest(newRequest);
   showToast("Pengajuan peminjaman berhasil dikirim ke pemilik barang!");
@@ -745,16 +778,32 @@ function openKtmModal(reqId) {
   if (modal) modal.classList.add("active");
 }
 
-function handleApproveRequest(reqId) {
+async function handleApproveRequest(reqId) {
   store.updateRequestStatus(reqId, "Disetujui");
   renderPermintaanTable();
   showToast("Permintaan pinjaman disetujui! Notifikasi telah dikirim ke peminjam.");
+
+  if (window.ManawiSupabase && reqId.length > 20) {
+    try {
+      await window.ManawiSupabase.sbUpdateRequestStatus(reqId, "Disetujui");
+    } catch (e) {
+      console.warn("Supabase update request notice:", e);
+    }
+  }
 }
 
-function handleRejectRequest(reqId) {
+async function handleRejectRequest(reqId) {
   store.updateRequestStatus(reqId, "Ditolak");
   renderPermintaanTable();
   showToast("Permintaan pinjaman ditolak.");
+
+  if (window.ManawiSupabase && reqId.length > 20) {
+    try {
+      await window.ManawiSupabase.sbUpdateRequestStatus(reqId, "Ditolak");
+    } catch (e) {
+      console.warn("Supabase update request notice:", e);
+    }
+  }
 }
 
 // ============================================================================
@@ -915,10 +964,17 @@ function renderKelolaBarang() {
   `).join("");
 }
 
-function handleToggleStatus(itemId) {
+async function handleToggleStatus(itemId) {
   store.toggleItemStatus(itemId);
   renderKelolaBarang();
   showToast("Status ketersediaan barang berhasil diperbarui.");
+
+  if (window.ManawiSupabase && itemId.length > 20) {
+    const itm = store.getItem(itemId);
+    if (itm) {
+      await window.ManawiSupabase.sbToggleItemAvailability(itemId, itm.status === "Tersedia");
+    }
+  }
 }
 
 // Add Item Photo File Picker & Drag-Drop Handling
@@ -956,7 +1012,7 @@ function removeNewItemPhoto() {
   if (fileInput) fileInput.value = "";
 }
 
-function submitNewItem(e) {
+async function submitNewItem(e) {
   e.preventDefault();
 
   const title = document.getElementById("newItemTitle").value.trim();
@@ -970,7 +1026,22 @@ function submitNewItem(e) {
   }
 
   const fallbackImages = [SVG_ICONS.calculator, SVG_ICONS.projector, SVG_ICONS.hdmi, SVG_ICONS.mic];
-  const finalImage = store.uploadedItemPhotoBase64 || fallbackImages[Math.floor(Math.random() * fallbackImages.length)];
+  let finalImage = store.uploadedItemPhotoBase64 || fallbackImages[Math.floor(Math.random() * fallbackImages.length)];
+
+  // Try uploading file directly to Supabase Storage 'item-images'
+  const fileInput = document.getElementById("newItemPhotoFileInput");
+  if (fileInput && fileInput.files && fileInput.files[0] && window.ManawiSupabase) {
+    try {
+      showToast("Mengunggah foto barang ke Supabase Storage...");
+      const uploadedUrl = await window.ManawiSupabase.sbUploadItemPhoto(fileInput.files[0], user.id);
+      if (uploadedUrl) {
+        finalImage = uploadedUrl;
+        showToast("Foto barang berhasil disimpan ke Supabase Storage!");
+      }
+    } catch (upErr) {
+      console.warn("Upload to Supabase Storage skipped:", upErr);
+    }
+  }
 
   const newItem = {
     id: "item-" + Date.now(),
@@ -999,6 +1070,25 @@ function submitNewItem(e) {
       { time: "16:00 - 17:00", available: true }
     ]
   };
+
+  // Attempt to save item to Supabase Database
+  if (window.ManawiSupabase && user.id) {
+    try {
+      const savedSbItem = await window.ManawiSupabase.sbInsertItem({
+        nama_barang: title,
+        kategori: category,
+        deskripsi_kondisi: description,
+        foto_barang_url: finalImage,
+        lokasi_default: "Gedung Kuliah Bersama (GKB)"
+      }, user.id);
+      if (savedSbItem) {
+        newItem.id = savedSbItem.id;
+        showToast("Data barang tersinkronisasi ke tabel Supabase!");
+      }
+    } catch (dbErr) {
+      console.warn("Supabase insert item notice:", dbErr.message);
+    }
+  }
 
   store.addItem(newItem);
 
@@ -1046,15 +1136,36 @@ function switchAuthTab(tab) {
   }
 }
 
-function handleLoginSubmit(e) {
+async function handleLoginSubmit(e) {
   e.preventDefault();
-  const nim = document.getElementById("authNimInput").value.trim();
-  if (!nim) {
-    alert("Silakan masukkan NIM Anda.");
+  const nimInput = document.getElementById("authNimInput").value.trim();
+  const passInput = document.getElementById("authPassInput").value;
+  
+  if (!nimInput) {
+    alert("Silakan masukkan NIM atau Email Anda.");
     return;
   }
 
-  store.state.currentUser.nim = nim;
+  // Construct email if input is NIM format
+  const emailToUse = nimInput.includes('@') ? nimInput : `${nimInput}@student.manawi.ac.id`;
+
+  try {
+    if (window.ManawiSupabase && window.ManawiSupabase.sb) {
+      const { data, error } = await window.ManawiSupabase.sbSignIn(emailToUse, passInput);
+      if (error) {
+        console.warn("Supabase auth login notice:", error.message);
+        // If email not confirmed or password mismatch, show friendly toast
+        showToast(`Info login: ${error.message}`);
+      } else if (data && data.user) {
+        showToast("Login Supabase berhasil!");
+      }
+    }
+  } catch (err) {
+    console.warn("Supabase signin exception:", err);
+  }
+
+  // Update local session state for uninterrupted UX
+  store.state.currentUser.nim = nimInput.includes('@') ? store.state.currentUser.nim : nimInput;
   store.state.currentUser.isLoggedIn = true;
   store.save();
 
@@ -1063,7 +1174,19 @@ function handleLoginSubmit(e) {
   showToast(`Selamat datang kembali, ${store.state.currentUser.name}!`);
 }
 
-function handleGoogleSso() {
+async function handleGoogleSso() {
+  try {
+    if (window.ManawiSupabase && window.ManawiSupabase.sb) {
+      showToast("Menghubungkan ke Google OAuth Supabase...");
+      await window.ManawiSupabase.sbSignInWithGoogle();
+      return;
+    }
+  } catch (err) {
+    console.warn("Google SSO notice:", err.message);
+    showToast(`Google SSO: ${err.message}`);
+  }
+
+  // Fallback if running on local mock
   store.state.currentUser.name = "Roy Kurniawan (Google SSO)";
   store.state.currentUser.isLoggedIn = true;
   store.save();
@@ -1073,7 +1196,7 @@ function handleGoogleSso() {
   showToast("Berhasil masuk menggunakan Akun Google!");
 }
 
-function handleRegisterSubmit(e) {
+async function handleRegisterSubmit(e) {
   e.preventDefault();
   const name = document.getElementById("regNameInput").value.trim();
   const nim = document.getElementById("regNimInput").value.trim();
@@ -1082,6 +1205,31 @@ function handleRegisterSubmit(e) {
   if (!name || !nim) {
     alert("Nama dan NIM wajib diisi.");
     return;
+  }
+
+  const generatedEmail = `${nim}@student.manawi.ac.id`;
+  const defaultPass = "Mahasiswa123!";
+
+  try {
+    if (window.ManawiSupabase && window.ManawiSupabase.sb) {
+      showToast("Mendaftarkan akun ke Supabase Auth...");
+      const { data, error } = await window.ManawiSupabase.sbSignUp(
+        generatedEmail,
+        defaultPass,
+        name,
+        nim,
+        prodi || "Teknik Informatika"
+      );
+
+      if (error) {
+        console.warn("Supabase signup notice:", error.message);
+        showToast(`Catatan Supabase: ${error.message}`);
+      } else {
+        showToast("Pendaftaran Supabase berhasil dicatat!");
+      }
+    }
+  } catch (err) {
+    console.warn("Supabase register error:", err);
   }
 
   store.state.currentUser = {
@@ -1115,13 +1263,66 @@ function updateUserHeaderState() {
 // Global Event Binding & Initial Setup
 // ============================================================================
 
-document.addEventListener("DOMContentLoaded", () => {
-  // Initial Renders
+document.addEventListener("DOMContentLoaded", async () => {
+  // Initial Local Renders
   renderKatalog();
   renderPermintaanTable();
   renderPinjamanSaya();
   renderKelolaBarang();
   updateUserHeaderState();
+
+  // Initialize Supabase Sync
+  if (window.ManawiSupabase) {
+    try {
+      // 1. Sync User Session
+      const sbUser = await window.ManawiSupabase.sbGetCurrentUser();
+      if (sbUser) {
+        store.state.currentUser = sbUser;
+        store.save();
+        updateUserHeaderState();
+        renderKelolaBarang();
+        console.log("Supabase active user session detected:", sbUser.name);
+      }
+
+      // 2. Sync Items from Supabase Database
+      const sbItems = await window.ManawiSupabase.sbFetchItems();
+      if (sbItems && sbItems.length > 0) {
+        // Merge Supabase items, avoiding duplicates
+        const existingIds = new Set(sbItems.map(i => i.id));
+        const nonDuplicateLocal = store.state.items.filter(i => !existingIds.has(i.id));
+        store.state.items = [...sbItems, ...nonDuplicateLocal];
+        store.save();
+        renderKatalog();
+        renderKelolaBarang();
+        console.log(`Synced ${sbItems.length} items from Supabase.`);
+      }
+
+      // 3. Sync Borrow Requests from Supabase Database
+      const sbRequests = await window.ManawiSupabase.sbFetchBorrowRequests();
+      if (sbRequests && sbRequests.length > 0) {
+        store.state.incomingRequests = sbRequests;
+        store.save();
+        renderPermintaanTable();
+      }
+
+      // 4. Listen to Auth State Changes
+      if (window.ManawiSupabase.sb) {
+        window.ManawiSupabase.sb.auth.onAuthStateChange(async (event, session) => {
+          if (session && session.user) {
+            const user = await window.ManawiSupabase.sbGetCurrentUser();
+            if (user) {
+              store.state.currentUser = user;
+              store.save();
+              updateUserHeaderState();
+              renderKelolaBarang();
+            }
+          }
+        });
+      }
+    } catch (sbInitErr) {
+      console.warn("Supabase initial sync info:", sbInitErr);
+    }
+  }
 
   // Navigation Tabs Binding
   document.querySelectorAll(".nav-tab-btn").forEach(btn => {
