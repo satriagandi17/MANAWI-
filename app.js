@@ -1,0 +1,1231 @@
+/**
+ * MANAWI — Sistem Peminjaman Barang Komunitas Mahasiswa
+ * Core Application Engine & Reactive State Store
+ * Follows Airbnb Style Reference (DESIGN.md) & PRD Specifications
+ */
+
+// ============================================================================
+// Initial Mock Data & SVG Visual Assets
+// ============================================================================
+
+const SVG_ICONS = {
+  calculator: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="80" y="60" width="240" height="280" rx="24" fill="%23222222"/><rect x="110" y="90" width="180" height="60" rx="8" fill="%2394a3b8"/><text x="270" y="132" font-family="monospace" font-size="28" font-weight="bold" fill="%230f172a" text-anchor="end">84.000</text><circle cx="130" cy="190" r="14" fill="%23ff385c"/><circle cx="180" cy="190" r="14" fill="%23475569"/><circle cx="230" cy="190" r="14" fill="%23475569"/><circle cx="270" cy="190" r="14" fill="%233b82f6"/><circle cx="130" cy="240" r="14" fill="%23475569"/><circle cx="180" cy="240" r="14" fill="%23475569"/><circle cx="230" cy="240" r="14" fill="%23475569"/><circle cx="270" cy="240" r="14" fill="%233b82f6"/><circle cx="130" cy="290" r="14" fill="%23475569"/><circle cx="180" cy="290" r="14" fill="%23475569"/><circle cx="230" cy="290" r="14" fill="%2310b981"/><circle cx="270" cy="290" r="14" fill="%2310b981"/></svg>`,
+  projector: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="60" y="130" width="280" height="130" rx="16" fill="%23ffffff" stroke="%23ebebeb" stroke-width="4"/><circle cx="130" cy="195" r="45" fill="%23222222"/><circle cx="130" cy="195" r="32" fill="%2338bdf8"/><circle cx="130" cy="195" r="16" fill="%230284c7"/><rect x="220" y="170" width="90" height="12" rx="4" fill="%23cbd5e1"/><rect x="220" y="195" width="60" height="12" rx="4" fill="%23cbd5e1"/><line x1="80" y1="260" x2="70" y2="280" stroke="%23222222" stroke-width="8" stroke-linecap="round"/><line x1="320" y1="260" x2="330" y2="280" stroke="%23222222" stroke-width="8" stroke-linecap="round"/></svg>`,
+  hdmi: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><path d="M80 180 C 120 80, 280 80, 320 180 C 340 240, 260 320, 160 300" fill="none" stroke="%23222222" stroke-width="18" stroke-linecap="round"/><rect x="60" y="160" width="50" height="35" rx="6" fill="%23475569"/><rect x="40" y="170" width="20" height="16" rx="2" fill="%23eab308"/><text x="200" y="220" font-family="sans-serif" font-weight="bold" font-size="24" fill="%23ff385c" text-anchor="middle">4K ULTRA HD</text></svg>`,
+  camera: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="70" y="120" width="260" height="180" rx="20" fill="%23222222"/><rect x="100" y="90" width="70" height="30" rx="6" fill="%23334155"/><circle cx="220" cy="210" r="60" fill="%230f172a" stroke="%23475569" stroke-width="6"/><circle cx="220" cy="210" r="38" fill="%23ff385c"/><circle cx="205" cy="195" r="12" fill="%23ffffff" opacity="0.8"/></svg>`,
+  labcoat: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><path d="M120 100 L200 170 L280 100 L320 340 L80 340 Z" fill="%23ffffff" stroke="%23cbd5e1" stroke-width="4"/><line x1="200" y1="170" x2="200" y2="340" stroke="%2394a3b8" stroke-width="3" stroke-dasharray="6,6"/><circle cx="160" cy="110" r="26" fill="%2338bdf8" opacity="0.6"/><circle cx="240" cy="110" r="26" fill="%2338bdf8" opacity="0.6"/><line x1="186" y1="110" x2="214" y2="110" stroke="%23222222" stroke-width="4"/></svg>`,
+  mic: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="150" y="90" width="100" height="150" rx="16" fill="%23222222"/><circle cx="200" cy="150" r="24" fill="%23ff385c"/><rect x="180" y="240" width="40" height="40" fill="%23475569"/><circle cx="200" cy="300" r="18" fill="%23222222"/><path d="M170 330 C 170 360, 230 360, 230 330" fill="none" stroke="%23222222" stroke-width="6"/></svg>`,
+  ktmDefault: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="500" height="320" viewBox="0 0 500 320" fill="%23ffffff"><rect width="500" height="320" rx="16" fill="%231e293b"/><rect x="20" y="20" width="460" height="60" rx="8" fill="%23ff385c"/><text x="40" y="56" font-family="sans-serif" font-weight="bold" font-size="20" fill="%23ffffff">KARTU TANDA MAHASISWA</text><rect x="40" y="110" width="110" height="140" rx="8" fill="%23cbd5e1"/><circle cx="95" cy="160" r="35" fill="%2364748b"/><path d="M55 235 C55 200, 135 200, 135 235 Z" fill="%2364748b"/><text x="180" y="140" font-family="sans-serif" font-weight="bold" font-size="16" fill="%23ffffff">Ahmad Farhan</text><text x="180" y="170" font-family="sans-serif" font-size="14" fill="%2394a3b8">NIM: 230411100055</text><text x="180" y="200" font-family="sans-serif" font-size="14" fill="%2394a3b8">Teknik Industri</text><text x="180" y="230" font-family="sans-serif" font-weight="bold" font-size="12" fill="%2310b981">VERIFIED STUDENT ID</text></svg>`
+};
+
+const DEFAULT_STATE = {
+  currentUser: {
+    name: "Roy Kurniawan",
+    nim: "230411100089",
+    prodi: "Teknik Informatika",
+    rating: 4.9,
+    onTimeRate: "98%",
+    avatar: "RK",
+    isLoggedIn: true
+  },
+  items: [
+    {
+      id: "item-1",
+      title: "Kalkulator Ilmiah TI-84 Plus CE",
+      category: "Alat Tulis/Hitung",
+      status: "Tersedia",
+      isFavorite: true,
+      owner: {
+        name: "Sarah Amalia",
+        nim: "220411100012",
+        prodi: "Sistem Informasi",
+        rating: 4.9,
+        reviews: 24
+      },
+      image: SVG_ICONS.calculator,
+      description: "Kalkulator grafik Texas Instruments TI-84 Plus CE dengan layar warna beresolusi tinggi. Sangat cocok untuk praktikum Statistika, Kalkulus, dan persiapan Ujian Akhir Semester. Baterai awet dan sudah include kabel charger.",
+      locationDefault: "Gedung Kuliah Bersama (GKB) Lt. 2",
+      slots: [
+        { time: "08:00 - 09:00", available: true },
+        { time: "09:00 - 10:00", available: true },
+        { time: "10:00 - 11:00", available: false },
+        { time: "11:00 - 12:00", available: false },
+        { time: "13:00 - 14:00", available: true },
+        { time: "14:00 - 15:00", available: true },
+        { time: "15:00 - 16:00", available: true },
+        { time: "16:00 - 17:00", available: true }
+      ]
+    },
+    {
+      id: "item-2",
+      title: "Proyektor Mini Epson EB-E500 3300 Lumens",
+      category: "Multimedia",
+      status: "Tersedia",
+      isFavorite: false,
+      owner: {
+        name: "Dimas Pratama",
+        nim: "210411100045",
+        prodi: "Teknik Elektro",
+        rating: 5.0,
+        reviews: 31
+      },
+      image: SVG_ICONS.projector,
+      description: "Proyektor Epson 3300 Lumens tajam dan jernih untuk ruang kelas maupun auditorium kecil. Termasuk tas jinjing, kabel power 3 meter, dan remote control. Siap pakai untuk presentasi tugas akhir.",
+      locationDefault: "Lobby Perpustakaan Pusat",
+      slots: [
+        { time: "08:00 - 09:00", available: false },
+        { time: "09:00 - 10:00", available: true },
+        { time: "10:00 - 11:00", available: true },
+        { time: "11:00 - 12:00", available: true },
+        { time: "13:00 - 14:00", available: true },
+        { time: "14:00 - 15:00", available: true },
+        { time: "15:00 - 16:00", available: false },
+        { time: "16:00 - 17:00", available: true }
+      ]
+    },
+    {
+      id: "item-3",
+      title: "Kabel HDMI 5m Ugreen Ultra HD 4K",
+      category: "Kabel & Adapter",
+      status: "Tersedia",
+      isFavorite: true,
+      owner: {
+        name: "Roy Kurniawan",
+        nim: "230411100089",
+        prodi: "Teknik Informatika",
+        rating: 4.9,
+        reviews: 18
+      },
+      image: SVG_ICONS.hdmi,
+      description: "Kabel HDMI braided nilon tebal 5 meter Ugreen. Mendukung refresh rate tinggi dan resolusi hingga 4K 60Hz. Sangat fleksibel untuk menghubungkan laptop ke proyektor kelas yang jauh.",
+      locationDefault: "Kantin Fakultas Teknik",
+      slots: [
+        { time: "08:00 - 09:00", available: true },
+        { time: "09:00 - 10:00", available: true },
+        { time: "10:00 - 11:00", available: true },
+        { time: "11:00 - 12:00", available: true },
+        { time: "13:00 - 14:00", available: true },
+        { time: "14:00 - 15:00", available: true },
+        { time: "15:00 - 16:00", available: true },
+        { time: "16:00 - 17:00", available: true }
+      ]
+    },
+    {
+      id: "item-4",
+      title: "Sony Alpha A6400 Mirrorless + Lens 16-50mm",
+      category: "Multimedia",
+      status: "Dipinjam",
+      isFavorite: false,
+      owner: {
+        name: "Naufal Dzaki",
+        nim: "220411100099",
+        prodi: "Desain Komunikasi Visual",
+        rating: 4.8,
+        reviews: 42
+      },
+      image: SVG_ICONS.camera,
+      description: "Kamera mirrorless Sony A6400 autofocus super cepat untuk dokumentasi kepanitiaan, konten video, atau liputan organisasi mahasiswa. Termasuk SD Card 64GB Sandisk Extreme Pro dan 2 baterai cadangan.",
+      locationDefault: "Gedung UKM / Student Center",
+      slots: [
+        { time: "08:00 - 09:00", available: false },
+        { time: "09:00 - 10:00", available: false },
+        { time: "10:00 - 11:00", available: false },
+        { time: "11:00 - 12:00", available: false },
+        { time: "13:00 - 14:00", available: false },
+        { time: "14:00 - 15:00", available: false },
+        { time: "15:00 - 16:00", available: false },
+        { time: "16:00 - 17:00", available: false }
+      ]
+    },
+    {
+      id: "item-5",
+      title: "Jas Lab Kimia Putih (Size L) & Safety Goggles",
+      category: "Laboratorium",
+      status: "Tersedia",
+      isFavorite: false,
+      owner: {
+        name: "Anisa Putri",
+        nim: "230411100034",
+        prodi: "Teknik Kimia",
+        rating: 4.9,
+        reviews: 15
+      },
+      image: SVG_ICONS.labcoat,
+      description: "Jas laboratorium katun tebal standar K3 ukuran L (bersih, sudah dicuci & disetrika rapi) lengkap dengan kacamata pelindung (safety goggles anti-fog). Wajib untuk praktikum kimia dan biologi.",
+      locationDefault: "Depan Lab Kimia Dasar",
+      slots: [
+        { time: "08:00 - 09:00", available: true },
+        { time: "09:00 - 10:00", available: true },
+        { time: "10:00 - 11:00", available: true },
+        { time: "11:00 - 12:00", available: true },
+        { time: "13:00 - 14:00", available: true },
+        { time: "14:00 - 15:00", available: true },
+        { time: "15:00 - 16:00", available: true },
+        { time: "16:00 - 17:00", available: true }
+      ]
+    },
+    {
+      id: "item-6",
+      title: "Mic Wireless Lavalier Boya BY-V20 Type-C",
+      category: "Elektronik",
+      status: "Tersedia",
+      isFavorite: false,
+      owner: {
+        name: "Roy Kurniawan",
+        nim: "230411100089",
+        prodi: "Teknik Informatika",
+        rating: 4.9,
+        reviews: 18
+      },
+      image: SVG_ICONS.mic,
+      description: "Mikrofon wireless clip-on Boya Type-C dual transmitter. Jernih dengan noise cancellation aktif. Sangat bagus untuk rekaman presentasi video tugas atau podcast mahasiswa.",
+      locationDefault: "Gedung Kuliah Bersama (GKB) Lt. 1",
+      slots: [
+        { time: "08:00 - 09:00", available: true },
+        { time: "09:00 - 10:00", available: true },
+        { time: "10:00 - 11:00", available: true },
+        { time: "11:00 - 12:00", available: true },
+        { time: "13:00 - 14:00", available: true },
+        { time: "14:00 - 15:00", available: true },
+        { time: "15:00 - 16:00", available: true },
+        { time: "16:00 - 17:00", available: true }
+      ]
+    }
+  ],
+  incomingRequests: [
+    {
+      id: "req-1",
+      borrower: {
+        name: "Ahmad Farhan",
+        nim: "230411100055",
+        prodi: "Teknik Industri",
+        rating: 4.9,
+        onTimeRate: "99%"
+      },
+      itemTitle: "Kabel HDMI 5m Ugreen Ultra HD",
+      itemId: "item-3",
+      timeDuration: "09:00 - 12:00 (3 Jam)",
+      codLocation: "Gedung Kuliah Bersama (GKB) Lt. 2",
+      ktmPhoto: SVG_ICONS.ktmDefault,
+      status: "Menunggu"
+    },
+    {
+      id: "req-2",
+      borrower: {
+        name: "Clarissa Maharani",
+        nim: "220411100112",
+        prodi: "Manajemen Bisnis",
+        rating: 4.8,
+        onTimeRate: "95%"
+      },
+      itemTitle: "Mic Wireless Lavalier Boya",
+      itemId: "item-6",
+      timeDuration: "13:00 - 15:00 (2 Jam)",
+      codLocation: "Kantin Fakultas Teknik",
+      ktmPhoto: SVG_ICONS.ktmDefault,
+      status: "Menunggu"
+    }
+  ],
+  activeLoan: {
+    itemTitle: "Proyektor Mini Epson EB-E500 3300 Lumens",
+    ownerName: "Dimas Pratama",
+    ownerPhone: "0812-3456-7890",
+    returnLocation: "Lobby Perpustakaan Pusat",
+    remainingSeconds: 3560, // 59 menit 20 detik (otomatis memicu banner pengingat < 1 jam)
+    step: 2 // 1: Disetujui, 2: Sedang Dipinjam, 3: Selesai & Beri Rating
+  }
+};
+
+// ============================================================================
+// State Manager with LocalStorage Persistence (Zero Data Loss)
+// ============================================================================
+
+class AppStore {
+  constructor() {
+    const saved = localStorage.getItem("MANAWI_STATE_V1");
+    if (saved) {
+      try {
+        this.state = JSON.parse(saved);
+      } catch (e) {
+        console.warn("Failed to parse local storage, resetting to default.", e);
+        this.state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    } else {
+      this.state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      this.save();
+    }
+
+    this.selectedItemId = "item-1";
+    this.selectedTimeSlots = ["09:00 - 10:00"];
+    this.uploadedKtmBase64 = null;
+    this.uploadedItemPhotoBase64 = null;
+    this.currentCategoryFilter = "Semua";
+    this.searchQuery = "";
+  }
+
+  save() {
+    localStorage.setItem("MANAWI_STATE_V1", JSON.stringify(this.state));
+  }
+
+  getItem(id) {
+    return this.state.items.find(i => i.id === id);
+  }
+
+  toggleFavorite(id) {
+    const itm = this.getItem(id);
+    if (itm) {
+      itm.isFavorite = !itm.isFavorite;
+      this.save();
+    }
+  }
+
+  toggleItemStatus(id) {
+    const itm = this.getItem(id);
+    if (itm) {
+      itm.status = (itm.status === "Tersedia") ? "Tidak Tersedia" : "Tersedia";
+      this.save();
+    }
+  }
+
+  addItem(newItem) {
+    this.state.items.unshift(newItem);
+    this.save();
+  }
+
+  addRequest(req) {
+    this.state.incomingRequests.unshift(req);
+    this.save();
+  }
+
+  updateRequestStatus(id, newStatus) {
+    const req = this.state.incomingRequests.find(r => r.id === id);
+    if (req) {
+      req.status = newStatus;
+      this.save();
+    }
+  }
+}
+
+const store = new AppStore();
+
+// ============================================================================
+// Navigation & Screen Controller
+// ============================================================================
+
+function switchScreen(screenId) {
+  document.querySelectorAll(".screen-view").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".nav-tab-btn").forEach(b => b.classList.remove("active"));
+
+  const target = document.getElementById(screenId);
+  if (target) {
+    target.classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Highlight matching tab if applicable
+  const matchingTab = document.querySelector(`.nav-tab-btn[data-screen="${screenId}"]`);
+  if (matchingTab) {
+    matchingTab.classList.add("active");
+  }
+
+  // Trigger screen-specific render
+  if (screenId === "screen-katalog") renderKatalog();
+  if (screenId === "screen-detail") renderDetail();
+  if (screenId === "screen-pinjam-form") renderPinjamForm();
+  if (screenId === "screen-permintaan") renderPermintaanTable();
+  if (screenId === "screen-pinjaman-saya") renderPinjamanSaya();
+  if (screenId === "screen-kelola-barang") renderKelolaBarang();
+}
+
+// ============================================================================
+// Toast Notification Utility
+// ============================================================================
+
+function showToast(message) {
+  const container = document.getElementById("toastContainer");
+  if (!container) return;
+
+  const toast = document.createElement("div");
+  toast.className = "toast-msg";
+  toast.innerHTML = `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff385c" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <span>${message}</span>
+  `;
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+    toast.style.opacity = "0";
+    toast.style.transform = "translateX(50px)";
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+
+// ============================================================================
+// Layar 1 & 2: Katalog Rendering
+// ============================================================================
+
+function renderKatalog() {
+  const grid = document.getElementById("katalogGrid");
+  if (!grid) return;
+
+  let items = store.state.items;
+
+  // Apply category filter
+  if (store.currentCategoryFilter && store.currentCategoryFilter !== "Semua") {
+    items = items.filter(i => i.category === store.currentCategoryFilter);
+  }
+
+  // Apply search query
+  if (store.searchQuery.trim()) {
+    const q = store.searchQuery.toLowerCase();
+    items = items.filter(i => 
+      i.title.toLowerCase().includes(q) || 
+      i.category.toLowerCase().includes(q) ||
+      i.owner.name.toLowerCase().includes(q)
+    );
+  }
+
+  if (items.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column: 1 / -1; padding: 48px; text-align: center; color: var(--color-foggy);">
+        <p style="font-size: 16px; font-weight: 500; margin-bottom: 8px;">Tidak ada barang yang cocok dengan kriteria pencarian.</p>
+        <button class="btn-card-action" onclick="resetSearch()">Reset Filter</button>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = items.map(item => `
+    <div class="listing-card" onclick="openItemDetail('${item.id}')">
+      <div class="listing-image-container">
+        <img class="listing-image" src="${item.image}" alt="${item.title}" loading="lazy" />
+        
+        <div class="badge-favorite">Tamu Favorit</div>
+        
+        <div class="badge-status ${item.status === 'Tersedia' ? 'available' : 'borrowed'}">
+          ${item.status.toUpperCase()}
+        </div>
+
+        <button class="btn-wishlist ${item.isFavorite ? 'active' : ''}" 
+                onclick="event.stopPropagation(); toggleWishlist('${item.id}')" 
+                title="Simpan ke Wishlist">
+          <svg viewBox="0 0 32 32" fill="${item.isFavorite ? 'var(--color-rausch)' : 'none'}" stroke="currentColor" stroke-width="2.5">
+            <path d="M16 28 C16 28 3 20.5 3 11.5 C3 7.5 6 4.5 10 4.5 C12.5 4.5 14.8 5.8 16 8 C17.2 5.8 19.5 4.5 22 4.5 C26 4.5 29 7.5 29 11.5 C29 20.5 16 28 16 28 Z" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="listing-info">
+        <div class="listing-header-row">
+          <h4 class="listing-title" title="${item.title}">${item.title}</h4>
+          <span class="listing-rating">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            ${item.owner.rating}
+          </span>
+        </div>
+
+        <p class="listing-owner">${item.owner.name} · ${item.owner.prodi}</p>
+        <p class="listing-time-slot">${item.category}</p>
+
+        <div class="listing-footer-action">
+          <span style="font-weight: 600; color: var(--color-hof);">Gratis Pinjam</span>
+          <span class="btn-card-action">Lihat Jadwal &rarr;</span>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  const landingGrid = document.getElementById("landingPreviewGrid");
+  if (landingGrid) {
+    landingGrid.innerHTML = grid.innerHTML;
+  }
+}
+
+function openItemDetail(id) {
+  store.selectedItemId = id;
+  switchScreen("screen-detail");
+}
+
+function toggleWishlist(id) {
+  store.toggleFavorite(id);
+  renderKatalog();
+  showToast("Daftar Wishlist diperbarui.");
+}
+
+function resetSearch() {
+  store.currentCategoryFilter = "Semua";
+  store.searchQuery = "";
+  const searchInput = document.getElementById("searchBarKeyword");
+  if (searchInput) searchInput.value = "";
+  document.querySelectorAll(".category-pill-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.category === "Semua");
+  });
+  renderKatalog();
+}
+
+// ============================================================================
+// Layar 3: Detail Barang & Interaktif Jadwal Slot Waktu
+// ============================================================================
+
+function renderDetail() {
+  const item = store.getItem(store.selectedItemId) || store.state.items[0];
+  const container = document.getElementById("detailViewContainer");
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="detail-container">
+      <div class="detail-gallery">
+        <div class="detail-main-img-box">
+          <img class="detail-main-img" src="${item.image}" alt="${item.title}" />
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <div style="flex: 1; height: 70px; border-radius: 8px; overflow: hidden; background: #e2e8f0; border: 2px solid var(--color-hof);">
+            <img src="${item.image}" style="width: 100%; height: 100%; object-fit: cover;" />
+          </div>
+          <div style="flex: 1; height: 70px; border-radius: 8px; background: var(--color-faint); border: 1px dashed var(--color-bebe); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--color-foggy);">
+            Kondisi Terverifikasi
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-info-pane">
+        <span class="detail-category-badge">${item.category}</span>
+        <h2 class="detail-title">${item.title}</h2>
+
+        <div class="detail-owner-card">
+          <div class="owner-meta">
+            <div class="owner-avatar-lg">${item.owner.name.split(' ').map(n=>n[0]).join('')}</div>
+            <div>
+              <div class="owner-name">${item.owner.name}</div>
+              <div class="owner-sub">${item.owner.prodi} · NIM ${item.owner.nim}</div>
+            </div>
+          </div>
+          <div class="owner-rating-tag">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>${item.owner.rating} (${item.owner.reviews} ulasan)</span>
+          </div>
+        </div>
+
+        <div class="detail-desc-box">
+          <h4 class="detail-desc-title">Deskripsi Kondisi Barang:</h4>
+          <p class="detail-desc-text">${item.description}</p>
+        </div>
+
+        <div class="schedule-picker-section">
+          <div class="schedule-picker-header">
+            <h4>Jadwal Ketersediaan Hari Ini:</h4>
+            <div class="slot-legend">
+              <span class="slot-legend-item"><span class="legend-dot available"></span> Kosong</span>
+              <span class="slot-legend-item"><span class="legend-dot selected"></span> Dipilih</span>
+              <span class="slot-legend-item"><span class="legend-dot booked"></span> Terpakai</span>
+            </div>
+          </div>
+
+          <div class="time-slots-grid" id="detailTimeSlotsGrid">
+            ${item.slots.map(slot => {
+              const isSelected = store.selectedTimeSlots.includes(slot.time);
+              return `
+                <button type="button" 
+                        class="time-slot-btn ${slot.available ? (isSelected ? 'selected' : '') : 'booked'}" 
+                        ${!slot.available ? 'disabled' : ''} 
+                        onclick="toggleSelectSlot('${slot.time}')">
+                  ${slot.time}
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <button class="btn-primary-action" id="btnAjukanPinjam" onclick="goToLoanForm()">
+          Ajukan Peminjaman di Jam Ini (${store.selectedTimeSlots.length} Jam Dipilih)
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function toggleSelectSlot(slotTime) {
+  if (store.selectedTimeSlots.includes(slotTime)) {
+    store.selectedTimeSlots = store.selectedTimeSlots.filter(t => t !== slotTime);
+  } else {
+    store.selectedTimeSlots.push(slotTime);
+  }
+  renderDetail();
+}
+
+function goToLoanForm() {
+  if (store.selectedTimeSlots.length === 0) {
+    alert("Silakan pilih minimal satu slot waktu peminjaman.");
+    return;
+  }
+  switchScreen("screen-pinjam-form");
+}
+
+// ============================================================================
+// Layar 4: Formulir Peminjaman & Upload Foto KTM
+// ============================================================================
+
+function renderPinjamForm() {
+  const item = store.getItem(store.selectedItemId) || store.state.items[0];
+  const user = store.state.currentUser;
+
+  const borrowerNameEl = document.getElementById("formBorrowerName");
+  const borrowerNimEl = document.getElementById("formBorrowerNim");
+  const borrowerProdiEl = document.getElementById("formBorrowerProdi");
+  const formItemTitleEl = document.getElementById("formItemTitle");
+  const formTimeSlotsEl = document.getElementById("formTimeSlots");
+
+  if (borrowerNameEl) borrowerNameEl.value = user.name;
+  if (borrowerNimEl) borrowerNimEl.value = user.nim;
+  if (borrowerProdiEl) borrowerProdiEl.value = user.prodi;
+  if (formItemTitleEl) formItemTitleEl.value = item.title;
+  if (formTimeSlotsEl) formTimeSlotsEl.value = store.selectedTimeSlots.join(", ");
+
+  // Reset or show preview if already selected
+  const previewBox = document.getElementById("ktmPreviewBox");
+  const previewImg = document.getElementById("ktmPreviewImg");
+  const dropzonePrompt = document.getElementById("ktmDropzonePrompt");
+
+  if (store.uploadedKtmBase64 && previewBox && previewImg) {
+    previewImg.src = store.uploadedKtmBase64;
+    previewBox.style.display = "block";
+    if (dropzonePrompt) dropzonePrompt.style.display = "none";
+  }
+}
+
+function handleKtmFileUpload(file) {
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    alert("Mohon pilih file gambar (JPG, PNG, atau WebP).");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    store.uploadedKtmBase64 = e.target.result;
+    const previewBox = document.getElementById("ktmPreviewBox");
+    const previewImg = document.getElementById("ktmPreviewImg");
+    const dropzonePrompt = document.getElementById("ktmDropzonePrompt");
+
+    if (previewBox && previewImg) {
+      previewImg.src = e.target.result;
+      previewBox.style.display = "block";
+      if (dropzonePrompt) dropzonePrompt.style.display = "none";
+    }
+    showToast("Foto KTM berhasil dimuat.");
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeUploadedKtm() {
+  store.uploadedKtmBase64 = null;
+  const previewBox = document.getElementById("ktmPreviewBox");
+  const dropzonePrompt = document.getElementById("ktmDropzonePrompt");
+  const fileInput = document.getElementById("ktmFileInput");
+
+  if (previewBox) previewBox.style.display = "none";
+  if (dropzonePrompt) dropzonePrompt.style.display = "block";
+  if (fileInput) fileInput.value = "";
+}
+
+function submitLoanApplication(e) {
+  e.preventDefault();
+
+  const item = store.getItem(store.selectedItemId) || store.state.items[0];
+  const user = store.state.currentUser;
+  const codLocation = document.getElementById("formCodLocation").value;
+
+  if (!store.uploadedKtmBase64) {
+    // If user hasn't uploaded, supply verified mock KTM so user is not blocked
+    store.uploadedKtmBase64 = SVG_ICONS.ktmDefault;
+  }
+
+  const newRequest = {
+    id: "req-" + Date.now(),
+    borrower: {
+      name: user.name,
+      nim: user.nim,
+      prodi: user.prodi,
+      rating: user.rating,
+      onTimeRate: user.onTimeRate
+    },
+    itemTitle: item.title,
+    itemId: item.id,
+    timeDuration: store.selectedTimeSlots.join(", "),
+    codLocation: codLocation,
+    ktmPhoto: store.uploadedKtmBase64,
+    status: "Menunggu"
+  };
+
+  store.addRequest(newRequest);
+  showToast("Pengajuan peminjaman berhasil dikirim ke pemilik barang!");
+
+  // Redirect to Layar 5 (Permintaan Masuk) to view request or Layar 6
+  setTimeout(() => {
+    switchScreen("screen-permintaan");
+  }, 1000);
+}
+
+// ============================================================================
+// Layar 5: Permintaan Masuk (Sisi Pemilik Barang)
+// ============================================================================
+
+function renderPermintaanTable() {
+  const tbody = document.getElementById("permintaanTableBody");
+  if (!tbody) return;
+
+  const reqs = store.state.incomingRequests;
+
+  if (reqs.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" style="text-align: center; padding: 48px; color: var(--color-foggy);">
+          Belum ada permintaan pinjam masuk saat ini.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = reqs.map(req => `
+    <tr>
+      <td>
+        <div class="table-user-cell">
+          <span class="table-user-name">${req.borrower.name}</span>
+          <span class="table-user-sub">${req.borrower.nim} · ${req.borrower.prodi}</span>
+        </div>
+      </td>
+      <td>
+        <div class="reputation-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <strong>${req.borrower.rating}</strong>
+          <span style="color: var(--color-foggy);">(${req.borrower.onTimeRate} Tepat Waktu)</span>
+        </div>
+      </td>
+      <td>
+        <div><strong>${req.itemTitle}</strong></div>
+        <div style="font-size: 12px; color: var(--color-foggy);">${req.timeDuration}</div>
+        <div style="font-size: 11px; color: var(--color-foggy); margin-top: 2px;">📍 ${req.codLocation}</div>
+      </td>
+      <td>
+        <button class="btn-view-ktm" onclick="openKtmModal('${req.id}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+          Lihat Foto KTM
+        </button>
+      </td>
+      <td>
+        ${req.status === 'Menunggu' ? `
+          <div class="table-actions">
+            <button class="btn-approve" onclick="handleApproveRequest('${req.id}')">Setujui</button>
+            <button class="btn-reject" onclick="handleRejectRequest('${req.id}')">Tolak</button>
+          </div>
+        ` : `
+          <span style="font-weight: 600; font-size: 13px; color: ${req.status === 'Disetujui' ? 'var(--color-success)' : '#c51d24'};">
+            ${req.status}
+          </span>
+        `}
+      </td>
+    </tr>
+  `).join("");
+}
+
+function openKtmModal(reqId) {
+  const req = store.state.incomingRequests.find(r => r.id === reqId);
+  if (!req) return;
+
+  const modalImg = document.getElementById("ktmModalImage");
+  const modalBorrowerInfo = document.getElementById("ktmModalBorrowerInfo");
+  if (modalImg) modalImg.src = req.ktmPhoto;
+  if (modalBorrowerInfo) {
+    modalBorrowerInfo.textContent = `${req.borrower.name} (${req.borrower.nim}) — ${req.borrower.prodi}`;
+  }
+
+  const modal = document.getElementById("modalKtmViewer");
+  if (modal) modal.classList.add("active");
+}
+
+function handleApproveRequest(reqId) {
+  store.updateRequestStatus(reqId, "Disetujui");
+  renderPermintaanTable();
+  showToast("Permintaan pinjaman disetujui! Notifikasi telah dikirim ke peminjam.");
+}
+
+function handleRejectRequest(reqId) {
+  store.updateRequestStatus(reqId, "Ditolak");
+  renderPermintaanTable();
+  showToast("Permintaan pinjaman ditolak.");
+}
+
+// ============================================================================
+// Layar 6: Pinjaman Saya & Hitung Mundur (Real-time Countdown Timer)
+// ============================================================================
+
+let countdownInterval = null;
+
+function renderPinjamanSaya() {
+  const loan = store.state.activeLoan;
+  const banner = document.getElementById("loanReminderBanner");
+  const timerEl = document.getElementById("loanCountdownTimer");
+  const itemNameEl = document.getElementById("loanItemName");
+  const locationEl = document.getElementById("loanReturnLocation");
+  const ownerEl = document.getElementById("loanOwnerName");
+  const trackFill = document.getElementById("stepperTrackFill");
+
+  if (itemNameEl) itemNameEl.textContent = loan.itemTitle;
+  if (locationEl) locationEl.textContent = loan.returnLocation;
+  if (ownerEl) ownerEl.textContent = `${loan.ownerName} (${loan.ownerPhone})`;
+
+  // Update Stepper visually
+  const step1 = document.getElementById("stepCircle1");
+  const step2 = document.getElementById("stepCircle2");
+  const step3 = document.getElementById("stepCircle3");
+
+  if (loan.step === 1) {
+    if (step1) step1.className = "stepper-step completed";
+    if (step2) step2.className = "stepper-step";
+    if (step3) step3.className = "stepper-step";
+    if (trackFill) trackFill.style.width = "0%";
+  } else if (loan.step === 2) {
+    if (step1) step1.className = "stepper-step completed";
+    if (step2) step2.className = "stepper-step active";
+    if (step3) step3.className = "stepper-step";
+    if (trackFill) trackFill.style.width = "50%";
+  } else if (loan.step === 3) {
+    if (step1) step1.className = "stepper-step completed";
+    if (step2) step2.className = "stepper-step completed";
+    if (step3) step3.className = "stepper-step active";
+    if (trackFill) trackFill.style.width = "100%";
+  }
+
+  // Manage Live Countdown
+  if (countdownInterval) clearInterval(countdownInterval);
+
+  function tick() {
+    if (loan.remainingSeconds > 0) {
+      loan.remainingSeconds -= 1;
+    }
+
+    const hours = Math.floor(loan.remainingSeconds / 3600);
+    const minutes = Math.floor((loan.remainingSeconds % 3600) / 60);
+    const seconds = loan.remainingSeconds % 60;
+
+    const formatted = 
+      String(hours).padStart(2, "0") + ":" +
+      String(minutes).padStart(2, "0") + ":" +
+      String(seconds).padStart(2, "0");
+
+    if (timerEl) timerEl.textContent = formatted;
+
+    // PRD Acceptance Criteria: Banner Pengingat Otomatis muncul jika < 1 jam (3600 detik)
+    if (banner) {
+      if (loan.remainingSeconds <= 3600 && loan.remainingSeconds > 0) {
+        banner.style.display = "flex";
+        const reminderText = document.getElementById("loanReminderText");
+        if (reminderText) {
+          reminderText.textContent = `PENGINGAT OTOMATIS: Waktu pinjam ${loan.itemTitle} tersisa ${minutes} menit lagi. Harap segera bersiap untuk mengembalikan kepada pemilik di ${loan.returnLocation}!`;
+        }
+      } else {
+        banner.style.display = "none";
+      }
+    }
+  }
+
+  tick();
+  countdownInterval = setInterval(tick, 1000);
+}
+
+function completeActiveLoan() {
+  store.state.activeLoan.step = 3;
+  store.state.activeLoan.remainingSeconds = 0;
+  store.save();
+  renderPinjamanSaya();
+
+  // Open Rating Modal
+  const ratingModal = document.getElementById("modalBeriRating");
+  if (ratingModal) ratingModal.classList.add("active");
+}
+
+function submitRatingReview(e) {
+  e.preventDefault();
+  const modal = document.getElementById("modalBeriRating");
+  if (modal) modal.classList.remove("active");
+  showToast("Terima kasih! Rating & ulasan berhasil disimpan ke profil pemilik.");
+}
+
+// ============================================================================
+// Layar 7: Kelola Barang Saya & Profil
+// ============================================================================
+
+function renderKelolaBarang() {
+  const user = store.state.currentUser;
+  const myItems = store.state.items.filter(i => i.owner.name === user.name);
+
+  // Profile Header Meta
+  const profileNameEl = document.getElementById("profileUserName");
+  const profileSubEl = document.getElementById("profileUserSub");
+  const profileAvatarEl = document.getElementById("profileUserAvatar");
+  const profileRatingEl = document.getElementById("profileUserRating");
+  const profileItemsCountEl = document.getElementById("profileItemsCount");
+
+  if (profileNameEl) profileNameEl.textContent = user.name;
+  if (profileSubEl) profileSubEl.textContent = `${user.prodi} · NIM ${user.nim}`;
+  if (profileAvatarEl) profileAvatarEl.textContent = user.avatar;
+  if (profileRatingEl) profileRatingEl.textContent = user.rating;
+  if (profileItemsCountEl) profileItemsCountEl.textContent = myItems.length;
+
+  const tbody = document.getElementById("myInventoryTableBody");
+  if (!tbody) return;
+
+  if (myItems.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4" style="text-align: center; padding: 32px; color: var(--color-foggy);">
+          Anda belum mendaftarkan barang. Klik tombol <strong>+ Tambah Barang Baru</strong> di atas.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = myItems.map(item => `
+    <tr>
+      <td>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <img src="${item.image}" alt="${item.title}" style="width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #e2e8f0;" />
+          <div>
+            <div style="font-weight: 600; color: var(--color-hof);">${item.title}</div>
+            <div style="font-size: 12px; color: var(--color-foggy);">Kondisi Prima · Siap Dipinjam</div>
+          </div>
+        </div>
+      </td>
+      <td>${item.category}</td>
+      <td>
+        <span class="badge-status ${item.status === 'Tersedia' ? 'available' : 'borrowed'}" style="position: static;">
+          ${item.status}
+        </span>
+      </td>
+      <td>
+        <label class="toggle-switch">
+          <input type="checkbox" ${item.status === 'Tersedia' ? 'checked' : ''} onchange="handleToggleStatus('${item.id}')" />
+          <span class="slider-round"></span>
+        </label>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function handleToggleStatus(itemId) {
+  store.toggleItemStatus(itemId);
+  renderKelolaBarang();
+  showToast("Status ketersediaan barang berhasil diperbarui.");
+}
+
+// Add Item Photo File Picker & Drag-Drop Handling
+function handleNewItemPhotoUpload(file) {
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    alert("Mohon unggah file format gambar.");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    store.uploadedItemPhotoBase64 = e.target.result;
+    const previewBox = document.getElementById("newItemPhotoPreviewBox");
+    const previewImg = document.getElementById("newItemPhotoPreviewImg");
+    const dropzonePrompt = document.getElementById("newItemDropzonePrompt");
+
+    if (previewBox && previewImg) {
+      previewImg.src = e.target.result;
+      previewBox.style.display = "block";
+      if (dropzonePrompt) dropzonePrompt.style.display = "none";
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeNewItemPhoto() {
+  store.uploadedItemPhotoBase64 = null;
+  const previewBox = document.getElementById("newItemPhotoPreviewBox");
+  const dropzonePrompt = document.getElementById("newItemDropzonePrompt");
+  const fileInput = document.getElementById("newItemPhotoFileInput");
+
+  if (previewBox) previewBox.style.display = "none";
+  if (dropzonePrompt) dropzonePrompt.style.display = "block";
+  if (fileInput) fileInput.value = "";
+}
+
+function submitNewItem(e) {
+  e.preventDefault();
+
+  const title = document.getElementById("newItemTitle").value.trim();
+  const category = document.getElementById("newItemCategory").value;
+  const description = document.getElementById("newItemDesc").value.trim();
+  const user = store.state.currentUser;
+
+  if (!title) {
+    alert("Mohon isi nama barang.");
+    return;
+  }
+
+  const fallbackImages = [SVG_ICONS.calculator, SVG_ICONS.projector, SVG_ICONS.hdmi, SVG_ICONS.mic];
+  const finalImage = store.uploadedItemPhotoBase64 || fallbackImages[Math.floor(Math.random() * fallbackImages.length)];
+
+  const newItem = {
+    id: "item-" + Date.now(),
+    title: title,
+    category: category,
+    status: "Tersedia",
+    isFavorite: false,
+    owner: {
+      name: user.name,
+      nim: user.nim,
+      prodi: user.prodi,
+      rating: user.rating,
+      reviews: 18
+    },
+    image: finalImage,
+    description: description || "Barang dalam kondisi baik dan siap digunakan untuk keperluan perkuliahan.",
+    locationDefault: "Gedung Kuliah Bersama (GKB)",
+    slots: [
+      { time: "08:00 - 09:00", available: true },
+      { time: "09:00 - 10:00", available: true },
+      { time: "10:00 - 11:00", available: true },
+      { time: "11:00 - 12:00", available: true },
+      { time: "13:00 - 14:00", available: true },
+      { time: "14:00 - 15:00", available: true },
+      { time: "15:00 - 16:00", available: true },
+      { time: "16:00 - 17:00", available: true }
+    ]
+  };
+
+  store.addItem(newItem);
+
+  // Close modal and reset form
+  const modal = document.getElementById("modalTambahBarang");
+  if (modal) modal.classList.remove("active");
+  document.getElementById("formTambahBarang").reset();
+  removeNewItemPhoto();
+
+  renderKelolaBarang();
+  renderKatalog();
+  showToast("Barang baru berhasil ditambahkan ke inventaris!");
+}
+
+// ============================================================================
+// Autentikasi & Modal Handlers (NIM Login, Google SSO, Register)
+// ============================================================================
+
+function openAuthModal(defaultTab = "login") {
+  const modal = document.getElementById("modalAuth");
+  if (!modal) return;
+  modal.classList.add("active");
+  switchAuthTab(defaultTab);
+}
+
+function closeAuthModal() {
+  const modal = document.getElementById("modalAuth");
+  if (modal) modal.classList.remove("active");
+}
+
+function switchAuthTab(tab) {
+  document.querySelectorAll(".auth-tab-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === tab);
+  });
+
+  const loginPane = document.getElementById("authPaneLogin");
+  const registerPane = document.getElementById("authPaneRegister");
+
+  if (tab === "login") {
+    if (loginPane) loginPane.style.display = "block";
+    if (registerPane) registerPane.style.display = "none";
+  } else {
+    if (loginPane) loginPane.style.display = "none";
+    if (registerPane) registerPane.style.display = "block";
+  }
+}
+
+function handleLoginSubmit(e) {
+  e.preventDefault();
+  const nim = document.getElementById("authNimInput").value.trim();
+  if (!nim) {
+    alert("Silakan masukkan NIM Anda.");
+    return;
+  }
+
+  store.state.currentUser.nim = nim;
+  store.state.currentUser.isLoggedIn = true;
+  store.save();
+
+  closeAuthModal();
+  updateUserHeaderState();
+  showToast(`Selamat datang kembali, ${store.state.currentUser.name}!`);
+}
+
+function handleGoogleSso() {
+  store.state.currentUser.name = "Roy Kurniawan (Google SSO)";
+  store.state.currentUser.isLoggedIn = true;
+  store.save();
+
+  closeAuthModal();
+  updateUserHeaderState();
+  showToast("Berhasil masuk menggunakan Akun Google!");
+}
+
+function handleRegisterSubmit(e) {
+  e.preventDefault();
+  const name = document.getElementById("regNameInput").value.trim();
+  const nim = document.getElementById("regNimInput").value.trim();
+  const prodi = document.getElementById("regProdiInput").value.trim();
+
+  if (!name || !nim) {
+    alert("Nama dan NIM wajib diisi.");
+    return;
+  }
+
+  store.state.currentUser = {
+    name: name,
+    nim: nim,
+    prodi: prodi || "Teknik Informatika",
+    rating: 5.0,
+    onTimeRate: "100%",
+    avatar: name.split(' ').map(n=>n[0]).join('').substring(0, 2).toUpperCase(),
+    isLoggedIn: true
+  };
+  store.save();
+
+  closeAuthModal();
+  updateUserHeaderState();
+  showToast(`Akun berhasil didaftarkan. Halo, ${name}!`);
+}
+
+function updateUserHeaderState() {
+  const user = store.state.currentUser;
+  const userBtn = document.getElementById("headerUserStatus");
+  if (userBtn) {
+    userBtn.innerHTML = `
+      <div class="user-avatar">${user.avatar}</div>
+      <span>${user.name.split(' ')[0]}</span>
+    `;
+  }
+}
+
+// ============================================================================
+// Global Event Binding & Initial Setup
+// ============================================================================
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Initial Renders
+  renderKatalog();
+  renderPermintaanTable();
+  renderPinjamanSaya();
+  renderKelolaBarang();
+  updateUserHeaderState();
+
+  // Navigation Tabs Binding
+  document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const screen = btn.dataset.screen;
+      if (screen) switchScreen(screen);
+    });
+  });
+
+  // Category Filter Pills Binding
+  document.querySelectorAll(".category-pill-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".category-pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      store.currentCategoryFilter = btn.dataset.category;
+      renderKatalog();
+    });
+  });
+
+  // Search Capsule Submissions
+  const heroSearchBtn = document.getElementById("heroSearchBtn");
+  if (heroSearchBtn) {
+    heroSearchBtn.addEventListener("click", () => {
+      const keyword = document.getElementById("heroKeyword").value.trim();
+      store.searchQuery = keyword;
+      switchScreen("screen-katalog");
+      renderKatalog();
+    });
+  }
+
+  // KTM Upload Drag & Drop
+  const ktmDropzone = document.getElementById("ktmDropzone");
+  const ktmFileInput = document.getElementById("ktmFileInput");
+
+  if (ktmDropzone && ktmFileInput) {
+    ktmDropzone.addEventListener("click", () => ktmFileInput.click());
+    ktmFileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleKtmFileUpload(e.target.files[0]);
+      }
+    });
+
+    ["dragenter", "dragover"].forEach(eventName => {
+      ktmDropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        ktmDropzone.classList.add("dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(eventName => {
+      ktmDropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        ktmDropzone.classList.remove("dragover");
+      });
+    });
+
+    ktmDropzone.addEventListener("drop", (e) => {
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleKtmFileUpload(e.dataTransfer.files[0]);
+      }
+    });
+  }
+
+  // New Item Photo Upload Drag & Drop
+  const newItemDropzone = document.getElementById("newItemDropzone");
+  const newItemFileInput = document.getElementById("newItemPhotoFileInput");
+
+  if (newItemDropzone && newItemFileInput) {
+    newItemDropzone.addEventListener("click", () => newItemFileInput.click());
+    newItemFileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleNewItemPhotoUpload(e.target.files[0]);
+      }
+    });
+
+    newItemDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      newItemDropzone.classList.add("dragover");
+    });
+    newItemDropzone.addEventListener("dragleave", () => {
+      newItemDropzone.classList.remove("dragover");
+    });
+    newItemDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      newItemDropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleNewItemPhotoUpload(e.dataTransfer.files[0]);
+      }
+    });
+  }
+
+  // Modal Closers
+  document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) {
+        backdrop.classList.remove("active");
+      }
+    });
+  });
+
+  document.querySelectorAll(".modal-close-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const modal = btn.closest(".modal-backdrop");
+      if (modal) modal.classList.remove("active");
+    });
+  });
+});

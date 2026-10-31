@@ -1,0 +1,12 @@
+{
+  "name": "manawi-web",
+  "version": "1.0.0",
+  "description": "Manawi — Sistem Peminjaman Barang Komunitas Mahasiswa (Airbnb Style UI/UX)",
+  "scripts": {
+    "start": "npx serve . -l 3000",
+    "dev": "npx serve . -l 3000"
+  },
+  "keywords": ["student", "borrowing", "community", "manawi", "airbnb-design"],
+  "author": "Manawi Team",
+  "license": "MIT"
+}
