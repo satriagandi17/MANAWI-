@@ -2231,10 +2231,29 @@ input:checked + .slider-round:before {
 }
 
 .team-role {
-  font-size: 10px;
-  color: var(--color-rausch-600);
-  font-weight: var(--font-weight-semibold);
+  font-size: 11px;
+  color: var(--color-foggy);
+  font-weight: var(--font-weight-medium);
   margin-top: 2px;
+}
+
+/* Modal Body Scrollbar */
+.modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+  background: var(--color-faint);
+  border-radius: var(--radius-full);
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+  background: var(--color-deco);
+  border-radius: var(--radius-full);
+}
+
+.modal-body::-webkit-scrollbar-thumb:hover {
+  background: var(--color-grey-500);
 }
 
 /* Toast Notifications */
