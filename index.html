@@ -691,6 +691,36 @@
   </footer>
 
   <!-- ========================================================================
+       Mobile Bottom Navigation Bar (Khusus Layar <= 768px)
+       ======================================================================== -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav">
+    <button type="button" class="bottom-nav-item active" data-screen="screen-landing" onclick="switchScreen('screen-landing')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+      <span>Eksplor</span>
+    </button>
+
+    <button type="button" class="bottom-nav-item" data-screen="screen-katalog" onclick="switchScreen('screen-katalog')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+      <span>Katalog</span>
+    </button>
+
+    <button type="button" class="bottom-nav-item" data-screen="screen-pinjaman-saya" onclick="switchScreen('screen-pinjaman-saya')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      <span>Pinjaman Saya</span>
+    </button>
+
+    <button type="button" class="bottom-nav-item" data-screen="screen-permintaan" onclick="switchScreen('screen-permintaan')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+      <span>Permintaan Masuk</span>
+    </button>
+
+    <button type="button" class="bottom-nav-item" data-screen="screen-kelola-barang" onclick="switchScreen('screen-kelola-barang')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span>Kelola Inventaris</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================================
        Modals & Overlays
        ======================================================================== -->
 
@@ -1034,7 +1064,7 @@
 
           <!-- 2. Alwan Satria Gandi -->
           <div class="team-member-card">
-            <div class="team-avatar">AS</div>
+            <img src="alwan.png" alt="Alwan Satria Gandi" class="team-avatar">
             <div class="team-info">
               <h4 class="team-name" title="Alwan Satria Gandi">Alwan Satria Gandi</h4>
               <p class="team-nim">NIM: 267006111154075</p>

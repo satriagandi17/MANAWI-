@@ -383,7 +383,7 @@ function switchScreen(screenId) {
   }
 
   document.querySelectorAll(".screen-view").forEach(s => s.classList.remove("active"));
-  document.querySelectorAll(".nav-tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".nav-tab-btn, .bottom-nav-item").forEach(b => b.classList.remove("active"));
 
   const target = document.getElementById(screenId);
   if (target) {
@@ -391,11 +391,10 @@ function switchScreen(screenId) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // Highlight matching tab if applicable
-  const matchingTab = document.querySelector(`.nav-tab-btn[data-screen="${screenId}"]`);
-  if (matchingTab) {
-    matchingTab.classList.add("active");
-  }
+  // Highlight matching tab if applicable (desktop header tabs & mobile bottom nav)
+  document.querySelectorAll(`.nav-tab-btn[data-screen="${screenId}"], .bottom-nav-item[data-screen="${screenId}"]`).forEach(tab => {
+    tab.classList.add("active");
+  });
 
   // Trigger screen-specific render
   if (screenId === "screen-katalog") renderKatalog();
@@ -1850,8 +1849,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  // Navigation Tabs Binding
-  document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+  // Navigation Tabs Binding (Desktop Header & Mobile Bottom Nav)
+  document.querySelectorAll(".nav-tab-btn, .bottom-nav-item").forEach(btn => {
     btn.addEventListener("click", () => {
       const screen = btn.dataset.screen;
       if (screen) switchScreen(screen);
