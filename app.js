@@ -1429,4 +1429,32 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (modal) modal.classList.remove("active");
     });
   });
+
+  // Global Escape Key Listener for Modals
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" || e.key === "Esc") {
+      document.querySelectorAll(".modal-backdrop.active").forEach(m => m.classList.remove("active"));
+    }
+  });
 });
+
+// ============================================================================
+// Footer Interactive Modal Handlers
+// ============================================================================
+
+function openFooterModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.classList.add("active");
+  }
+}
+
+function closeFooterModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.classList.remove("active");
+  }
+}
+
+window.openFooterModal = openFooterModal;
+window.closeFooterModal = closeFooterModal;

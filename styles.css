@@ -1665,7 +1665,7 @@ input:checked + .slider-round:before {
 }
 
 /* ==========================================================================
-   Footer (3 Columns + Bottom Bar, Airbnb Style)
+   Footer (Minimalis, Elegan & Fungsional)
    ========================================================================== */
 .site-footer {
   background-color: var(--color-faint);
@@ -1676,10 +1676,29 @@ input:checked + .slider-round:before {
 
 .footer-columns-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 40px;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 48px;
   max-width: var(--page-max-width);
   margin: 0 auto var(--spacing-40) auto;
+}
+
+.footer-brand-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12);
+}
+
+.footer-brand-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+.footer-brand-desc {
+  font-size: 14px;
+  color: var(--color-foggy);
+  line-height: 1.5;
+  max-width: 360px;
 }
 
 .footer-column h5 {
@@ -1696,14 +1715,21 @@ input:checked + .slider-round:before {
   gap: var(--spacing-12);
 }
 
-.footer-links-list a {
+.footer-link-btn {
   font-size: 14px;
   color: var(--color-foggy);
+  text-align: left;
+  padding: 0;
   transition: color 0.15s ease;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: inherit;
 }
 
-.footer-links-list a:hover {
+.footer-link-btn:hover {
   color: var(--color-hof);
+  text-decoration: underline;
 }
 
 .footer-bottom-bar {
@@ -1714,7 +1740,7 @@ input:checked + .slider-round:before {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--color-foggy);
   flex-wrap: wrap;
   gap: var(--spacing-12);
@@ -1730,6 +1756,225 @@ input:checked + .slider-round:before {
   display: flex;
   align-items: center;
   gap: var(--spacing-20);
+}
+
+.footer-badge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-bebe);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-hof);
+}
+
+/* ==========================================================================
+   Footer Interactive Modals Styling
+   ========================================================================== */
+/* Steps in Panduan Pinjam */
+.footer-modal-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.footer-step-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px;
+  background-color: var(--color-faint);
+  border-radius: var(--radius-cards);
+  border: 1px solid var(--color-bebe);
+}
+
+.footer-step-num {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-hof);
+  color: var(--color-white);
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-step-content h4 {
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-hof);
+  margin-bottom: 4px;
+}
+
+.footer-step-content p {
+  font-size: 13px;
+  color: var(--color-foggy);
+  line-height: 1.45;
+}
+
+/* Info Box & Checklist in Ketentuan Jaminan KTM */
+.footer-info-box {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius-cards);
+  margin-bottom: 20px;
+}
+
+.footer-info-icon {
+  color: #16a34a;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.footer-checklist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-checklist li {
+  font-size: 13px;
+  color: var(--color-foggy);
+  line-height: 1.5;
+  position: relative;
+  padding-left: 20px;
+}
+
+.footer-checklist li::before {
+  content: "•";
+  position: absolute;
+  left: 6px;
+  top: 0;
+  color: var(--color-hof);
+  font-size: 16px;
+}
+
+/* Privacy Cards in Kebijakan Privasi */
+.privacy-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.privacy-card {
+  padding: 16px;
+  border-radius: var(--radius-cards);
+  border: 1px solid var(--color-bebe);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.privacy-card.positive {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.privacy-card.negative {
+  background-color: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.privacy-badge {
+  display: inline-flex;
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.3px;
+}
+
+.privacy-badge.allowed {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.privacy-badge.protected {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.privacy-card p {
+  font-size: 12px;
+  color: var(--color-foggy);
+  line-height: 1.45;
+}
+
+/* Team Cards in Tim Pengembang */
+.team-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.team-member-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background-color: var(--color-faint);
+  border-radius: var(--radius-cards);
+  border: 1px solid var(--color-bebe);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.team-member-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.team-avatar {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-hof);
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+}
+
+.team-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.team-name {
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-hof);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.team-nim {
+  font-size: 11px;
+  color: var(--color-foggy);
+}
+
+.team-role {
+  font-size: 10px;
+  color: var(--color-rausch-600);
+  font-weight: var(--font-weight-semibold);
+  margin-top: 2px;
 }
 
 /* Toast Notifications */
@@ -1782,5 +2027,17 @@ input:checked + .slider-round:before {
   }
   .footer-columns-grid {
     grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .privacy-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .team-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-bottom-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
   }
 }

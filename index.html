@@ -494,56 +494,70 @@
   </main>
 
   <!-- ========================================================================
-       Footer (3 Columns + Bottom Bar, Airbnb Style)
+       Footer (Minimalis, Elegan & Fungsional)
        ======================================================================== -->
   <footer class="site-footer">
     <div class="footer-columns-grid">
+      <!-- Kolom 1: Brand & Slogan -->
+      <div class="footer-column footer-brand-column">
+        <div class="footer-brand-header" onclick="switchScreen('screen-landing')" style="cursor: pointer;">
+          <svg class="brand-logo-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M16 3 C10 3 6 8 6 14 C6 21 16 29 16 29 C16 29 26 21 26 14 C26 8 22 3 16 3 Z" />
+            <circle cx="16" cy="13" r="4" stroke="currentColor" stroke-width="2.5" />
+          </svg>
+          <span class="brand-name">manawi</span>
+        </div>
+        <p class="footer-brand-desc">
+          Platform peminjaman perlengkapan kuliah antar-mahasiswa yang aman, praktis, dan terpercaya.
+        </p>
+      </div>
+
+      <!-- Kolom 2: Pusat Informasi & Bantuan -->
       <div class="footer-column">
-        <h5>Bantuan & Panduan</h5>
+        <h5>Pusat Informasi & Bantuan</h5>
         <ul class="footer-links-list">
-          <li><a href="#" onclick="showToast('Panduan peminjaman dibuka')">Tata Cara Pinjam Barang</a></li>
-          <li><a href="#" onclick="showToast('Ketentuan jaminan KTM dibuka')">Ketentuan Jaminan KTM Digital</a></li>
-          <li><a href="#" onclick="showToast('Pusat bantuan dibuka')">Pusat Resolusi & Kehilangan</a></li>
-          <li><a href="#" onclick="showToast('FAQ dibuka')">Pertanyaan Sering Diajukan (FAQ)</a></li>
+          <li>
+            <button type="button" class="footer-link-btn" onclick="openFooterModal('modalPanduanPinjam')">
+              Panduan Pinjam Barang
+            </button>
+          </li>
+          <li>
+            <button type="button" class="footer-link-btn" onclick="openFooterModal('modalKetentuanKtm')">
+              Ketentuan Jaminan KTM
+            </button>
+          </li>
         </ul>
       </div>
 
+      <!-- Kolom 3: Tentang Proyek -->
       <div class="footer-column">
-        <h5>Komunitas Mahasiswa</h5>
+        <h5>Tentang Proyek</h5>
         <ul class="footer-links-list">
-          <li><a href="#" onclick="showToast('Pedoman komunitas dibuka')">Pedoman Saling Percaya Mahasiswa</a></li>
-          <li><a href="#" onclick="showToast('Forum dibuka')">Forum Diskusi Perlengkapan Kuliah</a></li>
-          <li><a href="#" onclick="showToast('Duta kampus dibuka')">Program Duta Manawi Kampus</a></li>
-          <li><a href="#" onclick="showToast('Testimoni dibuka')">Cerita & Pengalaman Mahasiswa</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-column">
-        <h5>Tentang Manawi</h5>
-        <ul class="footer-links-list">
-          <li><a href="#" onclick="showToast('Tentang Manawi dibuka')">Visi Ekonomi Berkelanjutan Kampus</a></li>
-          <li><a href="#" onclick="showToast('Kebijakan privasi dibuka')">Kebijakan Privasi Data KTM</a></li>
-          <li><a href="#" onclick="showToast('Syarat ketentuan dibuka')">Syarat & Ketentuan Layanan</a></li>
-          <li><a href="#" onclick="showToast('Kontak pengembang dibuka')">Kontak Tim Pengembang</a></li>
+          <li>
+            <button type="button" class="footer-link-btn" onclick="openFooterModal('modalKebijakanPrivasi')">
+              Kebijakan Privasi Data
+            </button>
+          </li>
+          <li>
+            <button type="button" class="footer-link-btn" onclick="openFooterModal('modalTimPengembang')">
+              Tim Pengembang (Kelompok UAS)
+            </button>
+          </li>
         </ul>
       </div>
     </div>
 
+    <!-- Bagian Bawah: Copyright -->
     <div class="footer-bottom-bar">
       <div class="footer-bottom-left">
-        <span>© 2026 Manawi Inc. Sistem Peminjaman Barang Komunitas Mahasiswa.</span>
-        <span>·</span>
-        <a href="#">Privasi</a>
-        <span>·</span>
-        <a href="#">Ketentuan</a>
+        <span>© 2026 Manawi — UAS Pemrograman Web / Sistem Informasi Komunitas.</span>
       </div>
 
       <div class="footer-bottom-right">
-        <span style="display: flex; align-items: center; gap: 6px;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-          Bahasa Indonesia (ID)
+        <span class="footer-badge-tag">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Versi 1.0 (Final UAS)
         </span>
-        <span>IDR (Rp)</span>
       </div>
     </div>
   </footer>
@@ -729,6 +743,198 @@
             Kirim Rating & Selesaikan Transaksi
           </button>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Interactive Modals for Footer
+       ======================================================================== -->
+
+  <!-- Modal Footer 1: Panduan Pinjam Barang -->
+  <div class="modal-backdrop" id="modalPanduanPinjam">
+    <div class="modal-sheet" style="max-width: 600px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Panduan Pinjam Barang</h3>
+          <p style="font-size: 12px; color: var(--color-foggy);">4 Langkah Mudah Meminjam Perlengkapan Kuliah</p>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeFooterModal('modalPanduanPinjam')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="footer-modal-steps">
+          <div class="footer-step-card">
+            <div class="footer-step-num">1</div>
+            <div class="footer-step-content">
+              <h4>Cari Barang & Cek Jadwal Kosong</h4>
+              <p>Jelajahi katalog perlengkapan kuliah (kalkulator, proyektor, kabel HDMI, jas lab). Buka halaman detail untuk melihat jadwal ketersediaan jam per jam (08.00 - 17.00) dan klik slot yang kosong.</p>
+            </div>
+          </div>
+          <div class="footer-step-card">
+            <div class="footer-step-num">2</div>
+            <div class="footer-step-content">
+              <h4>Ajukan Pinjam & Unggah Jaminan KTM</h4>
+              <p>Isi formulir peminjaman singkat, tentukan titik temu COD di area kampus (seperti GKB, Perpustakaan, atau Kantin FT), lalu unggah foto KTM mahasiswa aktif sebagai bukti jaminan identitas.</p>
+            </div>
+          </div>
+          <div class="footer-step-card">
+            <div class="footer-step-num">3</div>
+            <div class="footer-step-content">
+              <h4>Tunggu Persetujuan Pemilik & COD di Kampus</h4>
+              <p>Pemilik barang akan memeriksa permohonan Anda. Setelah disetujui, lakukan serah-terima barang di lokasi COD yang telah disepakati bersama.</p>
+            </div>
+          </div>
+          <div class="footer-step-card">
+            <div class="footer-step-num">4</div>
+            <div class="footer-step-content">
+              <h4>Kembalikan Tepat Waktu Sebelum Countdown Habis</h4>
+              <p>Pantau sisa waktu pinjam secara real-time di menu "Pinjaman Saya". Kembalikan barang sebelum batas waktu habis dan beri ulasan rating untuk menjaga reputasi komunitas.</p>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top: 20px; text-align: right;">
+          <button type="button" class="btn-primary-action" style="width: auto; padding: 10px 24px;" onclick="closeFooterModal('modalPanduanPinjam')">Mengerti</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Footer 2: Ketentuan Jaminan KTM -->
+  <div class="modal-backdrop" id="modalKetentuanKtm">
+    <div class="modal-sheet" style="max-width: 560px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Ketentuan Jaminan KTM</h3>
+          <p style="font-size: 12px; color: var(--color-foggy);">Prosedur Keamanan & Validasi Identitas Mahasiswa</p>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeFooterModal('modalKetentuanKtm')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="footer-info-box">
+          <div class="footer-info-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </div>
+          <div>
+            <h4 style="font-size: 14px; font-weight: 600; color: var(--color-hof); margin-bottom: 4px;">Perlindungan Jaminan Digital</h4>
+            <p style="font-size: 13px; color: var(--color-foggy); line-height: 1.5;">
+              Kartu Tanda Mahasiswa (KTM) digunakan sebagai instrumen jaminan identitas yang sah di lingkungan kampus guna mencegah kehilangan, kerusakan, atau ketidaksesuaian serah-terima perlengkapan kuliah.
+            </p>
+          </div>
+        </div>
+
+        <ul class="footer-checklist">
+          <li>
+            <strong>Penyimpanan Cloud Privat:</strong> Berkas foto KTM disimpan secara terenkripsi di Supabase Storage pada bucket khusus privat (<code>ktm-verification</code>) dan tidak diindeks oleh publik.
+          </li>
+          <li>
+            <strong>Akses Terbatas Hanya untuk Pemilik:</strong> Foto KTM hanya dapat dilihat oleh pemilik barang yang sedang Anda pinjam melalui tautan berbatas waktu (<em>Signed URL</em>) selama masa transaksi aktif.
+          </li>
+          <li>
+            <strong>Pemusnahan Akses Pasca Transaksi:</strong> Setelah barang dikembalikan dan dikonfirmasi selesai oleh pemilik, hak akses peninjauan foto KTM otomatis ditutup secara permanen.
+          </li>
+        </ul>
+
+        <div style="margin-top: 24px; text-align: right;">
+          <button type="button" class="btn-primary-action" style="width: auto; padding: 10px 24px;" onclick="closeFooterModal('modalKetentuanKtm')">Saya Paham</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Footer 3: Kebijakan Privasi Data -->
+  <div class="modal-backdrop" id="modalKebijakanPrivasi">
+    <div class="modal-sheet" style="max-width: 560px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Kebijakan Privasi Data</h3>
+          <p style="font-size: 12px; color: var(--color-foggy);">Komitmen Perlindungan Privasi Mahasiswa</p>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeFooterModal('modalKebijakanPrivasi')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 14px; color: var(--color-foggy); line-height: 1.5; margin-bottom: 16px;">
+          Manawi menghargai kerahasiaan dan privasi mahasiswa. Sistem kami dirancang secara spesifik dengan prinsip minimasi data (<em>data minimization</em>) untuk keperluan akademik.
+        </p>
+
+        <div class="privacy-cards-grid">
+          <div class="privacy-card positive">
+            <div class="privacy-badge allowed">✓ Data yang Dipublikasikan</div>
+            <p>Hanya identitas akademis dasar yang diperlukan untuk membangun kepercayaan: <strong>Nama Lengkap</strong>, <strong>Program Studi</strong>, <strong>NIM</strong>, dan <strong>Skor Rating Kepercayaan</strong>.</p>
+          </div>
+          <div class="privacy-card negative">
+            <div class="privacy-badge protected">✕ Data Sensitif Dilindungi</div>
+            <p>Sistem <strong>TIDAK PERNAH</strong> menyimpan atau menyebarkan data pribadi seperti <strong>IPK</strong>, <strong>Alamat Rumah / Kost</strong>, maupun nomor kontak pribadi ke katalog umum.</p>
+          </div>
+        </div>
+
+        <p style="font-size: 13px; color: var(--color-foggy); line-height: 1.4; margin-top: 16px;">
+          Setiap pertukaran data dienkripsi dengan standar TLS/SSL dan diamankan oleh kebijakan <em>Row Level Security (RLS)</em> pada database PostgreSQL Supabase.
+        </p>
+
+        <div style="margin-top: 20px; text-align: right;">
+          <button type="button" class="btn-primary-action" style="width: auto; padding: 10px 24px;" onclick="closeFooterModal('modalKebijakanPrivasi')">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Footer 4: Tim Pengembang (Kelompok UAS) -->
+  <div class="modal-backdrop" id="modalTimPengembang">
+    <div class="modal-sheet" style="max-width: 620px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Tim Pengembang (Kelompok UAS)</h3>
+          <p style="font-size: 12px; color: var(--color-foggy);">Sistem Peminjaman Barang Komunitas Mahasiswa</p>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeFooterModal('modalTimPengembang')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 14px; color: var(--color-foggy); margin-bottom: 20px;">
+          Aplikasi web <strong>Manawi</strong> dikembangkan sebagai pemenuhan Tugas Akhir Semester (UAS) mata kuliah Pemrograman Web / Sistem Informasi dengan mengusung konsep ekonomi sirkular kampus.
+        </p>
+
+        <div class="team-cards-grid">
+          <div class="team-member-card">
+            <div class="team-avatar">RK</div>
+            <div class="team-info">
+              <h4 class="team-name">Roy Kurniawan</h4>
+              <p class="team-nim">NIM: 230411100089</p>
+              <span class="team-role">Full-stack Developer & UI/UX</span>
+            </div>
+          </div>
+
+          <div class="team-member-card">
+            <div class="team-avatar">AF</div>
+            <div class="team-info">
+              <h4 class="team-name">Ahmad Farhan</h4>
+              <p class="team-nim">NIM: 230411100055</p>
+              <span class="team-role">Frontend & State Management</span>
+            </div>
+          </div>
+
+          <div class="team-member-card">
+            <div class="team-avatar">SA</div>
+            <div class="team-info">
+              <h4 class="team-name">Sarah Amalia</h4>
+              <p class="team-nim">NIM: 220411100012</p>
+              <span class="team-role">Backend & Database Architecture</span>
+            </div>
+          </div>
+
+          <div class="team-member-card">
+            <div class="team-avatar">DP</div>
+            <div class="team-info">
+              <h4 class="team-name">Dimas Pratama</h4>
+              <p class="team-nim">NIM: 210411100045</p>
+              <span class="team-role">System Analyst & QA Tester</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--color-bebe); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <span style="font-size: 12px; color: var(--color-foggy);">Teknik Informatika & Sistem Informasi · Angkatan 2023/2024</span>
+          <button type="button" class="btn-primary-action" style="width: auto; padding: 8px 20px;" onclick="closeFooterModal('modalTimPengembang')">Tutup</button>
+        </div>
       </div>
     </div>
   </div>
