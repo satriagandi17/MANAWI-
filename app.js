@@ -271,12 +271,33 @@ class AppStore {
     return this.state.items.find(i => i.id === id);
   }
 
+  isItemFavorite(id) {
+    if (!this.state.favoriteItemIds) {
+      this.state.favoriteItemIds = ["item-1", "item-3"];
+    }
+    return this.state.favoriteItemIds.includes(id);
+  }
+
   toggleFavorite(id) {
+    if (!this.state.favoriteItemIds) {
+      this.state.favoriteItemIds = ["item-1", "item-3"];
+    }
+    const idx = this.state.favoriteItemIds.indexOf(id);
+    let isFav = false;
+    if (idx > -1) {
+      this.state.favoriteItemIds.splice(idx, 1);
+      isFav = false;
+    } else {
+      this.state.favoriteItemIds.push(id);
+      isFav = true;
+    }
+
     const itm = this.getItem(id);
     if (itm) {
-      itm.isFavorite = !itm.isFavorite;
-      this.save();
+      itm.isFavorite = isFav;
     }
+    this.save();
+    return isFav;
   }
 
   toggleItemStatus(id) {
@@ -335,6 +356,8 @@ function switchScreen(screenId) {
   if (screenId === "screen-permintaan") renderPermintaanTable();
   if (screenId === "screen-pinjaman-saya") renderPinjamanSaya();
   if (screenId === "screen-kelola-barang") renderKelolaBarang();
+  if (screenId === "screen-profil") renderProfil();
+  if (screenId === "screen-favorit") renderFavorit();
 }
 
 // ============================================================================
@@ -396,7 +419,9 @@ function renderKatalog() {
     return;
   }
 
-  grid.innerHTML = items.map(item => `
+  grid.innerHTML = items.map(item => {
+    const isFav = store.isItemFavorite(item.id);
+    return `
     <div class="listing-card" onclick="openItemDetail('${item.id}')">
       <div class="listing-image-container">
         <img class="listing-image" src="${item.image}" alt="${item.title}" loading="lazy" />
@@ -407,10 +432,96 @@ function renderKatalog() {
           ${item.status.toUpperCase()}
         </div>
 
-        <button class="btn-wishlist ${item.isFavorite ? 'active' : ''}" 
+        <button class="btn-wishlist ${isFav ? 'active' : ''}" 
                 onclick="event.stopPropagation(); toggleWishlist('${item.id}')" 
                 title="Simpan ke Wishlist">
-          <svg viewBox="0 0 32 32" fill="${item.isFavorite ? 'var(--color-rausch)' : 'none'}" stroke="currentColor" stroke-width="2.5">
+          <svg viewBox="0 0 32 32" fill="${isFav ? 'var(--color-rausch)' : 'none'}" stroke="currentColor" stroke-width="2.5">
+            <path d="M16 28 C16 28 3 20.5 3 11.5 C3 7.5 6 4.5 10 4.5 C12.5 4.5 14.8 5.8 16 8 C17.2 5.8 19.5 4.5 22 4.5 C26 4.5 29 7.5 29 11.5 C29 20.5 16 28 16 28 Z" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="listing-info">
+        <div class="listing-header-row">
+          <h4 class="listing-title" title="${item.title}">${item.title}</h4>
+          <span class="listing-rating">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            ${item.owner.rating}
+          </span>
+        </div>
+
+        <p class="listing-owner">${item.owner.name} · ${item.owner.prodi}</p>
+        <p class="listing-time-slot">${item.category}</p>
+
+        <div class="listing-footer-action">
+          <span style="font-weight: 600; color: var(--color-hof);">Gratis Pinjam</span>
+          <span class="btn-card-action">Lihat Jadwal &rarr;</span>
+        </div>
+      </div>
+    </div>
+  `;}).join("");
+
+  const landingGrid = document.getElementById("landingPreviewGrid");
+  if (landingGrid) {
+    landingGrid.innerHTML = grid.innerHTML;
+  }
+}
+
+function openItemDetail(id) {
+  store.selectedItemId = id;
+  switchScreen("screen-detail");
+}
+
+async function toggleWishlist(id) {
+  const isFav = store.toggleFavorite(id);
+  renderKatalog();
+  renderFavorit();
+
+  const user = store.state.currentUser;
+  if (user && user.id && window.ManawiSupabase) {
+    try {
+      await window.ManawiSupabase.toggleFavoriteItem(id, user.id);
+    } catch (e) {
+      console.warn("Supabase toggle favorite notice:", e.message);
+    }
+  }
+
+  showToast(isFav ? "Barang ditambahkan ke favorit ❤️" : "Barang dihapus dari favorit.");
+}
+
+function renderFavorit() {
+  const grid = document.getElementById("favoritGrid");
+  if (!grid) return;
+
+  const favItems = store.state.items.filter(item => store.isItemFavorite(item.id));
+
+  if (favItems.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state-card">
+        <div class="empty-state-icon">🤍</div>
+        <h3 class="empty-state-title">Belum ada barang favorit</h3>
+        <p class="empty-state-desc">Tandai perlengkapan kuliah yang sering Anda butuhkan dengan mengklik ikon hati di katalog.</p>
+        <button class="btn-primary-action" style="width: auto; padding: 10px 24px; margin-top: 8px;" onclick="switchScreen('screen-katalog')">Jelajahi Katalog</button>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = favItems.map(item => `
+    <div class="listing-card" onclick="openItemDetail('${item.id}')">
+      <div class="listing-image-container">
+        <img class="listing-image" src="${item.image}" alt="${item.title}" loading="lazy" />
+        
+        <div class="badge-favorite">Disimpan</div>
+        
+        <div class="badge-status ${item.status === 'Tersedia' ? 'available' : 'borrowed'}">
+          ${item.status.toUpperCase()}
+        </div>
+
+        <button class="btn-wishlist active" 
+                onclick="event.stopPropagation(); toggleWishlist('${item.id}')" 
+                title="Hapus dari Wishlist">
+          <svg viewBox="0 0 32 32" fill="var(--color-rausch)" stroke="currentColor" stroke-width="2.5">
             <path d="M16 28 C16 28 3 20.5 3 11.5 C3 7.5 6 4.5 10 4.5 C12.5 4.5 14.8 5.8 16 8 C17.2 5.8 19.5 4.5 22 4.5 C26 4.5 29 7.5 29 11.5 C29 20.5 16 28 16 28 Z" />
           </svg>
         </button>
@@ -435,22 +546,6 @@ function renderKatalog() {
       </div>
     </div>
   `).join("");
-
-  const landingGrid = document.getElementById("landingPreviewGrid");
-  if (landingGrid) {
-    landingGrid.innerHTML = grid.innerHTML;
-  }
-}
-
-function openItemDetail(id) {
-  store.selectedItemId = id;
-  switchScreen("screen-detail");
-}
-
-function toggleWishlist(id) {
-  store.toggleFavorite(id);
-  renderKatalog();
-  showToast("Daftar Wishlist diperbarui.");
 }
 
 function resetSearch() {
@@ -903,25 +998,12 @@ function submitRatingReview(e) {
 }
 
 // ============================================================================
-// Layar 7: Kelola Barang Saya & Profil
+// Layar 7: Kelola Inventaris Barang (Tanpa Kartu Profil)
 // ============================================================================
 
 function renderKelolaBarang() {
   const user = store.state.currentUser;
-  const myItems = store.state.items.filter(i => i.owner.name === user.name);
-
-  // Profile Header Meta
-  const profileNameEl = document.getElementById("profileUserName");
-  const profileSubEl = document.getElementById("profileUserSub");
-  const profileAvatarEl = document.getElementById("profileUserAvatar");
-  const profileRatingEl = document.getElementById("profileUserRating");
-  const profileItemsCountEl = document.getElementById("profileItemsCount");
-
-  if (profileNameEl) profileNameEl.textContent = user.name;
-  if (profileSubEl) profileSubEl.textContent = `${user.prodi} · NIM ${user.nim}`;
-  if (profileAvatarEl) profileAvatarEl.textContent = user.avatar;
-  if (profileRatingEl) profileRatingEl.textContent = user.rating;
-  if (profileItemsCountEl) profileItemsCountEl.textContent = myItems.length;
+  const myItems = store.state.items.filter(i => (user && user.name && i.owner.name === user.name) || (user && user.id && i.owner.id === user.id));
 
   const tbody = document.getElementById("myInventoryTableBody");
   if (!tbody) return;
@@ -929,8 +1011,10 @@ function renderKelolaBarang() {
   if (myItems.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="4" style="text-align: center; padding: 32px; color: var(--color-foggy);">
-          Anda belum mendaftarkan barang. Klik tombol <strong>+ Tambah Barang Baru</strong> di atas.
+        <td colspan="4" style="text-align: center; padding: 40px 20px; color: var(--color-foggy);">
+          <div style="font-size: 24px; margin-bottom: 8px;">📦</div>
+          <p style="font-weight: 500; color: var(--color-hof); margin-bottom: 4px;">Belum ada barang di inventaris Anda</p>
+          <p style="font-size: 13px;">Klik tombol <strong>+ Tambah Barang Baru</strong> di atas untuk mulai menyewakan perlengkapan kuliah.</p>
         </td>
       </tr>
     `;
@@ -962,6 +1046,96 @@ function renderKelolaBarang() {
       </td>
     </tr>
   `).join("");
+}
+
+// ============================================================================
+// Layar 8: Profil Saya (Tampilan Terpisah Identitas & Reputasi)
+// ============================================================================
+
+function renderProfil() {
+  const user = store.state.currentUser;
+  const myItems = store.state.items.filter(i => (user && user.name && i.owner.name === user.name) || (user && user.id && i.owner.id === user.id));
+
+  const heroAvatar = document.getElementById("profileHeroAvatar");
+  const heroName = document.getElementById("profileHeroName");
+  const heroSub = document.getElementById("profileHeroSub");
+  const heroEmail = document.getElementById("profileHeroEmail");
+  const metricRating = document.getElementById("profileMetricRating");
+  const metricOnTime = document.getElementById("profileMetricOnTime");
+  const metricCount = document.getElementById("profileMetricItemsCount");
+
+  if (heroAvatar) heroAvatar.textContent = user.avatar || "M";
+  if (heroName) heroName.textContent = user.name;
+  if (heroSub) heroSub.textContent = `${user.prodi} · NIM ${user.nim}`;
+  if (heroEmail) heroEmail.textContent = user.email || `${user.nim}@student.manawi.ac.id`;
+  if (metricRating) metricRating.textContent = `${user.rating || 5.0} ★`;
+  if (metricOnTime) metricOnTime.textContent = user.onTimeRate || "100%";
+  if (metricCount) metricCount.textContent = myItems.length;
+
+  // Sync latest profile if connected to Supabase
+  if (user && user.id && window.ManawiSupabase) {
+    window.ManawiSupabase.fetchUserProfile(user.id).then(profile => {
+      if (profile) {
+        if (metricRating) metricRating.textContent = `${Number(profile.rating_kepercayaan) || 5.0} ★`;
+        if (metricOnTime) metricOnTime.textContent = `${profile.persentase_tepat_waktu || 100}%`;
+      }
+    }).catch(e => console.warn("Supabase fetchUserProfile notice:", e));
+  }
+}
+
+function openEditProfileModal() {
+  const user = store.state.currentUser;
+  const nameInput = document.getElementById("editProfileName");
+  const nimInput = document.getElementById("editProfileNim");
+  const prodiInput = document.getElementById("editProfileProdi");
+
+  if (nameInput) nameInput.value = user.name;
+  if (nimInput) nimInput.value = user.nim;
+  if (prodiInput) prodiInput.value = user.prodi;
+
+  const modal = document.getElementById("modalEditProfile");
+  if (modal) modal.classList.add("active");
+}
+
+async function handleSaveProfile(e) {
+  e.preventDefault();
+  const name = document.getElementById("editProfileName").value.trim();
+  const nim = document.getElementById("editProfileNim").value.trim();
+  const prodi = document.getElementById("editProfileProdi").value.trim();
+
+  if (!name || !nim) {
+    alert("Nama dan NIM wajib diisi.");
+    return;
+  }
+
+  store.state.currentUser.name = name;
+  store.state.currentUser.nim = nim;
+  store.state.currentUser.prodi = prodi;
+  store.state.currentUser.avatar = name.split(' ').map(n=>n[0]).join('').substring(0, 2).toUpperCase();
+  store.save();
+
+  const user = store.state.currentUser;
+  if (user.id && window.ManawiSupabase) {
+    try {
+      showToast("Menyimpan perubahan profil ke Supabase...");
+      await window.ManawiSupabase.updateUserProfile(user.id, {
+        nama_lengkap: name,
+        nim: nim,
+        program_studi: prodi
+      });
+      showToast("Profil berhasil diperbarui di Supabase!");
+    } catch (err) {
+      console.warn("Supabase profile update notice:", err);
+    }
+  }
+
+  const modal = document.getElementById("modalEditProfile");
+  if (modal) modal.classList.remove("active");
+
+  renderProfil();
+  renderKelolaBarang();
+  updateUserHeaderState();
+  showToast("Profil mahasiswa berhasil diperbarui.");
 }
 
 async function handleToggleStatus(itemId) {
@@ -1250,14 +1424,74 @@ async function handleRegisterSubmit(e) {
 
 function updateUserHeaderState() {
   const user = store.state.currentUser;
-  const userBtn = document.getElementById("headerUserStatus");
-  if (userBtn) {
-    userBtn.innerHTML = `
-      <div class="user-avatar">${user.avatar}</div>
-      <span>${user.name.split(' ')[0]}</span>
-    `;
+  const loginBtn = document.getElementById("headerLoginBtn");
+  const userWrapper = document.getElementById("headerUserWrapper");
+  const avatarEl = document.getElementById("headerAvatar");
+  const userNameEl = document.getElementById("headerUserName");
+  const dropdownNameEl = document.getElementById("dropdownUserName");
+  const dropdownNimEl = document.getElementById("dropdownUserNim");
+
+  if (user && user.isLoggedIn) {
+    if (loginBtn) loginBtn.style.display = "none";
+    if (userWrapper) userWrapper.style.display = "block";
+    if (avatarEl) avatarEl.textContent = user.avatar || "M";
+    if (userNameEl) userNameEl.textContent = user.name.split(' ')[0];
+    if (dropdownNameEl) dropdownNameEl.textContent = user.name;
+    if (dropdownNimEl) dropdownNimEl.textContent = `${user.prodi} · NIM ${user.nim}`;
+  } else {
+    if (loginBtn) loginBtn.style.display = "block";
+    if (userWrapper) userWrapper.style.display = "none";
   }
 }
+
+function toggleUserDropdown(e) {
+  if (e) e.stopPropagation();
+  const wrapper = document.getElementById("headerUserWrapper");
+  if (wrapper) {
+    wrapper.classList.toggle("active");
+  }
+}
+
+function closeUserDropdown() {
+  const wrapper = document.getElementById("headerUserWrapper");
+  if (wrapper) {
+    wrapper.classList.remove("active");
+  }
+}
+
+async function handleLogout() {
+  closeUserDropdown();
+
+  try {
+    if (window.ManawiSupabase && window.ManawiSupabase.sb) {
+      await window.ManawiSupabase.sbSignOut();
+    }
+  } catch (err) {
+    console.warn("Supabase signOut notice:", err);
+  }
+
+  // Clear current user state to logged out
+  store.state.currentUser = {
+    name: "Mahasiswa",
+    nim: "-",
+    prodi: "-",
+    rating: 5.0,
+    onTimeRate: "100%",
+    avatar: "M",
+    isLoggedIn: false
+  };
+  store.save();
+
+  updateUserHeaderState();
+  switchScreen("screen-landing");
+  showToast("Anda telah berhasil keluar akun.");
+}
+
+window.toggleUserDropdown = toggleUserDropdown;
+window.closeUserDropdown = closeUserDropdown;
+window.handleLogout = handleLogout;
+window.openEditProfileModal = openEditProfileModal;
+window.handleSaveProfile = handleSaveProfile;
 
 // ============================================================================
 // Global Event Binding & Initial Setup
@@ -1269,7 +1503,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderPermintaanTable();
   renderPinjamanSaya();
   renderKelolaBarang();
+  renderProfil();
+  renderFavorit();
   updateUserHeaderState();
+
+  // Close dropdown menu when clicking anywhere outside
+  document.addEventListener("click", (e) => {
+    const wrapper = document.getElementById("headerUserWrapper");
+    if (wrapper && !wrapper.contains(e.target)) {
+      wrapper.classList.remove("active");
+    }
+  });
 
   // Initialize Supabase Sync
   if (window.ManawiSupabase) {
@@ -1281,7 +1525,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         store.save();
         updateUserHeaderState();
         renderKelolaBarang();
+        renderProfil();
         console.log("Supabase active user session detected:", sbUser.name);
+
+        // Sync Favorites for this user
+        if (window.ManawiSupabase.getFavoriteItemIds) {
+          const favIds = await window.ManawiSupabase.getFavoriteItemIds(sbUser.id);
+          if (favIds && favIds.length > 0) {
+            store.state.favoriteItemIds = favIds;
+            store.save();
+            renderKatalog();
+            renderFavorit();
+          }
+        }
       }
 
       // 2. Sync Items from Supabase Database
@@ -1294,6 +1550,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         store.save();
         renderKatalog();
         renderKelolaBarang();
+        renderFavorit();
         console.log(`Synced ${sbItems.length} items from Supabase.`);
       }
 
@@ -1315,7 +1572,22 @@ document.addEventListener("DOMContentLoaded", async () => {
               store.save();
               updateUserHeaderState();
               renderKelolaBarang();
+              renderProfil();
+              if (window.ManawiSupabase.getFavoriteItemIds) {
+                const favIds = await window.ManawiSupabase.getFavoriteItemIds(user.id);
+                if (favIds && favIds.length > 0) {
+                  store.state.favoriteItemIds = favIds;
+                  store.save();
+                  renderKatalog();
+                  renderFavorit();
+                }
+              }
             }
+          } else if (event === "SIGNED_OUT") {
+            store.state.currentUser.isLoggedIn = false;
+            store.save();
+            updateUserHeaderState();
+            switchScreen("screen-landing");
           }
         });
       }

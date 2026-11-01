@@ -269,6 +269,111 @@ input, select, textarea {
   opacity: 0.9;
 }
 
+/* User Dropdown Menu */
+.user-dropdown-wrapper {
+  position: relative;
+}
+
+.dropdown-chevron {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.5;
+  color: var(--color-foggy);
+  transition: transform 0.2s ease;
+}
+
+.user-dropdown-wrapper.active .dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+.user-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 230px;
+  background-color: var(--color-white);
+  border-radius: var(--radius-cards);
+  border: 1px solid var(--color-bebe);
+  box-shadow: var(--shadow-dropdown);
+  padding: 8px 0;
+  z-index: 1000;
+  display: none;
+  animation: dropdownFade 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.user-dropdown-wrapper.active .user-dropdown-menu {
+  display: block;
+}
+
+@keyframes dropdownFade {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dropdown-user-header {
+  padding: 8px 16px 12px 16px;
+}
+
+.dropdown-user-name {
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-hof);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-user-sub {
+  font-size: 12px;
+  color: var(--color-foggy);
+  margin-top: 2px;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background-color: var(--color-bebe);
+  margin: 4px 0;
+}
+
+.dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-hof);
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.dropdown-item svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-foggy);
+  flex-shrink: 0;
+}
+
+.dropdown-item:hover {
+  background-color: var(--color-faint);
+}
+
+.dropdown-item.dropdown-logout {
+  color: #dc2626;
+}
+
+.dropdown-item.dropdown-logout svg {
+  color: #dc2626;
+}
+
+.dropdown-item.dropdown-logout:hover {
+  background-color: #fee2e2;
+}
+
 /* ==========================================================================
    Main Content Layout
    ========================================================================== */
@@ -1417,69 +1522,193 @@ input, select, textarea {
 }
 
 /* ==========================================================================
-   Layar 7 — Kelola Barang Saya & Profil
+   Layar: Kelola Barang Saya (Inventaris Murni)
    ========================================================================== */
-.profile-overview-card {
+.inventory-header-desc {
+  font-size: 14px;
+  color: var(--color-foggy);
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   Layar: Profil Saya (Tampilan Terpisah Identitas & Reputasi)
+   ========================================================================== */
+.profile-hero-card {
   background-color: var(--color-white);
   border-radius: var(--radius-cards-lg);
   border: 1px solid var(--color-bebe);
-  padding: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--spacing-32);
+  padding: 36px;
+  margin-bottom: var(--spacing-28);
 }
 
-.profile-main-meta {
+.profile-hero-main {
   display: flex;
   align-items: center;
-  gap: var(--spacing-20);
+  gap: 24px;
+  margin-bottom: 32px;
 }
 
-.profile-avatar-xl {
-  width: 64px;
-  height: 64px;
+.profile-hero-avatar {
+  width: 72px;
+  height: 72px;
+  min-width: 72px;
   border-radius: var(--radius-full);
   background-color: var(--color-hof);
   color: var(--color-white);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: var(--font-weight-bold);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.profile-info h3 {
-  font-size: var(--text-heading-sm);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-hof);
-  letter-spacing: var(--tracking-heading-sm);
-  margin-bottom: 2px;
-}
-
-.profile-info p {
-  font-size: 14px;
-  color: var(--color-foggy);
-}
-
-.profile-stats {
+.profile-hero-meta {
   display: flex;
-  gap: var(--spacing-24);
+  flex-direction: column;
+  gap: 4px;
 }
 
-.stat-item {
-  text-align: right;
-}
-
-.stat-val {
+.profile-hero-name {
   font-size: 22px;
   font-weight: var(--font-weight-bold);
   color: var(--color-hof);
 }
 
-.stat-label {
+.badge-verified-student {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.profile-hero-sub {
+  font-size: 14px;
+  color: var(--color-foggy);
+}
+
+.profile-hero-email {
+  font-size: 13px;
+  color: var(--color-foggy);
+}
+
+.profile-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-bebe);
+}
+
+.profile-metric-card {
+  padding: 20px;
+  border-radius: var(--radius-cards);
+  background-color: var(--color-faint);
+  border: 1px solid var(--color-bebe);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-metric-card .metric-icon {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.profile-metric-card .metric-value {
+  font-size: 28px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-hof);
+}
+
+.profile-metric-card .metric-label {
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-hof);
+}
+
+.profile-metric-card .metric-helper {
   font-size: 12px;
   color: var(--color-foggy);
+}
+
+.profile-shortcuts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.profile-shortcut-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  background-color: var(--color-white);
+  border-radius: var(--radius-cards);
+  border: 1px solid var(--color-bebe);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.profile-shortcut-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--color-hof);
+}
+
+.shortcut-icon {
+  font-size: 28px;
+}
+
+.profile-shortcut-card h4 {
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-hof);
+  margin-bottom: 2px;
+}
+
+.profile-shortcut-card p {
+  font-size: 13px;
+  color: var(--color-foggy);
+}
+
+/* ==========================================================================
+   Layar: Barang Favorit & Empty State
+   ========================================================================== */
+.empty-state-card {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  background-color: var(--color-white);
+  border-radius: var(--radius-cards-lg);
+  border: 1px dashed var(--color-bebe);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty-state-icon {
+  font-size: 40px;
+  color: var(--color-grey-500);
+}
+
+.empty-state-title {
+  font-size: 16px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-hof);
+}
+
+.empty-state-desc {
+  font-size: 13px;
+  color: var(--color-foggy);
+  max-width: 360px;
+  line-height: 1.45;
 }
 
 /* Quick Toggle Switch on Inventory Rows */
@@ -2034,6 +2263,17 @@ input:checked + .slider-round:before {
   }
   .team-cards-grid {
     grid-template-columns: 1fr;
+  }
+  .profile-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  .profile-shortcuts-grid {
+    grid-template-columns: 1fr;
+  }
+  .profile-hero-main {
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
   }
   .footer-bottom-bar {
     flex-direction: column;

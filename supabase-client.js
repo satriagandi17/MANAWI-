@@ -329,6 +329,212 @@ async function sbUpdateRequestStatus(requestId, status) {
   return data;
 }
 
+/**
+ * ============================================================================
+ * 5. FAVORITES (Barang Favorit Pengguna)
+ * ============================================================================
+ */
+
+async function getFavoriteItemIds(userId) {
+  if (!sb || !userId) return [];
+  try {
+    const { data, error } = await sb
+      .from('favorite_items')
+      .select('item_id')
+      .eq('user_id', userId);
+
+    if (error) {
+      console.warn("getFavoriteItemIds notice:", error.message);
+      return [];
+    }
+    return (data || []).map(r => r.item_id);
+  } catch (e) {
+    console.warn("getFavoriteItemIds exception:", e);
+    return [];
+  }
+}
+
+async function toggleFavoriteItem(itemId, userId) {
+  if (!sb || !userId || !itemId) return { isFavorited: false };
+  try {
+    // Check if already in favorite_items
+    const { data: existing, error: checkError } = await sb
+      .from('favorite_items')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('item_id', itemId)
+      .maybeSingle();
+
+    if (existing) {
+      // Delete favorite
+      const { error: delError } = await sb
+        .from('favorite_items')
+        .delete()
+        .eq('user_id', userId)
+        .eq('item_id', itemId);
+
+      if (delError) throw delError;
+      return { isFavorited: false };
+    } else {
+      // Insert favorite
+      const { error: insError } = await sb
+        .from('favorite_items')
+        .insert([{ user_id: userId, item_id: itemId }]);
+
+      if (insError) throw insError;
+      return { isFavorited: true };
+    }
+  } catch (e) {
+    console.warn("toggleFavoriteItem notice:", e.message);
+    throw e;
+  }
+}
+
+async function fetchFavoriteItemsList(userId) {
+  if (!sb || !userId) return [];
+  try {
+    const { data, error } = await sb
+      .from('favorite_items')
+      .select(`
+        item_id,
+        items:item_id (
+          id,
+          nama_barang,
+          kategori,
+          deskripsi_kondisi,
+          foto_barang_url,
+          is_available,
+          lokasi_default,
+          profiles:owner_id (
+            nama_lengkap,
+            nim,
+            program_studi,
+            rating_kepercayaan
+          )
+        )
+      `)
+      .eq('user_id', userId);
+
+    if (error) {
+      console.warn("fetchFavoriteItemsList notice:", error.message);
+      return [];
+    }
+
+    return (data || [])
+      .filter(r => r.items)
+      .map(r => {
+        const item = r.items;
+        return {
+          id: item.id,
+          title: item.nama_barang,
+          category: item.kategori,
+          status: item.is_available ? "Tersedia" : "Tidak Tersedia",
+          isFavorite: true,
+          owner: {
+            name: item.profiles ? item.profiles.nama_lengkap : "Mahasiswa",
+            nim: item.profiles ? item.profiles.nim : "-",
+            prodi: item.profiles ? item.profiles.program_studi : "-",
+            rating: item.profiles ? Number(item.profiles.rating_kepercayaan) : 5.0,
+            reviews: 12
+          },
+          image: item.foto_barang_url,
+          description: item.deskripsi_kondisi,
+          locationDefault: item.lokasi_default || "Gedung Kuliah Bersama (GKB)",
+          slots: [
+            { time: "08:00 - 09:00", available: true },
+            { time: "09:00 - 10:00", available: true },
+            { time: "10:00 - 11:00", available: true },
+            { time: "11:00 - 12:00", available: true },
+            { time: "13:00 - 14:00", available: true },
+            { time: "14:00 - 15:00", available: true },
+            { time: "15:00 - 16:00", available: true },
+            { time: "16:00 - 17:00", available: true }
+          ]
+        };
+      });
+  } catch (e) {
+    console.warn("fetchFavoriteItemsList exception:", e);
+    return [];
+  }
+}
+
+/**
+ * ============================================================================
+ * 6. USER INVENTORY & PROFILE FETCHING
+ * ============================================================================
+ */
+
+async function fetchUserInventory(userId) {
+  if (!sb || !userId) return [];
+  try {
+    const { data, error } = await sb
+      .from('items')
+      .select('*')
+      .eq('owner_id', userId)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.warn("fetchUserInventory notice:", error.message);
+      return [];
+    }
+
+    return (data || []).map(item => ({
+      id: item.id,
+      title: item.nama_barang,
+      category: item.kategori,
+      status: item.is_available ? "Tersedia" : "Tidak Tersedia",
+      image: item.foto_barang_url,
+      description: item.deskripsi_kondisi,
+      locationDefault: item.lokasi_default
+    }));
+  } catch (e) {
+    console.warn("fetchUserInventory exception:", e);
+    return [];
+  }
+}
+
+async function fetchUserProfile(userId) {
+  if (!sb || !userId) return null;
+  try {
+    const { data, error } = await sb
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single();
+
+    if (error) {
+      console.warn("fetchUserProfile notice:", error.message);
+      return null;
+    }
+    return data;
+  } catch (e) {
+    console.warn("fetchUserProfile exception:", e);
+    return null;
+  }
+}
+
+async function updateUserProfile(userId, updates) {
+  if (!sb || !userId) return null;
+  try {
+    const { data, error } = await sb
+      .from('profiles')
+      .update({
+        nama_lengkap: updates.nama_lengkap,
+        nim: updates.nim,
+        program_studi: updates.program_studi,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', userId)
+      .select();
+
+    if (error) throw error;
+    return data ? data[0] : null;
+  } catch (e) {
+    console.warn("updateUserProfile exception:", e);
+    throw e;
+  }
+}
+
 window.ManawiSupabase = {
   sb,
   sbGetCurrentUser,
@@ -343,5 +549,11 @@ window.ManawiSupabase = {
   sbToggleItemAvailability,
   sbFetchBorrowRequests,
   sbCreateBorrowRequest,
-  sbUpdateRequestStatus
+  sbUpdateRequestStatus,
+  getFavoriteItemIds,
+  toggleFavoriteItem,
+  fetchFavoriteItemsList,
+  fetchUserInventory,
+  fetchUserProfile,
+  updateUserProfile
 };
