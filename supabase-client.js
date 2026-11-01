@@ -295,6 +295,8 @@ async function sbFetchBorrowRequests() {
       timeDuration: `${r.jam_mulai.substring(0, 5)} - ${r.jam_selesai.substring(0, 5)}`,
       codLocation: r.lokasi_cod,
       ktmPhoto: r.foto_ktm_url,
+      kontak_peminjam: r.kontak_peminjam || "",
+      borrowerWa: r.kontak_peminjam || "",
       status: r.status_pinjam
     }));
   } catch (e) {
@@ -516,14 +518,18 @@ async function fetchUserProfile(userId) {
 async function updateUserProfile(userId, updates) {
   if (!sb || !userId) return null;
   try {
+    const updatePayload = {
+      nama_lengkap: updates.nama_lengkap,
+      nim: updates.nim,
+      program_studi: updates.program_studi,
+      updated_at: new Date().toISOString()
+    };
+    if (updates.no_whatsapp) {
+      updatePayload.no_whatsapp = updates.no_whatsapp;
+    }
     const { data, error } = await sb
       .from('profiles')
-      .update({
-        nama_lengkap: updates.nama_lengkap,
-        nim: updates.nim,
-        program_studi: updates.program_studi,
-        updated_at: new Date().toISOString()
-      })
+      .update(updatePayload)
       .eq('id', userId)
       .select();
 

@@ -18,12 +18,26 @@ const SVG_ICONS = {
   ktmDefault: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="500" height="320" viewBox="0 0 500 320" fill="%23ffffff"><rect width="500" height="320" rx="16" fill="%231e293b"/><rect x="20" y="20" width="460" height="60" rx="8" fill="%23ff385c"/><text x="40" y="56" font-family="sans-serif" font-weight="bold" font-size="20" fill="%23ffffff">KARTU TANDA MAHASISWA</text><rect x="40" y="110" width="110" height="140" rx="8" fill="%23cbd5e1"/><circle cx="95" cy="160" r="35" fill="%2364748b"/><path d="M55 235 C55 200, 135 200, 135 235 Z" fill="%2364748b"/><text x="180" y="140" font-family="sans-serif" font-weight="bold" font-size="16" fill="%23ffffff">Ahmad Farhan</text><text x="180" y="170" font-family="sans-serif" font-size="14" fill="%2394a3b8">NIM: 230411100055</text><text x="180" y="200" font-family="sans-serif" font-size="14" fill="%2394a3b8">Teknik Industri</text><text x="180" y="230" font-family="sans-serif" font-weight="bold" font-size="12" fill="%2310b981">VERIFIED STUDENT ID</text></svg>`
 };
 
+/**
+ * Format link direct WhatsApp wa.me dengan nomor dan pesan terenkripsi URL
+ */
+function formatWhatsAppLink(phone, message) {
+  if (!phone) return "#";
+  let cleaned = phone.toString().replace(/[^0-9]/g, '');
+  if (cleaned.startsWith('0')) {
+    cleaned = '62' + cleaned.substring(1);
+  }
+  const encodedMsg = encodeURIComponent(message || '');
+  return `https://wa.me/${cleaned}?text=${encodedMsg}`;
+}
+
 const DEFAULT_STATE = {
   currentUser: {
     id: null,
     name: "Tamu",
     nim: "",
     prodi: "",
+    whatsapp: "081234567890",
     rating: 5.0,
     onTimeRate: "100%",
     avatar: "T",
@@ -37,9 +51,11 @@ const DEFAULT_STATE = {
       status: "Tersedia",
       isFavorite: true,
       owner: {
+        id: "owner-sarah",
         name: "Sarah Amalia",
         nim: "220411100012",
         prodi: "Sistem Informasi",
+        whatsapp: "081234567001",
         rating: 4.9,
         reviews: 24
       },
@@ -64,9 +80,11 @@ const DEFAULT_STATE = {
       status: "Tersedia",
       isFavorite: false,
       owner: {
+        id: "owner-dimas",
         name: "Dimas Pratama",
         nim: "210411100045",
         prodi: "Teknik Elektro",
+        whatsapp: "081234567002",
         rating: 5.0,
         reviews: 31
       },
@@ -91,9 +109,11 @@ const DEFAULT_STATE = {
       status: "Tersedia",
       isFavorite: true,
       owner: {
+        id: "owner-roy",
         name: "Roy Kurniawan",
         nim: "230411100089",
         prodi: "Teknik Informatika",
+        whatsapp: "081234567003",
         rating: 4.9,
         reviews: 18
       },
@@ -118,9 +138,11 @@ const DEFAULT_STATE = {
       status: "Dipinjam",
       isFavorite: false,
       owner: {
+        id: "owner-naufal",
         name: "Naufal Dzaki",
         nim: "220411100099",
         prodi: "Desain Komunikasi Visual",
+        whatsapp: "081234567004",
         rating: 4.8,
         reviews: 42
       },
@@ -145,9 +167,11 @@ const DEFAULT_STATE = {
       status: "Tersedia",
       isFavorite: false,
       owner: {
+        id: "owner-anisa",
         name: "Anisa Putri",
         nim: "230411100034",
         prodi: "Teknik Kimia",
+        whatsapp: "081234567005",
         rating: 4.9,
         reviews: 15
       },
@@ -172,9 +196,11 @@ const DEFAULT_STATE = {
       status: "Tersedia",
       isFavorite: false,
       owner: {
+        id: "owner-roy",
         name: "Roy Kurniawan",
         nim: "230411100089",
         prodi: "Teknik Informatika",
+        whatsapp: "081234567003",
         rating: 4.9,
         reviews: 18
       },
@@ -719,6 +745,11 @@ function renderPinjamForm() {
   if (formItemTitleEl) formItemTitleEl.value = item.title;
   if (formTimeSlotsEl) formTimeSlotsEl.value = store.selectedTimeSlots.join(", ");
 
+  const borrowerWaEl = document.getElementById("formBorrowerWa");
+  if (borrowerWaEl) {
+    borrowerWaEl.value = user.whatsapp || "";
+  }
+
   // Reset or show preview if already selected
   const previewBox = document.getElementById("ktmPreviewBox");
   const previewImg = document.getElementById("ktmPreviewImg");
@@ -784,6 +815,17 @@ async function submitLoanApplication(e) {
   }
 
   const codLocation = document.getElementById("formCodLocation").value;
+  const borrowerWa = document.getElementById("formBorrowerWa") ? document.getElementById("formBorrowerWa").value.trim() : "";
+
+  if (!borrowerWa) {
+    alert("Silakan masukkan nomor WhatsApp aktif Anda untuk koordinasi serah terima COD.");
+    return;
+  }
+
+  // Update borrower's WhatsApp contact in current session
+  user.whatsapp = borrowerWa;
+  store.save();
+
   let ktmFinalPhoto = store.uploadedKtmBase64 || SVG_ICONS.ktmDefault;
 
   // Try uploading KTM to Supabase Storage 'ktm-verification'
@@ -801,6 +843,8 @@ async function submitLoanApplication(e) {
     }
   }
 
+  const ownerContact = item.owner ? (item.owner.whatsapp || item.owner.kontak_pemilik || "081234567000") : "081234567000";
+
   const newRequest = {
     id: "req-" + Date.now(),
     borrower: {
@@ -811,6 +855,10 @@ async function submitLoanApplication(e) {
       rating: user.rating || 5.0,
       onTimeRate: user.onTimeRate || "100%"
     },
+    borrowerWa: borrowerWa,
+    kontak_peminjam: borrowerWa,
+    ownerWa: ownerContact,
+    kontak_pemilik: ownerContact,
     itemTitle: item.title,
     itemId: item.id,
     ownerId: item.owner ? (item.owner.id || item.owner_id || null) : item.owner_id,
@@ -836,7 +884,8 @@ async function submitLoanApplication(e) {
         jam_selesai: timeSlots[1] + ':00',
         lokasi_cod: codLocation,
         foto_ktm_url: ktmFinalPhoto,
-        status_pinjam: 'Menunggu'
+        status_pinjam: 'Menunggu',
+        kontak_peminjam: borrowerWa
       });
       showToast("Peminjaman tersimpan di database Supabase!");
     } catch (reqDbErr) {
@@ -888,7 +937,15 @@ function renderPermintaanTable() {
     return;
   }
 
-  tbody.innerHTML = reqs.map(req => `
+  const user = store.state.currentUser;
+
+  tbody.innerHTML = reqs.map(req => {
+    const isApprovedOrActive = req.status === 'Disetujui' || req.status === 'Sedang Dipinjam';
+    const borrowerWa = req.borrowerWa || req.kontak_peminjam;
+    const waMsg = `Halo ${req.borrower.name}, saya ${user.name} (Pemilik ${req.itemTitle}). Pengajuan peminjaman Anda di Manawi telah saya setujui. Mari koordinasi serah terima / COD di ${req.codLocation}. Terima kasih!`;
+    const waLink = formatWhatsAppLink(borrowerWa, waMsg);
+
+    return `
     <tr>
       <td>
         <div class="table-user-cell">
@@ -920,14 +977,24 @@ function renderPermintaanTable() {
             <button class="btn-approve" onclick="handleApproveRequest('${req.id}')">Setujui</button>
             <button class="btn-reject" onclick="handleRejectRequest('${req.id}')">Tolak</button>
           </div>
+        ` : isApprovedOrActive ? `
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <span style="font-weight: 600; font-size: 13px; color: var(--color-success);">✓ ${req.status}</span>
+            ${borrowerWa ? `
+              <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp" title="Hubungi peminjam via WhatsApp">
+                <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.53 7.35C9.33 7.35 9 7.42 8.73 7.72C8.45 8.01 7.69 8.73 7.69 10.19C7.69 11.65 8.75 13.06 8.9 13.25C9.05 13.45 10.95 16.53 13.97 17.72C16.48 18.71 17 18.44 17.55 18.39C18.1 18.34 19.31 17.67 19.56 16.97C19.81 16.27 19.81 15.67 19.74 15.54C19.66 15.42 19.46 15.35 19.16 15.2C18.86 15.05 17.39 14.33 17.12 14.23C16.84 14.13 16.64 14.08 16.44 14.38C16.25 14.67 15.68 15.35 15.5 15.54C15.33 15.74 15.16 15.77 14.86 15.62C14.56 15.47 13.6 15.16 12.46 14.15C11.58 13.36 10.98 12.39 10.81 12.1C10.63 11.8 10.79 11.64 10.94 11.5C11.08 11.14 11.24 11.14 11.4 10.97C11.55 10.8 11.6 10.67 11.7 10.47C11.8 10.27 11.75 10.1 11.68 9.95C11.6 9.8 11.03 8.41 10.79 7.84C10.56 7.28 10.33 7.36 10.16 7.35C10 7.35 9.77 7.35 9.53 7.35Z"/></svg>
+                <span>💬 Hubungi Peminjam via WhatsApp</span>
+              </a>
+            ` : ''}
+          </div>
         ` : `
-          <span style="font-weight: 600; font-size: 13px; color: ${req.status === 'Disetujui' || req.status === 'Sedang Dipinjam' ? 'var(--color-success)' : '#c51d24'};">
+          <span style="font-weight: 600; font-size: 13px; color: ${req.status === 'Selesai' ? 'var(--color-hof)' : '#c51d24'};">
             ${req.status}
           </span>
         `}
       </td>
     </tr>
-  `).join("");
+  `;}).join("");
 }
 
 function openKtmModal(reqId) {
@@ -983,6 +1050,7 @@ function renderPinjamanSaya() {
   const container = document.getElementById("screen-pinjaman-saya");
   if (!container) return;
 
+  const user = store.state.currentUser;
   const banner = document.getElementById("loanReminderBanner");
   const loanDetailCard = container.querySelector(".loan-card-detail");
   const emptyCard = document.getElementById("emptyLoansCard");
@@ -1025,6 +1093,22 @@ function renderPinjamanSaya() {
   if (itemNameEl) itemNameEl.textContent = loan.itemTitle;
   if (locationEl) locationEl.textContent = loan.codLocation || "Lobby Perpustakaan Pusat";
   if (ownerEl) ownerEl.textContent = `${loan.ownerName || 'Pemilik Barang'}`;
+
+  // Tampilkan tombol WhatsApp jika pinjaman aktif/disetujui
+  const isApprovedOrActive = loan.status === 'Disetujui' || loan.status === 'Sedang Dipinjam';
+  const contactBox = document.getElementById("loanContactBox");
+  const waBtn = document.getElementById("loanOwnerWaBtn");
+
+  if (isApprovedOrActive) {
+    if (contactBox) contactBox.style.display = "block";
+    if (waBtn) {
+      const ownerWa = loan.ownerWa || loan.kontak_pemilik || (loan.owner && loan.owner.whatsapp) || "081234567003";
+      const waMsg = `Halo ${loan.ownerName}, saya ${user.name} (${user.nim}). Peminjaman ${loan.itemTitle} untuk jadwal ${loan.timeDuration} telah disetujui di Manawi. Saya ingin koordinasi serah terima / COD di ${loan.codLocation}. Terima kasih!`;
+      waBtn.href = formatWhatsAppLink(ownerWa, waMsg);
+    }
+  } else {
+    if (contactBox) contactBox.style.display = "none";
+  }
 
   // Stepper
   const step = loan.status === 'Disetujui' ? 1 : 2;
@@ -1089,6 +1173,9 @@ function completeActiveLoan() {
     loan.remainingSeconds = 0;
     store.save();
   }
+  const contactBox = document.getElementById("loanContactBox");
+  if (contactBox) contactBox.style.display = "none";
+
   renderPinjamanSaya();
 
   // Open Rating Modal
@@ -1194,10 +1281,12 @@ function openEditProfileModal() {
   const nameInput = document.getElementById("editProfileName");
   const nimInput = document.getElementById("editProfileNim");
   const prodiInput = document.getElementById("editProfileProdi");
+  const waInput = document.getElementById("editProfileWa");
 
   if (nameInput) nameInput.value = user.name;
   if (nimInput) nimInput.value = user.nim;
   if (prodiInput) prodiInput.value = user.prodi;
+  if (waInput) waInput.value = user.whatsapp || "";
 
   const modal = document.getElementById("modalEditProfile");
   if (modal) modal.classList.add("active");
@@ -1208,6 +1297,7 @@ async function handleSaveProfile(e) {
   const name = document.getElementById("editProfileName").value.trim();
   const nim = document.getElementById("editProfileNim").value.trim();
   const prodi = document.getElementById("editProfileProdi").value.trim();
+  const wa = document.getElementById("editProfileWa") ? document.getElementById("editProfileWa").value.trim() : "";
 
   if (!name || !nim) {
     alert("Nama dan NIM wajib diisi.");
@@ -1217,6 +1307,7 @@ async function handleSaveProfile(e) {
   store.state.currentUser.name = name;
   store.state.currentUser.nim = nim;
   store.state.currentUser.prodi = prodi;
+  if (wa) store.state.currentUser.whatsapp = wa;
   store.state.currentUser.avatar = name.split(' ').map(n=>n[0]).join('').substring(0, 2).toUpperCase();
   store.save();
 
@@ -1227,7 +1318,8 @@ async function handleSaveProfile(e) {
       await window.ManawiSupabase.updateUserProfile(user.id, {
         nama_lengkap: name,
         nim: nim,
-        program_studi: prodi
+        program_studi: prodi,
+        no_whatsapp: wa
       });
       showToast("Profil berhasil diperbarui di Supabase!");
     } catch (err) {
@@ -1341,6 +1433,7 @@ async function submitNewItem(e) {
       name: user.name,
       nim: user.nim,
       prodi: user.prodi,
+      whatsapp: user.whatsapp || "081234567890",
       rating: user.rating || 5.0,
       reviews: 0
     },
