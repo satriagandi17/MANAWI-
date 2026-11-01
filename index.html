@@ -394,20 +394,28 @@
         <h2 class="section-title">Pinjaman Saya & Hitung Mundur</h2>
       </div>
 
+      <!-- Empty State Card (ketika tidak ada pinjaman aktif) -->
+      <div class="empty-state-card" id="emptyLoansCard" style="display: none; margin-bottom: 24px;">
+        <div class="empty-state-icon">⏱</div>
+        <h3 class="empty-state-title">Tidak Ada Pinjaman Aktif</h3>
+        <p class="empty-state-desc">Anda belum memiliki barang yang sedang dipinjam saat ini. Temukan perlengkapan kuliah di katalog untuk mulai meminjam.</p>
+        <button type="button" class="btn-primary-action" style="width: auto; padding: 10px 24px; margin-top: 8px;" onclick="switchScreen('screen-katalog')">Jelajahi Katalog</button>
+      </div>
+
       <!-- Banner Pengingat Otomatis (< 1 Jam) Sesuai Ketentuan PRD -->
-      <div class="reminder-banner" id="loanReminderBanner">
+      <div class="reminder-banner" id="loanReminderBanner" style="display: none;">
         <svg class="reminder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="8" x2="12" y2="12"></line>
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
         <div class="reminder-text" id="loanReminderText">
-          PENGINGAT OTOMATIS: Waktu pinjam Kabel HDMI tersisa 59 menit. Harap segera bersiap untuk mengembalikan kepada pemilik!
+          PENGINGAT OTOMATIS: Waktu pinjam tersisa kurang dari 1 jam. Harap segera bersiap untuk mengembalikan kepada pemilik!
         </div>
       </div>
 
       <!-- Detail Pinjaman Aktif & Countdown Box -->
-      <div class="loan-card-detail">
+      <div class="loan-card-detail" style="display: none;">
         <div class="loan-top-row">
           <div>
             <span class="badge-status available" style="position: static; margin-bottom: 8px; display: inline-block;">

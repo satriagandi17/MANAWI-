@@ -20,13 +20,14 @@ const SVG_ICONS = {
 
 const DEFAULT_STATE = {
   currentUser: {
-    name: "Roy Kurniawan",
-    nim: "230411100089",
-    prodi: "Teknik Informatika",
-    rating: 4.9,
-    onTimeRate: "98%",
-    avatar: "RK",
-    isLoggedIn: true
+    id: null,
+    name: "Tamu",
+    nim: "",
+    prodi: "",
+    rating: 5.0,
+    onTimeRate: "100%",
+    avatar: "T",
+    isLoggedIn: false
   },
   items: [
     {
@@ -192,48 +193,8 @@ const DEFAULT_STATE = {
       ]
     }
   ],
-  incomingRequests: [
-    {
-      id: "req-1",
-      borrower: {
-        name: "Ahmad Farhan",
-        nim: "230411100055",
-        prodi: "Teknik Industri",
-        rating: 4.9,
-        onTimeRate: "99%"
-      },
-      itemTitle: "Kabel HDMI 5m Ugreen Ultra HD",
-      itemId: "item-3",
-      timeDuration: "09:00 - 12:00 (3 Jam)",
-      codLocation: "Gedung Kuliah Bersama (GKB) Lt. 2",
-      ktmPhoto: SVG_ICONS.ktmDefault,
-      status: "Menunggu"
-    },
-    {
-      id: "req-2",
-      borrower: {
-        name: "Clarissa Maharani",
-        nim: "220411100112",
-        prodi: "Manajemen Bisnis",
-        rating: 4.8,
-        onTimeRate: "95%"
-      },
-      itemTitle: "Mic Wireless Lavalier Boya",
-      itemId: "item-6",
-      timeDuration: "13:00 - 15:00 (2 Jam)",
-      codLocation: "Kantin Fakultas Teknik",
-      ktmPhoto: SVG_ICONS.ktmDefault,
-      status: "Menunggu"
-    }
-  ],
-  activeLoan: {
-    itemTitle: "Proyektor Mini Epson EB-E500 3300 Lumens",
-    ownerName: "Dimas Pratama",
-    ownerPhone: "0812-3456-7890",
-    returnLocation: "Lobby Perpustakaan Pusat",
-    remainingSeconds: 3560, // 59 menit 20 detik (otomatis memicu banner pengingat < 1 jam)
-    step: 2 // 1: Disetujui, 2: Sedang Dipinjam, 3: Selesai & Beri Rating
-  }
+  incomingRequests: [],
+  activeLoan: null
 };
 
 // ============================================================================
@@ -242,7 +203,7 @@ const DEFAULT_STATE = {
 
 class AppStore {
   constructor() {
-    const saved = localStorage.getItem("MANAWI_STATE_V1");
+    const saved = localStorage.getItem("MANAWI_STATE_V2");
     if (saved) {
       try {
         this.state = JSON.parse(saved);
@@ -264,37 +225,82 @@ class AppStore {
   }
 
   save() {
-    localStorage.setItem("MANAWI_STATE_V1", JSON.stringify(this.state));
+    localStorage.setItem("MANAWI_STATE_V2", JSON.stringify(this.state));
+  }
+
+  isUserLoggedIn() {
+    return !!(this.state.currentUser && this.state.currentUser.isLoggedIn && this.state.currentUser.nim);
   }
 
   getItem(id) {
     return this.state.items.find(i => i.id === id);
   }
 
-  isItemFavorite(id) {
-    if (!this.state.favoriteItemIds) {
-      this.state.favoriteItemIds = ["item-1", "item-3"];
+  isItemOwnedByCurrentUser(item) {
+    if (!this.isUserLoggedIn() || !item) return false;
+    const user = this.state.currentUser;
+    if (user.id && (item.owner_id === user.id || (item.owner && item.owner.id === user.id))) {
+      return true;
     }
-    return this.state.favoriteItemIds.includes(id);
+    if (user.nim && item.owner && item.owner.nim === user.nim) {
+      return true;
+    }
+    if (user.name && item.owner && item.owner.name === user.name) {
+      return true;
+    }
+    return false;
+  }
+
+  isRequestForCurrentUser(req) {
+    if (!this.isUserLoggedIn() || !req) return false;
+    const user = this.state.currentUser;
+    if (req.ownerId && user.id && req.ownerId === user.id) return true;
+    if (req.ownerNim && user.nim && req.ownerNim === user.nim) return true;
+    const item = this.getItem(req.itemId);
+    if (item && this.isItemOwnedByCurrentUser(item)) return true;
+    return false;
+  }
+
+  getCurrentUserLoans() {
+    if (!this.isUserLoggedIn()) return [];
+    const user = this.state.currentUser;
+    return this.state.incomingRequests.filter(req => {
+      const isBorrower = (user.id && req.borrower && req.borrower.id === user.id) ||
+                         (user.nim && req.borrower && req.borrower.nim === user.nim);
+      return isBorrower && (req.status === 'Disetujui' || req.status === 'Sedang Dipinjam');
+    });
+  }
+
+  getFavoriteItemIds() {
+    if (!this.isUserLoggedIn()) return [];
+    const user = this.state.currentUser;
+    const userKey = user.id || user.nim || "guest";
+    if (!this.state.userFavorites) this.state.userFavorites = {};
+    if (!this.state.userFavorites[userKey]) this.state.userFavorites[userKey] = [];
+    return this.state.userFavorites[userKey];
+  }
+
+  isItemFavorite(id) {
+    const favs = this.getFavoriteItemIds();
+    return favs.includes(id);
   }
 
   toggleFavorite(id) {
-    if (!this.state.favoriteItemIds) {
-      this.state.favoriteItemIds = ["item-1", "item-3"];
-    }
-    const idx = this.state.favoriteItemIds.indexOf(id);
+    if (!this.isUserLoggedIn()) return false;
+    const user = this.state.currentUser;
+    const userKey = user.id || user.nim || "guest";
+    if (!this.state.userFavorites) this.state.userFavorites = {};
+    if (!this.state.userFavorites[userKey]) this.state.userFavorites[userKey] = [];
+
+    const favs = this.state.userFavorites[userKey];
+    const idx = favs.indexOf(id);
     let isFav = false;
     if (idx > -1) {
-      this.state.favoriteItemIds.splice(idx, 1);
+      favs.splice(idx, 1);
       isFav = false;
     } else {
-      this.state.favoriteItemIds.push(id);
+      favs.push(id);
       isFav = true;
-    }
-
-    const itm = this.getItem(id);
-    if (itm) {
-      itm.isFavorite = isFav;
     }
     this.save();
     return isFav;
@@ -334,6 +340,22 @@ const store = new AppStore();
 // ============================================================================
 
 function switchScreen(screenId) {
+  // Authentication route guard
+  const protectedScreens = [
+    "screen-pinjaman-saya",
+    "screen-permintaan",
+    "screen-kelola-barang",
+    "screen-profil",
+    "screen-favorit",
+    "screen-pinjam-form"
+  ];
+
+  if (protectedScreens.includes(screenId) && !store.isUserLoggedIn()) {
+    showToast("Akses dibatasi: Silakan login dengan akun mahasiswa terlebih dahulu.");
+    openAuthModal("login");
+    return;
+  }
+
   document.querySelectorAll(".screen-view").forEach(s => s.classList.remove("active"));
   document.querySelectorAll(".nav-tab-btn").forEach(b => b.classList.remove("active"));
 
@@ -473,6 +495,12 @@ function openItemDetail(id) {
 }
 
 async function toggleWishlist(id) {
+  if (!store.isUserLoggedIn()) {
+    showToast("Silakan login dengan akun mahasiswa terlebih dahulu untuk menyimpan favorit.");
+    openAuthModal("login");
+    return;
+  }
+
   const isFav = store.toggleFavorite(id);
   renderKatalog();
   renderFavorit();
@@ -633,7 +661,9 @@ function renderDetail() {
         </div>
 
         <button class="btn-primary-action" id="btnAjukanPinjam" onclick="goToLoanForm()">
-          Ajukan Peminjaman di Jam Ini (${store.selectedTimeSlots.length} Jam Dipilih)
+          ${store.isUserLoggedIn() 
+            ? `Ajukan Peminjaman di Jam Ini (${store.selectedTimeSlots.length} Jam Dipilih)` 
+            : `🔒 Login Mahasiswa untuk Meminjam Barang Ini`}
         </button>
       </div>
     </div>
@@ -650,6 +680,18 @@ function toggleSelectSlot(slotTime) {
 }
 
 function goToLoanForm() {
+  if (!store.isUserLoggedIn()) {
+    showToast("Silakan login dengan akun mahasiswa terlebih dahulu untuk meminjam.");
+    openAuthModal("login");
+    return;
+  }
+
+  const item = store.getItem(store.selectedItemId);
+  if (item && store.isItemOwnedByCurrentUser(item)) {
+    alert("Perhatian: Anda tidak dapat mengajukan peminjaman untuk barang milik Anda sendiri.");
+    return;
+  }
+
   if (store.selectedTimeSlots.length === 0) {
     alert("Silakan pilih minimal satu slot waktu peminjaman.");
     return;
@@ -727,10 +769,21 @@ function removeUploadedKtm() {
 async function submitLoanApplication(e) {
   e.preventDefault();
 
+  if (!store.isUserLoggedIn()) {
+    showToast("Silakan login dengan akun mahasiswa terlebih dahulu untuk meminjam.");
+    openAuthModal("login");
+    return;
+  }
+
   const item = store.getItem(store.selectedItemId) || store.state.items[0];
   const user = store.state.currentUser;
-  const codLocation = document.getElementById("formCodLocation").value;
 
+  if (item && store.isItemOwnedByCurrentUser(item)) {
+    alert("Perhatian: Anda tidak dapat mengajukan peminjaman untuk barang milik Anda sendiri.");
+    return;
+  }
+
+  const codLocation = document.getElementById("formCodLocation").value;
   let ktmFinalPhoto = store.uploadedKtmBase64 || SVG_ICONS.ktmDefault;
 
   // Try uploading KTM to Supabase Storage 'ktm-verification'
@@ -751,18 +804,23 @@ async function submitLoanApplication(e) {
   const newRequest = {
     id: "req-" + Date.now(),
     borrower: {
+      id: user.id || null,
       name: user.name,
       nim: user.nim,
       prodi: user.prodi,
-      rating: user.rating,
-      onTimeRate: user.onTimeRate
+      rating: user.rating || 5.0,
+      onTimeRate: user.onTimeRate || "100%"
     },
     itemTitle: item.title,
     itemId: item.id,
+    ownerId: item.owner ? (item.owner.id || item.owner_id || null) : item.owner_id,
+    ownerNim: item.owner ? item.owner.nim : null,
+    ownerName: item.owner ? item.owner.name : "Pemilik",
     timeDuration: store.selectedTimeSlots.join(", "),
     codLocation: codLocation,
     ktmPhoto: ktmFinalPhoto,
-    status: "Menunggu"
+    status: "Menunggu",
+    remainingSeconds: 3540 // 59 menit
   };
 
   // Try inserting request into Supabase borrow_requests
@@ -789,9 +847,9 @@ async function submitLoanApplication(e) {
   store.addRequest(newRequest);
   showToast("Pengajuan peminjaman berhasil dikirim ke pemilik barang!");
 
-  // Redirect to Layar 5 (Permintaan Masuk) to view request or Layar 6
+  // Redirect to catalog
   setTimeout(() => {
-    switchScreen("screen-permintaan");
+    switchScreen("screen-katalog");
   }, 1000);
 }
 
@@ -803,13 +861,27 @@ function renderPermintaanTable() {
   const tbody = document.getElementById("permintaanTableBody");
   if (!tbody) return;
 
-  const reqs = store.state.incomingRequests;
+  if (!store.isUserLoggedIn()) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" style="text-align: center; padding: 48px; color: var(--color-foggy);">
+          Silakan login dengan akun mahasiswa untuk melihat permintaan pinjam masuk.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  // Filter requests that are specifically for items OWNED by the current user
+  const reqs = store.state.incomingRequests.filter(req => store.isRequestForCurrentUser(req));
 
   if (reqs.length === 0) {
     tbody.innerHTML = `
       <tr>
         <td colspan="5" style="text-align: center; padding: 48px; color: var(--color-foggy);">
-          Belum ada permintaan pinjam masuk saat ini.
+          <div style="font-size: 24px; margin-bottom: 8px;">📬</div>
+          <p style="font-weight: 500; color: var(--color-hof); margin-bottom: 4px;">Belum ada permintaan pinjam masuk</p>
+          <p style="font-size: 13px;">Permintaan dari mahasiswa lain untuk meminjam barang inventaris Anda akan muncul di sini.</p>
         </td>
       </tr>
     `;
@@ -827,8 +899,8 @@ function renderPermintaanTable() {
       <td>
         <div class="reputation-badge">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <strong>${req.borrower.rating}</strong>
-          <span style="color: var(--color-foggy);">(${req.borrower.onTimeRate} Tepat Waktu)</span>
+          <strong>${req.borrower.rating || 5.0}</strong>
+          <span style="color: var(--color-foggy);">(${req.borrower.onTimeRate || '100%'} Tepat Waktu)</span>
         </div>
       </td>
       <td>
@@ -849,7 +921,7 @@ function renderPermintaanTable() {
             <button class="btn-reject" onclick="handleRejectRequest('${req.id}')">Tolak</button>
           </div>
         ` : `
-          <span style="font-weight: 600; font-size: 13px; color: ${req.status === 'Disetujui' ? 'var(--color-success)' : '#c51d24'};">
+          <span style="font-weight: 600; font-size: 13px; color: ${req.status === 'Disetujui' || req.status === 'Sedang Dipinjam' ? 'var(--color-success)' : '#c51d24'};">
             ${req.status}
           </span>
         `}
@@ -876,7 +948,7 @@ function openKtmModal(reqId) {
 async function handleApproveRequest(reqId) {
   store.updateRequestStatus(reqId, "Disetujui");
   renderPermintaanTable();
-  showToast("Permintaan pinjaman disetujui! Notifikasi telah dikirim ke peminjam.");
+  showToast("Permintaan pinjaman disetujui! Status pinjaman telah diperbarui.");
 
   if (window.ManawiSupabase && reqId.length > 20) {
     try {
@@ -908,8 +980,42 @@ async function handleRejectRequest(reqId) {
 let countdownInterval = null;
 
 function renderPinjamanSaya() {
-  const loan = store.state.activeLoan;
+  const container = document.getElementById("screen-pinjaman-saya");
+  if (!container) return;
+
   const banner = document.getElementById("loanReminderBanner");
+  const loanDetailCard = container.querySelector(".loan-card-detail");
+  const emptyCard = document.getElementById("emptyLoansCard");
+
+  if (!store.isUserLoggedIn()) {
+    if (banner) banner.style.display = "none";
+    if (loanDetailCard) loanDetailCard.style.display = "none";
+    if (emptyCard) {
+      emptyCard.style.display = "flex";
+      emptyCard.querySelector(".empty-state-title").textContent = "Silakan Login Terlebih Dahulu";
+      emptyCard.querySelector(".empty-state-desc").textContent = "Anda perlu masuk dengan akun mahasiswa untuk melihat status pinjaman aktif Anda.";
+    }
+    return;
+  }
+
+  // Find loans where current user is the borrower and status is Disetujui or Sedang Dipinjam
+  const myActiveLoans = store.getCurrentUserLoans();
+
+  if (myActiveLoans.length === 0) {
+    if (banner) banner.style.display = "none";
+    if (loanDetailCard) loanDetailCard.style.display = "none";
+    if (emptyCard) {
+      emptyCard.style.display = "flex";
+      emptyCard.querySelector(".empty-state-title").textContent = "Tidak Ada Pinjaman Aktif";
+      emptyCard.querySelector(".empty-state-desc").textContent = "Anda belum memiliki barang yang sedang dipinjam saat ini. Temukan perlengkapan kuliah di katalog untuk mulai meminjam.";
+    }
+    return;
+  }
+
+  if (emptyCard) emptyCard.style.display = "none";
+  if (loanDetailCard) loanDetailCard.style.display = "block";
+
+  const loan = myActiveLoans[0];
   const timerEl = document.getElementById("loanCountdownTimer");
   const itemNameEl = document.getElementById("loanItemName");
   const locationEl = document.getElementById("loanReturnLocation");
@@ -917,33 +1023,30 @@ function renderPinjamanSaya() {
   const trackFill = document.getElementById("stepperTrackFill");
 
   if (itemNameEl) itemNameEl.textContent = loan.itemTitle;
-  if (locationEl) locationEl.textContent = loan.returnLocation;
-  if (ownerEl) ownerEl.textContent = `${loan.ownerName} (${loan.ownerPhone})`;
+  if (locationEl) locationEl.textContent = loan.codLocation || "Lobby Perpustakaan Pusat";
+  if (ownerEl) ownerEl.textContent = `${loan.ownerName || 'Pemilik Barang'}`;
 
-  // Update Stepper visually
+  // Stepper
+  const step = loan.status === 'Disetujui' ? 1 : 2;
   const step1 = document.getElementById("stepCircle1");
   const step2 = document.getElementById("stepCircle2");
   const step3 = document.getElementById("stepCircle3");
 
-  if (loan.step === 1) {
+  if (step === 1) {
     if (step1) step1.className = "stepper-step completed";
     if (step2) step2.className = "stepper-step";
     if (step3) step3.className = "stepper-step";
     if (trackFill) trackFill.style.width = "0%";
-  } else if (loan.step === 2) {
+  } else if (step === 2) {
     if (step1) step1.className = "stepper-step completed";
     if (step2) step2.className = "stepper-step active";
     if (step3) step3.className = "stepper-step";
     if (trackFill) trackFill.style.width = "50%";
-  } else if (loan.step === 3) {
-    if (step1) step1.className = "stepper-step completed";
-    if (step2) step2.className = "stepper-step completed";
-    if (step3) step3.className = "stepper-step active";
-    if (trackFill) trackFill.style.width = "100%";
   }
 
-  // Manage Live Countdown
   if (countdownInterval) clearInterval(countdownInterval);
+
+  if (!loan.remainingSeconds) loan.remainingSeconds = 3540; // 59 menit
 
   function tick() {
     if (loan.remainingSeconds > 0) {
@@ -961,13 +1064,12 @@ function renderPinjamanSaya() {
 
     if (timerEl) timerEl.textContent = formatted;
 
-    // PRD Acceptance Criteria: Banner Pengingat Otomatis muncul jika < 1 jam (3600 detik)
     if (banner) {
       if (loan.remainingSeconds <= 3600 && loan.remainingSeconds > 0) {
         banner.style.display = "flex";
         const reminderText = document.getElementById("loanReminderText");
         if (reminderText) {
-          reminderText.textContent = `PENGINGAT OTOMATIS: Waktu pinjam ${loan.itemTitle} tersisa ${minutes} menit lagi. Harap segera bersiap untuk mengembalikan kepada pemilik di ${loan.returnLocation}!`;
+          reminderText.textContent = `PENGINGAT OTOMATIS: Waktu pinjam ${loan.itemTitle} tersisa ${minutes} menit lagi. Harap segera bersiap untuk mengembalikan kepada pemilik di ${loan.codLocation}!`;
         }
       } else {
         banner.style.display = "none";
@@ -980,9 +1082,13 @@ function renderPinjamanSaya() {
 }
 
 function completeActiveLoan() {
-  store.state.activeLoan.step = 3;
-  store.state.activeLoan.remainingSeconds = 0;
-  store.save();
+  const myActiveLoans = store.getCurrentUserLoans();
+  if (myActiveLoans.length > 0) {
+    const loan = myActiveLoans[0];
+    loan.status = "Selesai";
+    loan.remainingSeconds = 0;
+    store.save();
+  }
   renderPinjamanSaya();
 
   // Open Rating Modal
@@ -1217,18 +1323,26 @@ async function submitNewItem(e) {
     }
   }
 
+  if (!store.isUserLoggedIn()) {
+    showToast("Silakan login dengan akun mahasiswa untuk menambahkan barang.");
+    openAuthModal("login");
+    return;
+  }
+
   const newItem = {
     id: "item-" + Date.now(),
     title: title,
     category: category,
     status: "Tersedia",
     isFavorite: false,
+    owner_id: user.id || null,
     owner: {
+      id: user.id || null,
       name: user.name,
       nim: user.nim,
       prodi: user.prodi,
-      rating: user.rating,
-      reviews: 18
+      rating: user.rating || 5.0,
+      reviews: 0
     },
     image: finalImage,
     description: description || "Barang dalam kondisi baik dan siap digunakan untuk keperluan perkuliahan.",
@@ -1320,32 +1434,52 @@ async function handleLoginSubmit(e) {
     return;
   }
 
-  // Construct email if input is NIM format
-  const emailToUse = nimInput.includes('@') ? nimInput : `${nimInput}@student.manawi.ac.id`;
+  const cleanNim = nimInput.includes('@') ? nimInput.split('@')[0] : nimInput;
+  const knownName = cleanNim === "230411100089" ? "Roy Kurniawan" : (cleanNim === "230411100055" ? "Ahmad Farhan" : `Mahasiswa (${cleanNim})`);
+  const knownProdi = cleanNim === "230411100055" ? "Teknik Industri" : "Teknik Informatika";
 
-  try {
-    if (window.ManawiSupabase && window.ManawiSupabase.sb) {
-      const { data, error } = await window.ManawiSupabase.sbSignIn(emailToUse, passInput);
-      if (error) {
-        console.warn("Supabase auth login notice:", error.message);
-        // If email not confirmed or password mismatch, show friendly toast
-        showToast(`Info login: ${error.message}`);
-      } else if (data && data.user) {
-        showToast("Login Supabase berhasil!");
-      }
-    }
-  } catch (err) {
-    console.warn("Supabase signin exception:", err);
-  }
-
-  // Update local session state for uninterrupted UX
-  store.state.currentUser.nim = nimInput.includes('@') ? store.state.currentUser.nim : nimInput;
-  store.state.currentUser.isLoggedIn = true;
+  // Establish active session immediately for instant, zero-latency UX
+  store.state.currentUser = {
+    id: `user-${cleanNim.replace(/[^a-zA-Z0-9]/g, '')}`,
+    name: knownName,
+    nim: cleanNim,
+    prodi: knownProdi,
+    rating: 5.0,
+    onTimeRate: "100%",
+    avatar: (knownName.split(' ').map(n=>n[0]).join('').substring(0, 2) || "M").toUpperCase(),
+    isLoggedIn: true
+  };
   store.save();
 
   closeAuthModal();
   updateUserHeaderState();
-  showToast(`Selamat datang kembali, ${store.state.currentUser.name}!`);
+  renderKelolaBarang();
+  renderProfil();
+  renderPinjamanSaya();
+  renderPermintaanTable();
+  renderFavorit();
+  renderDetail();
+  showToast(`Selamat datang, ${knownName}!`);
+
+  // Asynchronously attempt Supabase authentication in background
+  const emailToUse = nimInput.includes('@') ? nimInput : `${nimInput}@student.manawi.ac.id`;
+  try {
+    if (window.ManawiSupabase && window.ManawiSupabase.sb) {
+      const { data, error } = await window.ManawiSupabase.sbSignIn(emailToUse, passInput);
+      if (!error && data && data.user) {
+        const userFromSb = await window.ManawiSupabase.sbGetCurrentUser();
+        if (userFromSb) {
+          store.state.currentUser = userFromSb;
+          store.save();
+          updateUserHeaderState();
+          renderKelolaBarang();
+          renderProfil();
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("Supabase background signin exception:", err);
+  }
 }
 
 async function handleGoogleSso() {
@@ -1361,12 +1495,26 @@ async function handleGoogleSso() {
   }
 
   // Fallback if running on local mock
-  store.state.currentUser.name = "Roy Kurniawan (Google SSO)";
-  store.state.currentUser.isLoggedIn = true;
+  store.state.currentUser = {
+    id: "user-google-demo",
+    name: "Mahasiswa Google",
+    nim: "230411100099",
+    prodi: "Sistem Informasi",
+    rating: 5.0,
+    onTimeRate: "100%",
+    avatar: "MG",
+    isLoggedIn: true
+  };
   store.save();
 
   closeAuthModal();
   updateUserHeaderState();
+  renderKelolaBarang();
+  renderProfil();
+  renderPinjamanSaya();
+  renderPermintaanTable();
+  renderFavorit();
+  renderDetail();
   showToast("Berhasil masuk menggunakan Akun Google!");
 }
 
@@ -1407,6 +1555,7 @@ async function handleRegisterSubmit(e) {
   }
 
   store.state.currentUser = {
+    id: `user-${Date.now()}`,
     name: name,
     nim: nim,
     prodi: prodi || "Teknik Informatika",
@@ -1419,6 +1568,12 @@ async function handleRegisterSubmit(e) {
 
   closeAuthModal();
   updateUserHeaderState();
+  renderKelolaBarang();
+  renderProfil();
+  renderPinjamanSaya();
+  renderPermintaanTable();
+  renderFavorit();
+  renderDetail();
   showToast(`Akun berhasil didaftarkan. Halo, ${name}!`);
 }
 
@@ -1472,17 +1627,23 @@ async function handleLogout() {
 
   // Clear current user state to logged out
   store.state.currentUser = {
-    name: "Mahasiswa",
-    nim: "-",
-    prodi: "-",
+    id: null,
+    name: "Tamu",
+    nim: "",
+    prodi: "",
     rating: 5.0,
     onTimeRate: "100%",
-    avatar: "M",
+    avatar: "T",
     isLoggedIn: false
   };
   store.save();
 
   updateUserHeaderState();
+  renderKelolaBarang();
+  renderPinjamanSaya();
+  renderPermintaanTable();
+  renderFavorit();
+  renderDetail();
   switchScreen("screen-landing");
   showToast("Anda telah berhasil keluar akun.");
 }
