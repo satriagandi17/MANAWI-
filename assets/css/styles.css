@@ -2174,11 +2174,22 @@ input:checked + .slider-round:before {
 }
 
 /* Team Cards in Tim Pengembang */
+#modalTimPengembang .modal-sheet {
+  max-width: 720px;
+  overflow: visible;
+}
+
+#modalTimPengembang .modal-body {
+  overflow: visible;
+  max-height: none;
+}
+
 .team-cards-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
-  padding: 8px 6px;
+  padding: 10px 4px;
+  position: relative;
 }
 
 .team-member-card {
@@ -2196,31 +2207,32 @@ input:checked + .slider-round:before {
 }
 
 .team-member-card:hover {
-  transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
-  border-color: var(--color-hof);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  border-color: var(--color-bebe);
   background-color: var(--color-white);
-  z-index: 10;
+  z-index: 999;
 }
 
 .team-avatar {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
   border-radius: var(--radius-full);
   object-fit: cover;
   display: block;
-  border: 1px solid var(--color-bebe);
+  border: 1.5px solid var(--color-bebe);
 }
 
 .team-info {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  gap: 2px;
 }
 
 .team-name {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: var(--font-weight-bold);
   color: var(--color-hof);
   white-space: nowrap;
@@ -2229,15 +2241,117 @@ input:checked + .slider-round:before {
 }
 
 .team-nim {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--color-foggy);
+  font-family: monospace;
 }
 
 .team-role {
   font-size: 11px;
-  color: var(--color-foggy);
-  font-weight: var(--font-weight-medium);
+  color: var(--color-rausch);
+  font-weight: var(--font-weight-bold);
+  background-color: rgba(255, 56, 92, 0.08);
+  padding: 1px 8px;
+  border-radius: 9999px;
+  align-self: flex-start;
   margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Hover Preview Card (Popover Melayang Otomatis Tanpa Klik) */
+.team-preview-popover {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 300px;
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--color-bebe);
+  border-top: 3.5px solid var(--color-rausch);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.22), 0 6px 16px rgba(0, 0, 0, 0.08);
+  padding: 22px 18px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 1050;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.92);
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.25s;
+}
+
+.team-member-card:hover .team-preview-popover {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.preview-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  margin-bottom: 12px;
+  background-color: var(--color-faint);
+}
+
+.preview-name {
+  font-size: 15.5px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-hof);
+  margin-bottom: 6px;
+  line-height: 1.25;
+}
+
+.preview-role-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-rausch);
+  background-color: rgba(255, 56, 92, 0.08);
+  border: 1px solid rgba(255, 56, 92, 0.2);
+  padding: 3px 12px;
+  border-radius: 9999px;
+  margin-bottom: 8px;
+}
+
+.preview-nim {
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foggy);
+  font-family: monospace;
+  margin-bottom: 6px;
+  letter-spacing: 0.3px;
+}
+
+.preview-prodi-wrap {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-bebe);
+  width: 100%;
+}
+
+.preview-prodi {
+  font-size: 11.5px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-hof);
+  margin-bottom: 2px;
+}
+
+.preview-cohort {
+  font-size: 11px;
+  color: var(--color-foggy);
 }
 
 /* Modal Body Scrollbar */
@@ -2434,6 +2548,14 @@ input:checked + .slider-round:before {
   .bottom-nav-item.active span {
     font-weight: var(--font-weight-bold);
     color: var(--color-rausch);
+  }
+
+  #modalTimPengembang .modal-sheet {
+    max-width: 95%;
+  }
+
+  .team-preview-popover {
+    width: min(290px, 86vw);
   }
 }
 
