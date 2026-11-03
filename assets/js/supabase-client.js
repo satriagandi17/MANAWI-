@@ -68,10 +68,11 @@ async function sbGetCurrentUser() {
 
 async function sbSignInWithGoogle() {
   if (!sb) throw new Error("Supabase client not initialized.");
+  const redirectUrl = window.location.origin + window.location.pathname;
   const { data, error } = await sb.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: window.location.origin
+      redirectTo: redirectUrl
     }
   });
   if (error) throw error;

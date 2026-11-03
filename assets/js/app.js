@@ -1584,6 +1584,7 @@ async function handleGoogleSso() {
   } catch (err) {
     console.warn("Google SSO notice:", err.message);
     showToast(`Google SSO: ${err.message}`);
+    return;
   }
 
   // Fallback if running on local mock
