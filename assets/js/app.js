@@ -15,6 +15,8 @@ const SVG_ICONS = {
   camera: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="70" y="120" width="260" height="180" rx="20" fill="%23222222"/><rect x="100" y="90" width="70" height="30" rx="6" fill="%23334155"/><circle cx="220" cy="210" r="60" fill="%230f172a" stroke="%23475569" stroke-width="6"/><circle cx="220" cy="210" r="38" fill="%23ff385c"/><circle cx="205" cy="195" r="12" fill="%23ffffff" opacity="0.8"/></svg>`,
   labcoat: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><path d="M120 100 L200 170 L280 100 L320 340 L80 340 Z" fill="%23ffffff" stroke="%23cbd5e1" stroke-width="4"/><line x1="200" y1="170" x2="200" y2="340" stroke="%2394a3b8" stroke-width="3" stroke-dasharray="6,6"/><circle cx="160" cy="110" r="26" fill="%2338bdf8" opacity="0.6"/><circle cx="240" cy="110" r="26" fill="%2338bdf8" opacity="0.6"/><line x1="186" y1="110" x2="214" y2="110" stroke="%23222222" stroke-width="4"/></svg>`,
   mic: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="150" y="90" width="100" height="150" rx="16" fill="%23222222"/><circle cx="200" cy="150" r="24" fill="%23ff385c"/><rect x="180" y="240" width="40" height="40" fill="%23475569"/><circle cx="200" cy="300" r="18" fill="%23222222"/><path d="M170 330 C 170 360, 230 360, 230 330" fill="none" stroke="%23222222" stroke-width="6"/></svg>`,
+  pointer: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="175" y="70" width="50" height="250" rx="25" fill="%231e293b"/><circle cx="200" cy="115" r="9" fill="%23ef4444"/><circle cx="200" cy="165" r="14" fill="%233b82f6"/><rect x="188" y="210" width="24" height="28" rx="6" fill="%2364748b"/><rect x="188" y="250" width="24" height="28" rx="6" fill="%2364748b"/><text x="200" y="360" font-family="sans-serif" font-weight="bold" font-size="18" fill="%23ef4444" text-anchor="middle">WIRELESS PRESENTER</text></svg>`,
+  adapter: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="110" y="140" width="180" height="110" rx="16" fill="%23334155"/><rect x="130" y="200" width="40" height="12" rx="3" fill="%230f172a"/><rect x="180" y="200" width="40" height="12" rx="3" fill="%230f172a"/><rect x="230" y="200" width="40" height="12" rx="3" fill="%230f172a"/><path d="M200 140 L200 70 L240 70" fill="none" stroke="%23334155" stroke-width="12" stroke-linecap="round"/><rect x="240" y="62" width="28" height="16" rx="4" fill="%2394a3b8"/><text x="200" y="300" font-family="sans-serif" font-weight="bold" font-size="18" fill="%2338bdf8" text-anchor="middle">TYPE-C HUB 8-IN-1</text></svg>`,
   ktmDefault: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="500" height="320" viewBox="0 0 500 320" fill="%23ffffff"><rect width="500" height="320" rx="16" fill="%231e293b"/><rect x="20" y="20" width="460" height="60" rx="8" fill="%23ff385c"/><text x="40" y="56" font-family="sans-serif" font-weight="bold" font-size="20" fill="%23ffffff">KARTU TANDA MAHASISWA</text><rect x="40" y="110" width="110" height="140" rx="8" fill="%23cbd5e1"/><circle cx="95" cy="160" r="35" fill="%2364748b"/><path d="M55 235 C55 200, 135 200, 135 235 Z" fill="%2364748b"/><text x="180" y="140" font-family="sans-serif" font-weight="bold" font-size="16" fill="%23ffffff">Ahmad Farhan</text><text x="180" y="170" font-family="sans-serif" font-size="14" fill="%2394a3b8">NIM: 230411100055</text><text x="180" y="200" font-family="sans-serif" font-size="14" fill="%2394a3b8">Teknik Industri</text><text x="180" y="230" font-family="sans-serif" font-weight="bold" font-size="12" fill="%2310b981">VERIFIED STUDENT ID</text></svg>`
 };
 
@@ -217,6 +219,64 @@ const DEFAULT_STATE = {
         { time: "15:00 - 16:00", available: true },
         { time: "16:00 - 17:00", available: true }
       ]
+    },
+    {
+      id: "item-7",
+      title: "Laser Pointer Wireless Logitech R400",
+      category: "Multimedia",
+      status: "Tersedia",
+      isFavorite: false,
+      owner: {
+        id: "owner-lintang",
+        name: "Lintang Dwi",
+        nim: "267006111004",
+        prodi: "Teknik Informatika",
+        whatsapp: "081234567007",
+        rating: 5.0,
+        reviews: 19
+      },
+      image: SVG_ICONS.pointer,
+      description: "Wireless presenter remote control dengan pointer laser merah tajam. Plug and play USB receiver tanpa perlu install driver, jangkauan hingga 15 meter untuk presentasi tugas dan seminar.",
+      locationDefault: "Gedung Kuliah Bersama (GKB) Lt. 3",
+      slots: [
+        { time: "08:00 - 09:00", available: true },
+        { time: "09:00 - 10:00", available: true },
+        { time: "10:00 - 11:00", available: true },
+        { time: "11:00 - 12:00", available: true },
+        { time: "13:00 - 14:00", available: true },
+        { time: "14:00 - 15:00", available: true },
+        { time: "15:00 - 16:00", available: true },
+        { time: "16:00 - 17:00", available: true }
+      ]
+    },
+    {
+      id: "item-8",
+      title: "USB-C Hub Multiport 8-in-1 Baseus Metal Gleam",
+      category: "Kabel & Adapter",
+      status: "Tersedia",
+      isFavorite: true,
+      owner: {
+        id: "owner-azril",
+        name: "Azril Valentino",
+        nim: "267006111095",
+        prodi: "Teknik Informatika",
+        whatsapp: "081234567008",
+        rating: 4.9,
+        reviews: 27
+      },
+      image: SVG_ICONS.adapter,
+      description: "Hub Type-C 8 port: HDMI 4K, 3x USB 3.0, SD/TF Card reader, RJ45 LAN Gigabit, dan PD 100W Charging. Sangat praktis untuk laptop modern yang minim port saat praktikum di kampus.",
+      locationDefault: "Gedung Laboratorium Komputer",
+      slots: [
+        { time: "08:00 - 09:00", available: true },
+        { time: "09:00 - 10:00", available: true },
+        { time: "10:00 - 11:00", available: true },
+        { time: "11:00 - 12:00", available: true },
+        { time: "13:00 - 14:00", available: true },
+        { time: "14:00 - 15:00", available: true },
+        { time: "15:00 - 16:00", available: true },
+        { time: "16:00 - 17:00", available: true }
+      ]
     }
   ],
   incomingRequests: [],
@@ -239,6 +299,17 @@ class AppStore {
       }
     } else {
       this.state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      this.save();
+    }
+
+    // Ensure default items exist (minimum 7 items for 7-column layout)
+    if (!this.state.items || this.state.items.length < 7) {
+      if (!this.state.items) this.state.items = [];
+      DEFAULT_STATE.items.forEach(defItem => {
+        if (!this.state.items.some(i => i.id === defItem.id)) {
+          this.state.items.push(defItem);
+        }
+      });
       this.save();
     }
 
@@ -466,17 +537,15 @@ function renderKatalog() {
     return;
   }
 
-  grid.innerHTML = items.map(item => {
+  function renderCardHtml(item) {
     const isFav = store.isItemFavorite(item.id);
     return `
     <div class="listing-card" onclick="openItemDetail('${item.id}')">
       <div class="listing-image-container">
         <img class="listing-image" src="${item.image}" alt="${item.title}" loading="lazy" />
         
-        <div class="badge-favorite">Tamu Favorit</div>
-        
         <div class="badge-status ${item.status === 'Tersedia' ? 'available' : 'borrowed'}">
-          ${item.status.toUpperCase()}
+          ${item.status}
         </div>
 
         <button class="btn-wishlist ${isFav ? 'active' : ''}" 
@@ -498,19 +567,22 @@ function renderKatalog() {
         </div>
 
         <p class="listing-owner">${item.owner.name} · ${item.owner.prodi}</p>
-        <p class="listing-time-slot">${item.category}</p>
 
         <div class="listing-footer-action">
-          <span style="font-weight: 600; color: var(--color-hof);">Gratis Pinjam</span>
+          <span style="font-weight: 700; color: var(--color-hof);">Gratis Pinjam</span>
           <span class="btn-card-action">Lihat Jadwal &rarr;</span>
         </div>
       </div>
     </div>
-  `;}).join("");
+  `;
+  }
+
+  grid.innerHTML = items.map(renderCardHtml).join("");
 
   const landingGrid = document.getElementById("landingPreviewGrid");
   if (landingGrid) {
-    landingGrid.innerHTML = grid.innerHTML;
+    const landingItems = items.length >= 7 ? items.slice(0, 7) : items;
+    landingGrid.innerHTML = landingItems.map(renderCardHtml).join("");
   }
 }
 
