@@ -111,84 +111,101 @@
          LAYAR 1: LANDING PAGE & SEARCH HERO (Airbnb Signature)
          -------------------------------------------------------------------- -->
     <section id="screen-landing" class="screen-view active">
-      <div class="hero-section">
-        <!-- Background Ornament Gelombang Awan 3D (Gaya ClassiAds) -->
-        <div class="hero-bg-ornament" aria-hidden="true">
-          <div class="hero-cloud hero-cloud-left"></div>
-          <div class="hero-cloud hero-cloud-right"></div>
-          <div class="hero-cloud hero-cloud-bottom"></div>
-          <svg class="hero-wave-svg" viewBox="0 0 1200 240" preserveAspectRatio="none">
-            <path d="M0,80 C160,140 320,30 500,85 C680,140 860,35 1040,90 C1120,115 1160,85 1200,70 L1200,240 L0,240 Z" fill="#ffffff" opacity="0.9"></path>
-            <path d="M0,120 C180,165 360,75 540,125 C720,175 900,85 1080,130 L1200,120 L1200,240 L0,240 Z" fill="#ffffff" opacity="0.75"></path>
-          </svg>
-          <div class="hero-mesh-glow hero-mesh-1"></div>
-          <div class="hero-mesh-glow hero-mesh-2"></div>
+      <div class="hero-banner-wrapper">
+        <div class="hero-banner-card">
+          <!-- Background Ambient Glow & Wave Cutout Putih -->
+          <div class="hero-bg-ornament" aria-hidden="true">
+            <div class="hero-mesh-glow hero-mesh-1"></div>
+            <div class="hero-mesh-glow hero-mesh-2"></div>
+            <svg class="hero-bottom-wave-svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+              <path d="M0,45 C320,105 520,20 740,65 C980,110 1180,25 1440,50 L1440,120 L0,120 Z" fill="#f4f7fe"></path>
+            </svg>
+          </div>
+
+          <!-- Hiasan Dekoratif Visual Barang Kuliah Melayang (Hero 3D Floating Illustrations) -->
+          <div class="hero-floating-items" aria-hidden="true">
+            <!-- Sisi Kiri Atas: Kamera DSLR / Mirrorless -->
+            <div class="hero-float-card float-left-top">
+              <div class="float-icon-box camera-box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+              </div>
+              <div class="float-text-box">
+                <span class="float-title">Kamera DSLR</span>
+                <span class="float-tag">Tersedia</span>
+              </div>
+            </div>
+
+            <!-- Sisi Kiri Bawah: Kalkulator Ilmiah -->
+            <div class="hero-float-card float-left-bottom">
+              <div class="float-icon-box calc-box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b2559" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M8 18h.01M12 18h.01"></path></svg>
+              </div>
+              <div class="float-text-box">
+                <span class="float-title">Kalkulator Ilmiah</span>
+                <span class="float-tag">Ujian Akhir</span>
+              </div>
+            </div>
+
+            <!-- Sparkle Stars Sisi Kiri -->
+            <span class="hero-sparkle sparkle-left-1">✦</span>
+            <span class="hero-sparkle sparkle-left-2">✦</span>
+
+            <!-- Sisi Kanan Atas: Proyektor Digital & HDMI -->
+            <div class="hero-float-card float-right-top">
+              <div class="float-icon-box projector-box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><rect x="2" y="7" width="20" height="11" rx="2"></rect><circle cx="7" cy="12.5" r="3"></circle><line x1="14" y1="11" x2="19" y2="11"></line><line x1="14" y1="14" x2="17" y2="14"></line></svg>
+              </div>
+              <div class="float-text-box">
+                <span class="float-title">Proyektor Putih</span>
+                <span class="float-tag">Presentasi</span>
+              </div>
+            </div>
+
+            <!-- Sisi Kanan Tengah: Jas Laboratorium -->
+            <div class="hero-float-card float-right-mid">
+              <div class="float-icon-box lab-box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+              </div>
+              <div class="float-text-box">
+                <span class="float-title">Jas Lab K3</span>
+                <span class="float-tag">Praktikum</span>
+              </div>
+            </div>
+
+            <!-- Sisi Kanan Bawah: Kartu KTM Digital -->
+            <div class="hero-float-card float-right-bottom">
+              <div class="float-icon-box ktm-box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><line x1="15" y1="8" x2="17" y2="8"></line><line x1="15" y1="12" x2="17" y2="12"></line><line x1="7" y1="16" x2="17" y2="16"></line></svg>
+              </div>
+              <div class="float-text-box">
+                <span class="float-title">KTM Digital</span>
+                <span class="float-tag">Jaminan Aman</span>
+              </div>
+            </div>
+
+            <!-- Sparkle Stars Sisi Kanan -->
+            <span class="hero-sparkle sparkle-right-1">✦</span>
+            <span class="hero-sparkle sparkle-right-2">✦</span>
+          </div>
+
+          <h1 class="hero-title">Manawi — Sistem Peminjaman Barang Komunitas Mahasiswa</h1>
+          <p class="hero-subtitle">
+            Pinjam barang kebutuhan kuliah antar-mahasiswa dengan aman, cepat, dan transparan melalui jaminan verifikasi KTM digital.
+          </p>
+
+          <div class="hero-badge-tag">
+            <span class="hero-badge-dot"></span>
+            Platform Peminjaman Komunitas Mahasiswa Terpercaya
+          </div>
         </div>
 
-        <!-- Hiasan Dekoratif Melayang Bertema Perlengkapan Kuliah (ClassiAds 3D Floating Badges) -->
-        <div class="hero-floating-items" aria-hidden="true">
-          <!-- Sisi Kiri Atas: Kamera Mirrorless -->
-          <div class="hero-float-card float-left-top">
-            <div class="float-icon-box">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5470e6" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-            </div>
-            <div class="float-text-box">
-              <span class="float-title">Kamera Mirrorless</span>
-              <span class="float-tag">Tersedia</span>
-            </div>
-          </div>
-
-          <!-- Sisi Kiri Bawah: Kalkulator Ilmiah -->
-          <div class="hero-float-card float-left-bottom">
-            <div class="float-icon-box">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b2559" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M8 18h.01M12 18h.01"></path></svg>
-            </div>
-            <div class="float-text-box">
-              <span class="float-title">Kalkulator Ilmiah</span>
-              <span class="float-tag">Ujian Akhir</span>
-            </div>
-          </div>
-
-          <!-- Sisi Kanan Atas: Proyektor & Kabel HDMI -->
-          <div class="hero-float-card float-right-top">
-            <div class="float-icon-box">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5470e6" stroke-width="2"><rect x="2" y="7" width="20" height="11" rx="2"></rect><circle cx="7" cy="12.5" r="3"></circle><line x1="14" y1="11" x2="19" y2="11"></line><line x1="14" y1="14" x2="17" y2="14"></line></svg>
-            </div>
-            <div class="float-text-box">
-              <span class="float-title">Proyektor & HDMI</span>
-              <span class="float-tag">Presentasi</span>
-            </div>
-          </div>
-
-          <!-- Sisi Kanan Bawah: Jas Lab & KTM Digital -->
-          <div class="hero-float-card float-right-bottom">
-            <div class="float-icon-box">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><line x1="15" y1="8" x2="17" y2="8"></line><line x1="15" y1="12" x2="17" y2="12"></line><line x1="7" y1="16" x2="17" y2="16"></line></svg>
-            </div>
-            <div class="float-text-box">
-              <span class="float-title">Jas Lab & KTM</span>
-              <span class="float-tag">Jaminan Aman</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="hero-badge-tag">
-          <span class="hero-badge-dot"></span>
-          Platform Peminjaman Komunitas Mahasiswa Terpercaya
-        </div>
-
-        <h1 class="hero-title"><span class="hero-brand-highlight">Manawi</span> — Sistem Peminjaman Barang Komunitas Mahasiswa</h1>
-        <p class="hero-subtitle">
-          Pinjam barang kebutuhan kuliah antar-mahasiswa dengan aman, cepat, dan transparan melalui jaminan verifikasi KTM digital.
-        </p>
-
-        <!-- Floating Search Capsule (ClassiAds Floating Pill Style) -->
+        <!-- Floating Overlapping Pill Search Bar -->
         <div class="search-capsule-container">
           <div class="search-capsule">
             <div class="search-segment">
               <label for="heroKeyword">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                Barang apa?
+                BARANG APA?
               </label>
               <input type="text" id="heroKeyword" placeholder="Cari kalkulator, proyektor, HDMI..." />
             </div>
@@ -196,7 +213,7 @@
             <div class="search-segment">
               <label for="heroDate">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                Kapan?
+                KAPAN?
               </label>
               <input type="date" id="heroDate" value="2026-11-01" />
             </div>
@@ -204,7 +221,7 @@
             <div class="search-segment">
               <label for="heroDuration">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                Durasi Jam?
+                DURASI JAM?
               </label>
               <select id="heroDuration">
                 <option value="1">1 Jam Perkuliahan</option>
@@ -237,8 +254,15 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
               Minggu Ujian Akhir
             </span>
-            <h3 class="schedule-card-title">Kalkulator Ilmiah & Alat Hitung</h3>
-            <p class="schedule-card-desc">Sering dipinjam saat ujian Kalkulus & Statistika. Stok cepat habis setiap pagi menjelang ujian.</p>
+            <div class="schedule-card-body-row">
+              <div class="schedule-icon-squircle">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M8 18h.01M12 18h.01"></path></svg>
+              </div>
+              <div class="schedule-card-text">
+                <h3 class="schedule-card-title">Kalkulator Ilmiah & Alat Hitung</h3>
+                <p class="schedule-card-desc">Sering dipinjam saat ujian Kalkulus & Statistika. Stok cepat habis setiap pagi menjelang ujian.</p>
+              </div>
+            </div>
           </div>
           <div class="schedule-items-list">
             <span class="schedule-item-pill">TI-84 Plus CE</span>
@@ -254,8 +278,15 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
               Kuliah Pagi (08:00 - 10:00)
             </span>
-            <h3 class="schedule-card-title">Kabel HDMI & Proyektor Kelas</h3>
-            <p class="schedule-card-desc">Wajib untuk presentasi tugas kelompok dan seminar proposal jika proyektor kelas bermasalah.</p>
+            <div class="schedule-card-body-row">
+              <div class="schedule-icon-squircle">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><rect x="2" y="7" width="20" height="11" rx="2"></rect><circle cx="7" cy="12.5" r="3"></circle><line x1="14" y1="11" x2="19" y2="11"></line><line x1="14" y1="14" x2="17" y2="14"></line></svg>
+              </div>
+              <div class="schedule-card-text">
+                <h3 class="schedule-card-title">Kabel HDMI & Proyektor Kelas</h3>
+                <p class="schedule-card-desc">Wajib untuk presentasi tugas kelompok dan seminar proposal jika proyektor kelas bermasalah.</p>
+              </div>
+            </div>
           </div>
           <div class="schedule-items-list">
             <span class="schedule-item-pill">Kabel HDMI 5m</span>
@@ -271,8 +302,15 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
               Jadwal Sesi Lab Siang
             </span>
-            <h3 class="schedule-card-title">Jas Laboratorium & Kacamata K3</h3>
-            <p class="schedule-card-desc">Peralatan pelindung diri standar laboratorium kimia, biologi, dan teknik material.</p>
+            <div class="schedule-card-body-row">
+              <div class="schedule-icon-squircle">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+              </div>
+              <div class="schedule-card-text">
+                <h3 class="schedule-card-title">Jas Laboratorium & Kacamata K3</h3>
+                <p class="schedule-card-desc">Peralatan pelindung diri standar laboratorium kimia, biologi, dan teknik material.</p>
+              </div>
+            </div>
           </div>
           <div class="schedule-items-list">
             <span class="schedule-item-pill">Jas Lab Ukuran L/XL</span>

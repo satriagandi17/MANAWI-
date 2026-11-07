@@ -539,6 +539,7 @@ function renderKatalog() {
 
   function renderCardHtml(item) {
     const isFav = store.isItemFavorite(item.id);
+    const ownerInitial = item.owner && item.owner.name ? item.owner.name.split(' ').map(n=>n[0]).join('').substring(0, 2).toUpperCase() : "M";
     return `
     <div class="listing-card" onclick="openItemDetail('${item.id}')">
       <div class="listing-image-container">
@@ -551,7 +552,7 @@ function renderKatalog() {
         <button class="btn-wishlist ${isFav ? 'active' : ''}" 
                 onclick="event.stopPropagation(); toggleWishlist('${item.id}')" 
                 title="Simpan ke Wishlist">
-          <svg viewBox="0 0 32 32" fill="${isFav ? 'var(--color-rausch)' : 'none'}" stroke="currentColor" stroke-width="2.5">
+          <svg viewBox="0 0 32 32" fill="${isFav ? '#f43f5e' : 'none'}" stroke="currentColor" stroke-width="2.5">
             <path d="M16 28 C16 28 3 20.5 3 11.5 C3 7.5 6 4.5 10 4.5 C12.5 4.5 14.8 5.8 16 8 C17.2 5.8 19.5 4.5 22 4.5 C26 4.5 29 7.5 29 11.5 C29 20.5 16 28 16 28 Z" />
           </svg>
         </button>
@@ -566,10 +567,13 @@ function renderKatalog() {
           </span>
         </div>
 
-        <p class="listing-owner">${item.owner.name} · ${item.owner.prodi}</p>
+        <div class="listing-owner-row">
+          <span class="owner-mini-avatar">${ownerInitial}</span>
+          <p class="listing-owner" title="${item.owner.name} · ${item.owner.prodi}">${item.owner.name} · ${item.owner.prodi}</p>
+        </div>
 
         <div class="listing-footer-action">
-          <span style="font-weight: 700; color: #3b5bdb;">Gratis Pinjam</span>
+          <span class="badge-free-loan">Gratis Pinjam</span>
           <span class="btn-card-action">Lihat Jadwal &rarr;</span>
         </div>
       </div>
