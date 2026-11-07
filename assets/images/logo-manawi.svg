@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 46" width="38" height="38" fill="none">
+  <!-- Huruf M Tebal Membulat Deep Navy #1b2559 -->
+  <!-- Kaki Kiri -->
+  <line x1="8" y1="16" x2="8" y2="38" stroke="#1b2559" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Lengkungan Tengah -->
+  <path d="M8 18C8 10.5 14 7.5 19.5 10.5C22 12 23.5 14.5 24 18V38" stroke="#1b2559" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Lengkungan Kanan memanjang melengkung ke atas lalu turun membentuk panah -->
+  <path d="M24 18C24.5 9.5 32 4.5 39 6.5C44.5 8 47 13 46 19L44.5 24" stroke="#1b2559" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Kepala Panah Menunjuk ke Bawah -->
+  <path d="M39.5 20.5L44.5 26L49.5 20.5" fill="none" stroke="#1b2559" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Kotak Paket Isometrik 3D Biru Muda #5470e6 -->
+  <!-- Top Face (Permukaan Atas) -->
+  <polygon points="44.5,27.5 52,31.5 44.5,35.5 37,31.5" fill="#6f89f8" stroke="#1b2559" stroke-width="0.8" stroke-linejoin="round"/>
+  <!-- Left Face (Sisi Kiri) -->
+  <polygon points="37,31.5 44.5,35.5 44.5,43.5 37,39.5" fill="#5470e6" stroke="#1b2559" stroke-width="0.8" stroke-linejoin="round"/>
+  <!-- Right Face (Sisi Kanan) -->
+  <polygon points="44.5,35.5 52,31.5 52,39.5 44.5,43.5" fill="#3c56cf" stroke="#1b2559" stroke-width="0.8" stroke-linejoin="round"/>
+  <!-- Pita/Garis Paket Putih Halus -->
+  <path d="M44.5 27.5L44.5 35.5L44.5 43.5" stroke="#ffffff" stroke-width="1" stroke-opacity="0.7" stroke-linecap="round"/>
+
+  <!-- 2 Garis Aksen Kilau (Spark Lines) Warna #5470e6 -->
+  <line x1="54.5" y1="30" x2="58.5" y2="28" stroke="#5470e6" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="54.5" y1="36" x2="58.5" y2="38" stroke="#5470e6" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

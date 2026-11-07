@@ -148,16 +148,17 @@ input, select, textarea {
 }
 
 .brand-logo-icon {
-  width: 32px;
-  height: 32px;
-  color: var(--color-rausch);
+  width: 42px;
+  height: 34px;
+  display: block;
+  object-fit: contain;
 }
 
 .brand-name {
   font-size: 20px;
-  font-weight: var(--font-weight-bold);
+  font-weight: 800;
   letter-spacing: -0.5px;
-  color: var(--color-rausch);
+  color: #1b2559;
 }
 
 .brand-badge {
@@ -409,7 +410,7 @@ input, select, textarea {
   padding: 64px 32px 56px 32px;
   margin: 16px 0 44px 0;
   border-radius: 24px;
-  background: linear-gradient(145deg, #eef4fb 0%, #f4f8fd 50%, #ffffff 100%);
+  background: linear-gradient(135deg, #eef4fb 0%, #f5f8ff 50%, #ffffff 100%);
   border: 1px solid #e2e8f0;
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
   overflow: hidden;
@@ -494,6 +495,99 @@ input, select, textarea {
   background: radial-gradient(circle, rgba(255, 56, 92, 0.07) 0%, rgba(255, 56, 92, 0) 70%);
 }
 
+/* Hiasan Visual Melayang (Floating Decorative Illustrations) */
+.hero-floating-items {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-float-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  padding: 8px 14px 8px 10px;
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(27, 37, 89, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03);
+  pointer-events: none;
+  user-select: none;
+  transition: transform 0.3s ease;
+}
+
+.float-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.float-text-box {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.float-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1b2559;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.float-tag {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #5470e6;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+/* Positions & Floating Animations */
+.float-left-top {
+  top: 14%;
+  left: 2%;
+  animation: floatAnim1 5s ease-in-out infinite;
+}
+
+.float-left-bottom {
+  bottom: 16%;
+  left: 2.5%;
+  animation: floatAnim2 6s ease-in-out infinite;
+}
+
+.float-right-top {
+  top: 14%;
+  right: 2%;
+  animation: floatAnim2 5.5s ease-in-out infinite;
+}
+
+.float-right-bottom {
+  bottom: 16%;
+  right: 2.5%;
+  animation: floatAnim1 6.5s ease-in-out infinite;
+}
+
+@keyframes floatAnim1 {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(0.6deg); }
+}
+
+@keyframes floatAnim2 {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(7px) rotate(-0.6deg); }
+}
+
 /* Pill Tag Badge Atas */
 .hero-badge-tag {
   position: relative;
@@ -559,7 +653,7 @@ input, select, textarea {
   align-items: center;
   background-color: #ffffff;
   border-radius: 999px;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 32px rgba(27, 37, 89, 0.08);
   border: 1.5px solid #e2e8f0;
   padding: 8px 10px 8px 24px;
   width: 100%;
@@ -844,7 +938,7 @@ input, select, textarea {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: 12px;
+  border-radius: 10px;
   overflow: hidden;
   background-color: #f1f5f9;
   margin-bottom: 6px;
@@ -855,7 +949,7 @@ input, select, textarea {
   height: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 10px;
   display: block;
   transition: transform 0.25s ease;
 }
@@ -875,7 +969,7 @@ input, select, textarea {
   left: 6px;
   font-size: 9px;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 6px;
   border-radius: 99px;
   z-index: 2;
   letter-spacing: 0.2px;
@@ -986,17 +1080,17 @@ input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 10.5px;
+  font-size: 10px;
 }
 
 .listing-footer-action span:first-child {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   color: #0f172a;
 }
 
 .btn-card-action {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
   color: var(--color-rausch);
   text-decoration: none;
@@ -2639,6 +2733,9 @@ input:checked + .slider-round:before {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
+  }
+  .hero-floating-items {
+    display: none !important;
   }
 }
 
