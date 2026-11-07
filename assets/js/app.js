@@ -569,7 +569,7 @@ function renderKatalog() {
         <p class="listing-owner">${item.owner.name} · ${item.owner.prodi}</p>
 
         <div class="listing-footer-action">
-          <span style="font-weight: 700; color: var(--color-hof);">Gratis Pinjam</span>
+          <span style="font-weight: 700; color: #3b5bdb;">Gratis Pinjam</span>
           <span class="btn-card-action">Lihat Jadwal &rarr;</span>
         </div>
       </div>
@@ -665,7 +665,7 @@ function renderFavorit() {
         <p class="listing-time-slot">${item.category}</p>
 
         <div class="listing-footer-action">
-          <span style="font-weight: 600; color: var(--color-hof);">Gratis Pinjam</span>
+          <span style="font-weight: 700; color: #3b5bdb;">Gratis Pinjam</span>
           <span class="btn-card-action">Lihat Jadwal &rarr;</span>
         </div>
       </div>
