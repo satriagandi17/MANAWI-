@@ -232,17 +232,21 @@ async function sbFetchItems() {
 
 async function sbInsertItem(itemData, ownerId) {
   if (!sb) throw new Error("Supabase client not initialized.");
+  const insertPayload = {
+    owner_id: ownerId,
+    nama_barang: itemData.nama_barang,
+    kategori: itemData.kategori,
+    deskripsi_kondisi: itemData.deskripsi_kondisi,
+    foto_barang_url: itemData.foto_barang_url,
+    is_available: true,
+    lokasi_default: itemData.lokasi_default || 'Gedung Kuliah Bersama (GKB)'
+  };
+  if (itemData.owner_whatsapp || itemData.contact_whatsapp || itemData.kontak_pemilik) {
+    insertPayload.kontak_pemilik = itemData.owner_whatsapp || itemData.contact_whatsapp || itemData.kontak_pemilik;
+  }
   const { data, error } = await sb
     .from('items')
-    .insert([{
-      owner_id: ownerId,
-      nama_barang: itemData.nama_barang,
-      kategori: itemData.kategori,
-      deskripsi_kondisi: itemData.deskripsi_kondisi,
-      foto_barang_url: itemData.foto_barang_url,
-      is_available: true,
-      lokasi_default: itemData.lokasi_default || 'Gedung Kuliah Bersama (GKB)'
-    }])
+    .insert([insertPayload])
     .select();
 
   if (error) throw error;
@@ -315,8 +319,9 @@ async function sbFetchBorrowRequests() {
       timeDuration: `${r.jam_mulai.substring(0, 5)} - ${r.jam_selesai.substring(0, 5)}`,
       codLocation: r.lokasi_cod,
       ktmPhoto: r.foto_ktm_url,
-      kontak_peminjam: r.kontak_peminjam || "",
-      borrowerWa: r.kontak_peminjam || "",
+      kontak_peminjam: r.kontak_peminjam || r.borrower_whatsapp || "",
+      borrowerWa: r.kontak_peminjam || r.borrower_whatsapp || "",
+      borrower_whatsapp: r.kontak_peminjam || r.borrower_whatsapp || "",
       status: r.status_pinjam
     }));
   } catch (e) {

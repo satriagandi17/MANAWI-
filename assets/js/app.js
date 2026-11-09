@@ -48,16 +48,27 @@ function cleanImageUrl(url) {
 }
 
 /**
- * Format link direct WhatsApp wa.me dengan nomor dan pesan terenkripsi URL
+ * Konversi nomor telepon lokal/internasional ke format standar WhatsApp internasional (628...)
  */
-function formatWhatsAppLink(phone, message) {
-  if (!phone) return "#";
+function formatWhatsAppPhone(phone) {
+  if (!phone) return "";
   let cleaned = phone.toString().replace(/[^0-9]/g, '');
   if (cleaned.startsWith('0')) {
     cleaned = '62' + cleaned.substring(1);
+  } else if (cleaned.startsWith('8')) {
+    cleaned = '62' + cleaned;
   }
+  return cleaned;
+}
+
+/**
+ * Format link direct WhatsApp wa.me dengan nomor dan pesan terenkripsi URL
+ */
+function formatWhatsAppLink(phone, message) {
+  const formattedPhone = formatWhatsAppPhone(phone);
+  if (!formattedPhone) return "#";
   const encodedMsg = encodeURIComponent(message || '');
-  return `https://wa.me/${cleaned}?text=${encodedMsg}`;
+  return `https://wa.me/${formattedPhone}?text=${encodedMsg}`;
 }
 
 const DEFAULT_STATE = {
@@ -306,7 +317,62 @@ const DEFAULT_STATE = {
       ]
     }
   ],
-  incomingRequests: [],
+  incomingRequests: [
+    {
+      id: "req-demo-1",
+      borrower: {
+        id: "user-230411100055",
+        name: "Ahmad Farhan",
+        nim: "230411100055",
+        prodi: "Teknik Industri",
+        rating: 4.9,
+        onTimeRate: "100%"
+      },
+      borrower_whatsapp: "081234567055",
+      borrowerWa: "081234567055",
+      kontak_peminjam: "081234567055",
+      owner_whatsapp: "081234567003",
+      ownerWa: "081234567003",
+      kontak_pemilik: "081234567003",
+      itemTitle: "Kabel HDMI 5m Ugreen Ultra HD 4K",
+      itemId: "item-3",
+      ownerId: "owner-roy",
+      ownerNim: "230411100089",
+      ownerName: "Roy Kurniawan",
+      timeDuration: "08:00 - 10:00",
+      codLocation: "Kantin Fakultas Teknik",
+      ktmPhoto: SVG_ICONS.ktmDefault,
+      status: "Menunggu",
+      remainingSeconds: 3600
+    },
+    {
+      id: "req-demo-2",
+      borrower: {
+        id: "user-230411100089",
+        name: "Roy Kurniawan",
+        nim: "230411100089",
+        prodi: "Teknik Informatika",
+        rating: 5.0,
+        onTimeRate: "100%"
+      },
+      borrower_whatsapp: "081234567003",
+      borrowerWa: "081234567003",
+      kontak_peminjam: "081234567003",
+      owner_whatsapp: "081234567002",
+      ownerWa: "081234567002",
+      kontak_pemilik: "081234567002",
+      itemTitle: "Proyektor Mini Epson EB-E500 3300 Lumens",
+      itemId: "item-2",
+      ownerId: "owner-dimas",
+      ownerNim: "220411100045",
+      ownerName: "Dimas Pratama",
+      timeDuration: "13:00 - 15:00",
+      codLocation: "Lobby Perpustakaan Pusat",
+      ktmPhoto: SVG_ICONS.ktmDefault,
+      status: "Disetujui",
+      remainingSeconds: 3560
+    }
+  ],
   activeLoan: null
 };
 
@@ -349,6 +415,12 @@ class AppStore {
           item.image = cleanImageUrl(item.image);
         }
       });
+      this.save();
+    }
+
+    // Ensure default demo requests exist if empty
+    if (!this.state.incomingRequests || this.state.incomingRequests.length === 0) {
+      this.state.incomingRequests = JSON.parse(JSON.stringify(DEFAULT_STATE.incomingRequests));
       this.save();
     }
 
@@ -980,8 +1052,10 @@ async function submitLoanApplication(e) {
       rating: user.rating || 5.0,
       onTimeRate: user.onTimeRate || "100%"
     },
+    borrower_whatsapp: borrowerWa,
     borrowerWa: borrowerWa,
     kontak_peminjam: borrowerWa,
+    owner_whatsapp: ownerContact,
     ownerWa: ownerContact,
     kontak_pemilik: ownerContact,
     itemTitle: item.title,
@@ -1076,6 +1150,11 @@ function renderPermintaanTable() {
         <div class="table-user-cell">
           <span class="table-user-name">${req.borrower.name}</span>
           <span class="table-user-sub">${req.borrower.nim} · ${req.borrower.prodi}</span>
+          ${borrowerWa ? `
+            <span style="font-size: 11.5px; font-weight: 600; color: #166534; margin-top: 3px; display: inline-flex; align-items: center; gap: 4px;">
+              📱 ${borrowerWa}
+            </span>
+          ` : ''}
         </div>
       </td>
       <td>
@@ -1103,9 +1182,12 @@ function renderPermintaanTable() {
             <button class="btn-reject" onclick="handleRejectRequest('${req.id}')">Tolak</button>
           </div>
         ` : isApprovedOrActive ? `
-          <div style="display: flex; flex-direction: column; gap: 6px;">
-            <span style="font-weight: 600; font-size: 13px; color: var(--color-success);">✓ ${req.status}</span>
+          <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start;">
+            <span style="font-weight: 700; font-size: 13px; color: var(--color-success);">✓ ${req.status}</span>
             ${borrowerWa ? `
+              <div style="font-size: 11.5px; font-weight: 700; color: #166534; line-height: 1.2;">
+                📱 WA: ${borrowerWa}
+              </div>
               <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp" title="Hubungi peminjam via WhatsApp">
                 <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.53 7.35C9.33 7.35 9 7.42 8.73 7.72C8.45 8.01 7.69 8.73 7.69 10.19C7.69 11.65 8.75 13.06 8.9 13.25C9.05 13.45 10.95 16.53 13.97 17.72C16.48 18.71 17 18.44 17.55 18.39C18.1 18.34 19.31 17.67 19.56 16.97C19.81 16.27 19.81 15.67 19.74 15.54C19.66 15.42 19.46 15.35 19.16 15.2C18.86 15.05 17.39 14.33 17.12 14.23C16.84 14.13 16.64 14.08 16.44 14.38C16.25 14.67 15.68 15.35 15.5 15.54C15.33 15.74 15.16 15.77 14.86 15.62C14.56 15.47 13.6 15.16 12.46 14.15C11.58 13.36 10.98 12.39 10.81 12.1C10.63 11.8 10.79 11.64 10.94 11.5C11.08 11.14 11.24 11.14 11.4 10.97C11.55 10.8 11.6 10.67 11.7 10.47C11.8 10.27 11.75 10.1 11.68 9.95C11.6 9.8 11.03 8.41 10.79 7.84C10.56 7.28 10.33 7.36 10.16 7.35C10 7.35 9.77 7.35 9.53 7.35Z"/></svg>
                 <span>💬 Hubungi Peminjam via WhatsApp</span>
@@ -1226,9 +1308,13 @@ function renderPinjamanSaya() {
 
   if (isApprovedOrActive) {
     if (contactBox) contactBox.style.display = "block";
+    const ownerWa = loan.owner_whatsapp || loan.ownerWa || loan.kontak_pemilik || (loan.owner && loan.owner.whatsapp) || "081234567002";
+    const waNumEl = document.getElementById("loanOwnerWaNum");
+    if (waNumEl) {
+      waNumEl.textContent = ownerWa;
+    }
     if (waBtn) {
-      const ownerWa = loan.ownerWa || loan.kontak_pemilik || (loan.owner && loan.owner.whatsapp) || "081234567003";
-      const waMsg = `Halo ${loan.ownerName}, saya ${user.name} (${user.nim}). Peminjaman ${loan.itemTitle} untuk jadwal ${loan.timeDuration} telah disetujui di Manawi. Saya ingin koordinasi serah terima / COD di ${loan.codLocation}. Terima kasih!`;
+      const waMsg = `Halo ${loan.ownerName || 'Pemilik Barang'}, saya peminjam (${user.name} - ${user.nim}). Peminjaman '${loan.itemTitle}' untuk jadwal ${loan.timeDuration} telah disetujui di Manawi. Saya ingin koordinasi serah terima / COD di ${loan.codLocation || 'Kampus'}. Terima kasih!`;
       waBtn.href = formatWhatsAppLink(ownerWa, waMsg);
     }
   } else {
@@ -1565,18 +1651,44 @@ function removeNewItemPhoto() {
   if (fileInput) fileInput.value = "";
 }
 
+function openTambahBarangModal() {
+  if (!store.isUserLoggedIn()) {
+    showToast("Silakan login dengan akun mahasiswa untuk menambahkan barang.");
+    openAuthModal("login");
+    return;
+  }
+  const modal = document.getElementById("modalTambahBarang");
+  if (!modal) return;
+  const user = store.state.currentUser;
+  const waInput = document.getElementById("newItemOwnerWa");
+  if (waInput && user && user.whatsapp) {
+    waInput.value = user.whatsapp;
+  }
+  modal.classList.add("active");
+}
+
 async function submitNewItem(e) {
   e.preventDefault();
 
   const title = document.getElementById("newItemTitle").value.trim();
   const category = document.getElementById("newItemCategory").value;
   const description = document.getElementById("newItemDesc").value.trim();
+  const ownerWa = document.getElementById("newItemOwnerWa") ? document.getElementById("newItemOwnerWa").value.trim() : "";
   const user = store.state.currentUser;
 
   if (!title) {
     alert("Mohon isi nama barang.");
     return;
   }
+
+  if (!ownerWa) {
+    alert("Mohon masukkan nomor WhatsApp pemilik barang.");
+    return;
+  }
+
+  // Update owner WhatsApp in current session
+  user.whatsapp = ownerWa;
+  store.save();
 
   const fallbackImages = [SVG_ICONS.calculator, SVG_ICONS.projector, SVG_ICONS.hdmi, SVG_ICONS.mic];
   let finalImage = store.uploadedItemPhotoBase64 || fallbackImages[Math.floor(Math.random() * fallbackImages.length)];
@@ -1609,12 +1721,14 @@ async function submitNewItem(e) {
     status: "Tersedia",
     isFavorite: false,
     owner_id: user.id || null,
+    owner_whatsapp: ownerWa,
+    contact_whatsapp: ownerWa,
     owner: {
       id: user.id || null,
       name: user.name,
       nim: user.nim,
       prodi: user.prodi,
-      whatsapp: user.whatsapp || "081234567890",
+      whatsapp: ownerWa,
       rating: user.rating || 5.0,
       reviews: 0
     },
@@ -1641,7 +1755,9 @@ async function submitNewItem(e) {
         kategori: category,
         deskripsi_kondisi: description,
         foto_barang_url: finalImage,
-        lokasi_default: "Gedung Kuliah Bersama (GKB)"
+        lokasi_default: "Gedung Kuliah Bersama (GKB)",
+        kontak_pemilik: ownerWa,
+        owner_whatsapp: ownerWa
       }, user.id);
       if (savedSbItem) {
         newItem.id = savedSbItem.id;
@@ -1970,6 +2086,7 @@ window.handleSaveProfile = handleSaveProfile;
 window.loginDemoAccount = loginDemoAccount;
 window.deleteInventoryItem = deleteInventoryItem;
 window.scrollCatalog = scrollCatalog;
+window.openTambahBarangModal = openTambahBarangModal;
 
 // ============================================================================
 // Global Event Binding & Initial Setup
