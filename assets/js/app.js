@@ -329,11 +329,13 @@ class AppStore {
       this.save();
     }
 
-    // Ensure default items exist (minimum 7 items for 7-column layout)
-    if (!this.state.items || this.state.items.length < 7) {
-      if (!this.state.items) this.state.items = [];
+    this.state.deletedItemIds = this.state.deletedItemIds || [];
+
+    // Ensure default items exist on initial run (excluding items deliberately deleted by user)
+    if (!this.state.items || this.state.items.length === 0) {
+      this.state.items = [];
       DEFAULT_STATE.items.forEach(defItem => {
-        if (!this.state.items.some(i => i.id === defItem.id)) {
+        if (!this.state.deletedItemIds.includes(defItem.id)) {
           this.state.items.push(defItem);
         }
       });
@@ -1330,6 +1332,7 @@ function renderKelolaBarang() {
   tbody.innerHTML = myItems.map(item => {
     const safeImg = cleanImageUrl(item.image);
     const safeTitle = (item.title || "Barang").replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const escapedItemName = (item.title || "Barang").replace(/'/g, "\\'");
     const isAvailable = item.status === 'Tersedia';
 
     return `
@@ -1352,14 +1355,61 @@ function renderKelolaBarang() {
         </span>
       </td>
       <td>
-        <label class="toggle-switch">
-          <input type="checkbox" ${isAvailable ? 'checked' : ''} onchange="handleToggleStatus('${item.id}')" />
-          <span class="slider-round"></span>
-        </label>
+        <div class="inventory-actions-cell">
+          <label class="toggle-switch" title="Ubah Ketersediaan">
+            <input type="checkbox" ${isAvailable ? 'checked' : ''} onchange="handleToggleStatus('${item.id}')" />
+            <span class="slider-round"></span>
+          </label>
+          <button type="button" class="btn-delete-item" onclick="deleteInventoryItem('${item.id}', '${escapedItemName}')" title="Hapus Barang dari Inventaris">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              <line x1="10" y1="11" x2="10" y2="17"></line>
+              <line x1="14" y1="11" x2="14" y2="17"></line>
+            </svg>
+            <span>Hapus</span>
+          </button>
+        </div>
       </td>
     </tr>
   `;
   }).join("");
+}
+
+/**
+ * Hapus Barang dari Inventaris & Supabase Database
+ */
+async function deleteInventoryItem(itemId, itemName) {
+  const confirmMsg = `Apakah Anda yakin ingin menghapus barang '${itemName}' dari inventaris?`;
+  if (!confirm(confirmMsg)) return;
+
+  // 1. Hapus dari Supabase Database (jika terhubung)
+  try {
+    if (window.ManawiSupabase && typeof window.ManawiSupabase.sbDeleteItem === "function") {
+      await window.ManawiSupabase.sbDeleteItem(itemId);
+    } else if (window.sbClient) {
+      await window.sbClient.from('items').delete().eq('id', itemId);
+    }
+  } catch (err) {
+    console.warn("Supabase delete notice:", err);
+  }
+
+  // 2. Hapus dari State Lokal / Array Barang & tandai agar tidak dimunculkan kembali
+  store.state.deletedItemIds = store.state.deletedItemIds || [];
+  if (!store.state.deletedItemIds.includes(itemId)) {
+    store.state.deletedItemIds.push(itemId);
+  }
+  store.state.items = store.state.items.filter(item => item.id !== itemId);
+  store.save();
+
+  // 3. Render Ulang Seluruh Tampilan Terkait
+  renderKelolaBarang();
+  renderKatalog();
+  renderProfil();
+  renderFavorit();
+
+  // 4. Notifikasi Toast Sukses
+  showToast(`Barang '${itemName}' berhasil dihapus dari inventaris.`);
 }
 
 // ============================================================================
@@ -1908,6 +1958,7 @@ window.handleLogout = handleLogout;
 window.openEditProfileModal = openEditProfileModal;
 window.handleSaveProfile = handleSaveProfile;
 window.loginDemoAccount = loginDemoAccount;
+window.deleteInventoryItem = deleteInventoryItem;
 
 // ============================================================================
 // Global Event Binding & Initial Setup

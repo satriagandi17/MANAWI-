@@ -2176,6 +2176,54 @@ input:checked + .slider-round:before {
   transform: translateX(20px);
 }
 
+/* Inventory Actions Cell & Delete Button */
+.inventory-actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-delete-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  line-height: 1.2;
+  user-select: none;
+}
+
+.btn-delete-item svg {
+  flex-shrink: 0;
+  stroke: currentColor;
+  transition: stroke 0.2s ease, transform 0.2s ease;
+}
+
+.btn-delete-item:hover {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+}
+
+.btn-delete-item:hover svg {
+  stroke: #ffffff;
+  transform: scale(1.1);
+}
+
+.btn-delete-item:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 3px rgba(220, 38, 38, 0.2);
+}
+
 /* ==========================================================================
    Modals & Overlays (Airbnb Elevated Overlay)
    ========================================================================== */

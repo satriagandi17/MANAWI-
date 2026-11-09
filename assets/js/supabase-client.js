@@ -259,6 +259,25 @@ async function sbToggleItemAvailability(itemId, isAvailable) {
   if (error) console.warn("Failed to toggle item in Supabase:", error.message);
 }
 
+async function sbDeleteItem(itemId) {
+  if (!sb) return false;
+  try {
+    const { error } = await sb
+      .from('items')
+      .delete()
+      .eq('id', itemId);
+
+    if (error) {
+      console.warn("Failed to delete item from Supabase:", error.message);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn("Supabase delete item error:", err);
+    return false;
+  }
+}
+
 /**
  * ============================================================================
  * 4. BORROW REQUESTS (Pengajuan & Persetujuan Pinjaman)
@@ -554,6 +573,7 @@ window.ManawiSupabase = {
   sbFetchItems,
   sbInsertItem,
   sbToggleItemAvailability,
+  sbDeleteItem,
   sbFetchBorrowRequests,
   sbCreateBorrowRequest,
   sbUpdateRequestStatus,
