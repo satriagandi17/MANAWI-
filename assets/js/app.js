@@ -431,6 +431,7 @@ class AppStore {
 }
 
 const store = new AppStore();
+window.store = store;
 
 // ============================================================================
 // Navigation & Screen Controller
@@ -1568,6 +1569,12 @@ function openAuthModal(defaultTab = "login") {
   if (!modal) return;
   modal.classList.add("active");
   switchAuthTab(defaultTab);
+  
+  // Pastikan form login bersih tanpa prefilled credentials
+  const nimInput = document.getElementById("authNimInput");
+  const passInput = document.getElementById("authPassInput");
+  if (nimInput) nimInput.value = "";
+  if (passInput) passInput.value = "";
 }
 
 function closeAuthModal() {
@@ -1650,6 +1657,38 @@ async function handleLoginSubmit(e) {
   }
 }
 
+/**
+ * 1-Click Instant Demo Login (Simulasi Cepat untuk Evaluasi & Pengujian Dosen/Penguji)
+ * Masuk langsung sebagai Mahasiswa Demo (Roy Kurniawan, NIM 230411100089) tanpa ketik NIM & Sandi.
+ */
+function loginDemoAccount() {
+  const demoNim = "230411100089";
+  const demoName = "Roy Kurniawan";
+  const demoProdi = "Teknik Informatika";
+
+  store.state.currentUser = {
+    id: `user-${demoNim}`,
+    name: demoName,
+    nim: demoNim,
+    prodi: demoProdi,
+    rating: 5.0,
+    onTimeRate: "100%",
+    avatar: "RK",
+    isLoggedIn: true
+  };
+  store.save();
+
+  closeAuthModal();
+  updateUserHeaderState();
+  renderKelolaBarang();
+  renderProfil();
+  renderPinjamanSaya();
+  renderPermintaanTable();
+  renderFavorit();
+  renderDetail();
+  showToast(`Masuk instan sebagai Akun Demo (${demoName})!`);
+}
+
 async function handleGoogleSso() {
   try {
     if (window.ManawiSupabase && window.ManawiSupabase.sb) {
@@ -1692,14 +1731,15 @@ async function handleRegisterSubmit(e) {
   const name = document.getElementById("regNameInput").value.trim();
   const nim = document.getElementById("regNimInput").value.trim();
   const prodi = document.getElementById("regProdiInput").value.trim();
+  const pass = document.getElementById("regPassInput") ? document.getElementById("regPassInput").value : "";
 
   if (!name || !nim) {
     alert("Nama dan NIM wajib diisi.");
     return;
   }
 
-  const generatedEmail = `${nim}@student.manawi.ac.id`;
-  const defaultPass = "Mahasiswa123!";
+  const generatedEmail = nim.includes('@') ? nim : `${nim}@student.manawi.ac.id`;
+  const defaultPass = pass || "Mahasiswa123!";
 
   try {
     if (window.ManawiSupabase && window.ManawiSupabase.sb) {
@@ -1822,6 +1862,7 @@ window.closeUserDropdown = closeUserDropdown;
 window.handleLogout = handleLogout;
 window.openEditProfileModal = openEditProfileModal;
 window.handleSaveProfile = handleSaveProfile;
+window.loginDemoAccount = loginDemoAccount;
 
 // ============================================================================
 // Global Event Binding & Initial Setup
