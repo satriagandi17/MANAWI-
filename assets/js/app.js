@@ -728,6 +728,16 @@ function resetSearch() {
   renderKatalog();
 }
 
+/**
+ * Navigasi geser halus katalog tanpa notifikasi toast
+ */
+function scrollCatalog(direction) {
+  const container = document.getElementById("landingPreviewGrid") || document.getElementById("katalogGrid");
+  if (!container) return;
+  const amount = direction === "left" ? -340 : 340;
+  container.scrollBy({ left: amount, behavior: "smooth" });
+}
+
 // ============================================================================
 // Layar 3: Detail Barang & Interaktif Jadwal Slot Waktu
 // ============================================================================
@@ -1959,6 +1969,7 @@ window.openEditProfileModal = openEditProfileModal;
 window.handleSaveProfile = handleSaveProfile;
 window.loginDemoAccount = loginDemoAccount;
 window.deleteInventoryItem = deleteInventoryItem;
+window.scrollCatalog = scrollCatalog;
 
 // ============================================================================
 // Global Event Binding & Initial Setup
