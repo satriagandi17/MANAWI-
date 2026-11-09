@@ -1667,6 +1667,20 @@ input, select, textarea {
   border-bottom: none;
 }
 
+/* Inventory Item Thumbnail & Condition Highlights */
+.inventory-item-thumb {
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  max-width: 56px !important;
+  border-radius: 8px;
+  object-fit: cover;
+  background-color: #e2e8f0;
+  display: block;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
 .table-user-cell {
   display: flex;
   flex-direction: column;

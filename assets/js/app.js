@@ -8,17 +8,44 @@
 // Initial Mock Data & SVG Visual Assets
 // ============================================================================
 
+// Helper untuk encode SVG data URI agar bebas tanda kutip ganda yang merusak atribut HTML
+const makeSvgUri = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+
 const SVG_ICONS = {
-  calculator: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="80" y="60" width="240" height="280" rx="24" fill="%23222222"/><rect x="110" y="90" width="180" height="60" rx="8" fill="%2394a3b8"/><text x="270" y="132" font-family="monospace" font-size="28" font-weight="bold" fill="%230f172a" text-anchor="end">84.000</text><circle cx="130" cy="190" r="14" fill="%23ff385c"/><circle cx="180" cy="190" r="14" fill="%23475569"/><circle cx="230" cy="190" r="14" fill="%23475569"/><circle cx="270" cy="190" r="14" fill="%233b82f6"/><circle cx="130" cy="240" r="14" fill="%23475569"/><circle cx="180" cy="240" r="14" fill="%23475569"/><circle cx="230" cy="240" r="14" fill="%23475569"/><circle cx="270" cy="240" r="14" fill="%233b82f6"/><circle cx="130" cy="290" r="14" fill="%23475569"/><circle cx="180" cy="290" r="14" fill="%23475569"/><circle cx="230" cy="290" r="14" fill="%2310b981"/><circle cx="270" cy="290" r="14" fill="%2310b981"/></svg>`,
-  projector: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="60" y="130" width="280" height="130" rx="16" fill="%23ffffff" stroke="%23ebebeb" stroke-width="4"/><circle cx="130" cy="195" r="45" fill="%23222222"/><circle cx="130" cy="195" r="32" fill="%2338bdf8"/><circle cx="130" cy="195" r="16" fill="%230284c7"/><rect x="220" y="170" width="90" height="12" rx="4" fill="%23cbd5e1"/><rect x="220" y="195" width="60" height="12" rx="4" fill="%23cbd5e1"/><line x1="80" y1="260" x2="70" y2="280" stroke="%23222222" stroke-width="8" stroke-linecap="round"/><line x1="320" y1="260" x2="330" y2="280" stroke="%23222222" stroke-width="8" stroke-linecap="round"/></svg>`,
-  hdmi: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><path d="M80 180 C 120 80, 280 80, 320 180 C 340 240, 260 320, 160 300" fill="none" stroke="%23222222" stroke-width="18" stroke-linecap="round"/><rect x="60" y="160" width="50" height="35" rx="6" fill="%23475569"/><rect x="40" y="170" width="20" height="16" rx="2" fill="%23eab308"/><text x="200" y="220" font-family="sans-serif" font-weight="bold" font-size="24" fill="%23ff385c" text-anchor="middle">4K ULTRA HD</text></svg>`,
-  camera: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="70" y="120" width="260" height="180" rx="20" fill="%23222222"/><rect x="100" y="90" width="70" height="30" rx="6" fill="%23334155"/><circle cx="220" cy="210" r="60" fill="%230f172a" stroke="%23475569" stroke-width="6"/><circle cx="220" cy="210" r="38" fill="%23ff385c"/><circle cx="205" cy="195" r="12" fill="%23ffffff" opacity="0.8"/></svg>`,
-  labcoat: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><path d="M120 100 L200 170 L280 100 L320 340 L80 340 Z" fill="%23ffffff" stroke="%23cbd5e1" stroke-width="4"/><line x1="200" y1="170" x2="200" y2="340" stroke="%2394a3b8" stroke-width="3" stroke-dasharray="6,6"/><circle cx="160" cy="110" r="26" fill="%2338bdf8" opacity="0.6"/><circle cx="240" cy="110" r="26" fill="%2338bdf8" opacity="0.6"/><line x1="186" y1="110" x2="214" y2="110" stroke="%23222222" stroke-width="4"/></svg>`,
-  mic: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="150" y="90" width="100" height="150" rx="16" fill="%23222222"/><circle cx="200" cy="150" r="24" fill="%23ff385c"/><rect x="180" y="240" width="40" height="40" fill="%23475569"/><circle cx="200" cy="300" r="18" fill="%23222222"/><path d="M170 330 C 170 360, 230 360, 230 330" fill="none" stroke="%23222222" stroke-width="6"/></svg>`,
-  pointer: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="175" y="70" width="50" height="250" rx="25" fill="%231e293b"/><circle cx="200" cy="115" r="9" fill="%23ef4444"/><circle cx="200" cy="165" r="14" fill="%233b82f6"/><rect x="188" y="210" width="24" height="28" rx="6" fill="%2364748b"/><rect x="188" y="250" width="24" height="28" rx="6" fill="%2364748b"/><text x="200" y="360" font-family="sans-serif" font-weight="bold" font-size="18" fill="%23ef4444" text-anchor="middle">WIRELESS PRESENTER</text></svg>`,
-  adapter: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="%23f7f7f7"><rect width="400" height="400" fill="%23f0f2f5"/><rect x="110" y="140" width="180" height="110" rx="16" fill="%23334155"/><rect x="130" y="200" width="40" height="12" rx="3" fill="%230f172a"/><rect x="180" y="200" width="40" height="12" rx="3" fill="%230f172a"/><rect x="230" y="200" width="40" height="12" rx="3" fill="%230f172a"/><path d="M200 140 L200 70 L240 70" fill="none" stroke="%23334155" stroke-width="12" stroke-linecap="round"/><rect x="240" y="62" width="28" height="16" rx="4" fill="%2394a3b8"/><text x="200" y="300" font-family="sans-serif" font-weight="bold" font-size="18" fill="%2338bdf8" text-anchor="middle">TYPE-C HUB 8-IN-1</text></svg>`,
-  ktmDefault: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="500" height="320" viewBox="0 0 500 320" fill="%23ffffff"><rect width="500" height="320" rx="16" fill="%231e293b"/><rect x="20" y="20" width="460" height="60" rx="8" fill="%23ff385c"/><text x="40" y="56" font-family="sans-serif" font-weight="bold" font-size="20" fill="%23ffffff">KARTU TANDA MAHASISWA</text><rect x="40" y="110" width="110" height="140" rx="8" fill="%23cbd5e1"/><circle cx="95" cy="160" r="35" fill="%2364748b"/><path d="M55 235 C55 200, 135 200, 135 235 Z" fill="%2364748b"/><text x="180" y="140" font-family="sans-serif" font-weight="bold" font-size="16" fill="%23ffffff">Ahmad Farhan</text><text x="180" y="170" font-family="sans-serif" font-size="14" fill="%2394a3b8">NIM: 230411100055</text><text x="180" y="200" font-family="sans-serif" font-size="14" fill="%2394a3b8">Teknik Industri</text><text x="180" y="230" font-family="sans-serif" font-weight="bold" font-size="12" fill="%2310b981">VERIFIED STUDENT ID</text></svg>`
+  calculator: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><rect x="80" y="60" width="240" height="280" rx="24" fill="#222222"/><rect x="110" y="90" width="180" height="60" rx="8" fill="#94a3b8"/><text x="270" y="132" font-family="monospace" font-size="28" font-weight="bold" fill="#0f172a" text-anchor="end">84.000</text><circle cx="130" cy="190" r="14" fill="#ff385c"/><circle cx="180" cy="190" r="14" fill="#475569"/><circle cx="230" cy="190" r="14" fill="#475569"/><circle cx="270" cy="190" r="14" fill="#3b82f6"/><circle cx="130" cy="240" r="14" fill="#475569"/><circle cx="180" cy="240" r="14" fill="#475569"/><circle cx="230" cy="240" r="14" fill="#475569"/><circle cx="270" cy="240" r="14" fill="#3b82f6"/><circle cx="130" cy="290" r="14" fill="#475569"/><circle cx="180" cy="290" r="14" fill="#475569"/><circle cx="230" cy="290" r="14" fill="#10b981"/><circle cx="270" cy="290" r="14" fill="#10b981"/></svg>`),
+  projector: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><rect x="60" y="130" width="280" height="130" rx="16" fill="#ffffff" stroke="#ebebeb" stroke-width="4"/><circle cx="130" cy="195" r="45" fill="#222222"/><circle cx="130" cy="195" r="32" fill="#38bdf8"/><circle cx="130" cy="195" r="16" fill="#0284c7"/><rect x="220" y="170" width="90" height="12" rx="4" fill="#cbd5e1"/><rect x="220" y="195" width="60" height="12" rx="4" fill="#cbd5e1"/><line x1="80" y1="260" x2="70" y2="280" stroke="#222222" stroke-width="8" stroke-linecap="round"/><line x1="320" y1="260" x2="330" y2="280" stroke="#222222" stroke-width="8" stroke-linecap="round"/></svg>`),
+  hdmi: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><path d="M80 180 C 120 80, 280 80, 320 180 C 340 240, 260 320, 160 300" fill="none" stroke="#222222" stroke-width="18" stroke-linecap="round"/><rect x="60" y="160" width="50" height="35" rx="6" fill="#475569"/><rect x="40" y="170" width="20" height="16" rx="2" fill="#eab308"/><text x="200" y="220" font-family="sans-serif" font-weight="bold" font-size="24" fill="#ff385c" text-anchor="middle">4K ULTRA HD</text></svg>`),
+  camera: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><rect x="70" y="120" width="260" height="180" rx="20" fill="#222222"/><rect x="100" y="90" width="70" height="30" rx="6" fill="#334155"/><circle cx="220" cy="210" r="60" fill="#0f172a" stroke="#475569" stroke-width="6"/><circle cx="220" cy="210" r="38" fill="#ff385c"/><circle cx="205" cy="195" r="12" fill="#ffffff" opacity="0.8"/></svg>`),
+  labcoat: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><path d="M120 100 L200 170 L280 100 L320 340 L80 340 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/><line x1="200" y1="170" x2="200" y2="340" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6,6"/><circle cx="160" cy="110" r="26" fill="#38bdf8" opacity="0.6"/><circle cx="240" cy="110" r="26" fill="#38bdf8" opacity="0.6"/><line x1="186" y1="110" x2="214" y2="110" stroke="#222222" stroke-width="4"/></svg>`),
+  mic: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><rect x="150" y="90" width="100" height="150" rx="16" fill="#222222"/><circle cx="200" cy="150" r="24" fill="#ff385c"/><rect x="180" y="240" width="40" height="40" fill="#475569"/><circle cx="200" cy="300" r="18" fill="#222222"/><path d="M170 330 C 170 360, 230 360, 230 330" fill="none" stroke="#222222" stroke-width="6"/></svg>`),
+  pointer: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><rect x="175" y="70" width="50" height="250" rx="25" fill="#1e293b"/><circle cx="200" cy="115" r="9" fill="#ef4444"/><circle cx="200" cy="165" r="14" fill="#3b82f6"/><rect x="188" y="210" width="24" height="28" rx="6" fill="#64748b"/><rect x="188" y="250" width="24" height="28" rx="6" fill="#64748b"/><text x="200" y="360" font-family="sans-serif" font-weight="bold" font-size="18" fill="#ef4444" text-anchor="middle">WIRELESS PRESENTER</text></svg>`),
+  adapter: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><rect x="110" y="140" width="180" height="110" rx="16" fill="#334155"/><rect x="130" y="200" width="40" height="12" rx="3" fill="#0f172a"/><rect x="180" y="200" width="40" height="12" rx="3" fill="#0f172a"/><rect x="230" y="200" width="40" height="12" rx="3" fill="#0f172a"/><path d="M200 140 L200 70 L240 70" fill="none" stroke="#334155" stroke-width="12" stroke-linecap="round"/><rect x="240" y="62" width="28" height="16" rx="4" fill="#94a3b8"/><text x="200" y="300" font-family="sans-serif" font-weight="bold" font-size="18" fill="#38bdf8" text-anchor="middle">TYPE-C HUB 8-IN-1</text></svg>`),
+  ktmDefault: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="500" height="320" viewBox="0 0 500 320" fill="#ffffff"><rect width="500" height="320" rx="16" fill="#1e293b"/><rect x="20" y="20" width="460" height="60" rx="8" fill="#ff385c"/><text x="40" y="56" font-family="sans-serif" font-weight="bold" font-size="20" fill="#ffffff">KARTU TANDA MAHASISWA</text><rect x="40" y="110" width="110" height="140" rx="8" fill="#cbd5e1"/><circle cx="95" cy="160" r="35" fill="#64748b"/><path d="M55 235 C55 200, 135 200, 135 235 Z" fill="#64748b"/><text x="180" y="140" font-family="sans-serif" font-weight="bold" font-size="16" fill="#ffffff">Ahmad Farhan</text><text x="180" y="170" font-family="sans-serif" font-size="14" fill="#94a3b8">NIM: 230411100055</text><text x="180" y="200" font-family="sans-serif" font-size="14" fill="#94a3b8">Teknik Industri</text><text x="180" y="230" font-family="sans-serif" font-weight="bold" font-size="12" fill="#10b981">VERIFIED STUDENT ID</text></svg>`)
 };
+
+/**
+ * Sanitizer URL gambar untuk mencegah tag <img> pecah atau membocorkan atribut kode HTML
+ */
+function cleanImageUrl(url) {
+  if (!url) return "https://placehold.co/100x100/e2e8f0/475569?text=Barang";
+  if (typeof url === "string") {
+    // Tangani data URI SVG unencoded yang mengandung karakter kutip atau kurung siku
+    if (url.startsWith("data:image/svg+xml;utf8,<svg") || url.startsWith("data:image/svg+xml,<svg")) {
+      const rawSvg = url.replace(/^data:image\/svg\+xml(;utf8)?,/, "");
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(rawSvg);
+    }
+    // Jika data URI mengandung tanda kutip ganda mentah
+    if (url.startsWith("data:image/svg+xml") && url.includes('"')) {
+      const parts = url.split(",");
+      const header = parts[0];
+      const body = parts.slice(1).join(",");
+      return header + "," + encodeURIComponent(decodeURIComponent(body));
+    }
+    // Bersihkan tanda kutip ganda jika URL berupa link biasa
+    return url.replace(/"/g, "&quot;");
+  }
+  return String(url);
+}
 
 /**
  * Format link direct WhatsApp wa.me dengan nomor dan pesan terenkripsi URL
@@ -313,6 +340,16 @@ class AppStore {
       this.save();
     }
 
+    // Sanitize all item images to ensure no unescaped SVG quotes break HTML attributes
+    if (this.state.items && Array.isArray(this.state.items)) {
+      this.state.items.forEach(item => {
+        if (item.image) {
+          item.image = cleanImageUrl(item.image);
+        }
+      });
+      this.save();
+    }
+
     this.selectedItemId = "item-1";
     this.selectedTimeSlots = ["09:00 - 10:00"];
     this.uploadedKtmBase64 = null;
@@ -544,7 +581,7 @@ function renderKatalog() {
     return `
     <div class="listing-card" onclick="openItemDetail('${item.id}')">
       <div class="listing-image-container">
-        <img class="listing-image" src="${item.image}" alt="${item.title}" loading="lazy" />
+        <img class="listing-image" src="${cleanImageUrl(item.image)}" alt="${(item.title || '').replace(/"/g, '&quot;')}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x400/e2e8f0/475569?text=Barang'" />
         
         <div class="badge-status ${item.status === 'Tersedia' ? 'available' : 'borrowed'}">
           ${item.status}
@@ -640,7 +677,7 @@ function renderFavorit() {
   grid.innerHTML = favItems.map(item => `
     <div class="listing-card" onclick="openItemDetail('${item.id}')">
       <div class="listing-image-container">
-        <img class="listing-image" src="${item.image}" alt="${item.title}" loading="lazy" />
+        <img class="listing-image" src="${cleanImageUrl(item.image)}" alt="${(item.title || '').replace(/"/g, '&quot;')}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x400/e2e8f0/475569?text=Barang'" />
         
         <div class="badge-favorite">Disimpan</div>
         
@@ -702,11 +739,11 @@ function renderDetail() {
     <div class="detail-container">
       <div class="detail-gallery">
         <div class="detail-main-img-box">
-          <img class="detail-main-img" src="${item.image}" alt="${item.title}" />
+          <img class="detail-main-img" src="${cleanImageUrl(item.image)}" alt="${(item.title || '').replace(/"/g, '&quot;')}" onerror="this.onerror=null;this.src='https://placehold.co/600x400/e2e8f0/475569?text=Barang'" />
         </div>
         <div style="display: flex; gap: 8px;">
           <div style="flex: 1; height: 70px; border-radius: 8px; overflow: hidden; background: #e2e8f0; border: 2px solid var(--color-hof);">
-            <img src="${item.image}" style="width: 100%; height: 100%; object-fit: cover;" />
+            <img src="${cleanImageUrl(item.image)}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null;this.src='https://placehold.co/100x100/e2e8f0/475569?text=Barang'" />
           </div>
           <div style="flex: 1; height: 70px; border-radius: 8px; background: var(--color-faint); border: 1px dashed var(--color-bebe); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--color-foggy);">
             Kondisi Terverifikasi
@@ -1290,31 +1327,39 @@ function renderKelolaBarang() {
     return;
   }
 
-  tbody.innerHTML = myItems.map(item => `
+  tbody.innerHTML = myItems.map(item => {
+    const safeImg = cleanImageUrl(item.image);
+    const safeTitle = (item.title || "Barang").replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const isAvailable = item.status === 'Tersedia';
+
+    return `
     <tr>
       <td>
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <img src="${item.image}" alt="${item.title}" style="width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #e2e8f0;" />
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <img src='${safeImg}' alt='${safeTitle}' class="inventory-item-thumb" onerror="this.onerror=null;this.src='https://placehold.co/100x100/e2e8f0/475569?text=Barang'" style="width: 56px; height: 56px; min-width: 56px; border-radius: 8px; object-fit: cover; background: #e2e8f0;" />
           <div>
-            <div style="font-weight: 600; color: var(--color-hof);">${item.title}</div>
-            <div style="font-size: 12px; color: var(--color-foggy);">Kondisi Prima · Siap Dipinjam</div>
+            <div style="font-weight: 700; color: var(--color-hof); font-size: 14px; line-height: 1.35; margin-bottom: 4px;">${safeTitle}</div>
+            <div style="font-size: 12.5px; font-weight: 700; color: #1e293b; line-height: 1.3;">
+              <strong style="color: #0f172a; font-weight: 800;">Kondisi Prima</strong> • <strong style="color: ${isAvailable ? '#15803d' : '#dc2626'}; font-weight: 800;">${isAvailable ? 'Siap Dipinjam' : 'Sedang Dipinjam'}</strong>
+            </div>
           </div>
         </div>
       </td>
-      <td>${item.category}</td>
+      <td style="font-size: 13.5px; font-weight: 500; color: #475569;">${item.category}</td>
       <td>
-        <span class="badge-status ${item.status === 'Tersedia' ? 'available' : 'borrowed'}" style="position: static;">
+        <span class="badge-status ${isAvailable ? 'available' : 'borrowed'}" style="position: static;">
           ${item.status}
         </span>
       </td>
       <td>
         <label class="toggle-switch">
-          <input type="checkbox" ${item.status === 'Tersedia' ? 'checked' : ''} onchange="handleToggleStatus('${item.id}')" />
+          <input type="checkbox" ${isAvailable ? 'checked' : ''} onchange="handleToggleStatus('${item.id}')" />
           <span class="slider-round"></span>
         </label>
       </td>
     </tr>
-  `).join("");
+  `;
+  }).join("");
 }
 
 // ============================================================================
