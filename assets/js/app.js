@@ -1295,30 +1295,31 @@ function renderPinjamanSaya() {
   const itemNameEl = document.getElementById("loanItemName");
   const locationEl = document.getElementById("loanReturnLocation");
   const ownerEl = document.getElementById("loanOwnerName");
+  const itemImageEl = document.getElementById("loanItemImage");
   const trackFill = document.getElementById("stepperTrackFill");
+
+  // Resolve item image from items array using itemId
+  const itemObj = store.state.items.find(i => i.id === loan.itemId);
+  const itemImgSrc = itemObj ? cleanImageUrl(itemObj.image) : 'https://placehold.co/180x180/e2e8f0/475569?text=Barang';
+  if (itemImageEl) itemImageEl.src = itemImgSrc;
 
   if (itemNameEl) itemNameEl.textContent = loan.itemTitle;
   if (locationEl) locationEl.textContent = loan.codLocation || "Lobby Perpustakaan Pusat";
   if (ownerEl) ownerEl.textContent = `${loan.ownerName || 'Pemilik Barang'}`;
 
-  // Tampilkan tombol WhatsApp jika pinjaman aktif/disetujui
+  // Tampilkan tombol WhatsApp jika pinjaman aktif/disetujui (hanya tombol, tanpa kotak abu-abu)
   const isApprovedOrActive = loan.status === 'Disetujui' || loan.status === 'Sedang Dipinjam';
-  const contactBox = document.getElementById("loanContactBox");
   const waBtn = document.getElementById("loanOwnerWaBtn");
 
   if (isApprovedOrActive) {
-    if (contactBox) contactBox.style.display = "block";
-    const ownerWa = loan.owner_whatsapp || loan.ownerWa || loan.kontak_pemilik || (loan.owner && loan.owner.whatsapp) || "081234567002";
-    const waNumEl = document.getElementById("loanOwnerWaNum");
-    if (waNumEl) {
-      waNumEl.textContent = ownerWa;
-    }
     if (waBtn) {
+      waBtn.style.display = "inline-flex";
+      const ownerWa = loan.owner_whatsapp || loan.ownerWa || loan.kontak_pemilik || (loan.owner && loan.owner.whatsapp) || "081234567002";
       const waMsg = `Halo ${loan.ownerName || 'Pemilik Barang'}, saya peminjam (${user.name} - ${user.nim}). Peminjaman '${loan.itemTitle}' untuk jadwal ${loan.timeDuration} telah disetujui di Manawi. Saya ingin koordinasi serah terima / COD di ${loan.codLocation || 'Kampus'}. Terima kasih!`;
       waBtn.href = formatWhatsAppLink(ownerWa, waMsg);
     }
   } else {
-    if (contactBox) contactBox.style.display = "none";
+    if (waBtn) waBtn.style.display = "none";
   }
 
   // Stepper
@@ -1384,8 +1385,9 @@ function completeActiveLoan() {
     loan.remainingSeconds = 0;
     store.save();
   }
-  const contactBox = document.getElementById("loanContactBox");
-  if (contactBox) contactBox.style.display = "none";
+
+  const waBtn = document.getElementById("loanOwnerWaBtn");
+  if (waBtn) waBtn.style.display = "none";
 
   renderPinjamanSaya();
 
