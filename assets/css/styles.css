@@ -2038,16 +2038,20 @@ input, select, textarea {
   background: #22c55e;
   color: #ffffff;
   border-radius: 999px;
-  padding: 8px 18px;
-  font-size: 13px;
+  padding: 7px 14px;
+  font-size: 12.5px;
   font-weight: 600;
-  display: inline-flex;
+  display: inline-flex !important;
+  width: fit-content !important;
+  max-width: max-content !important;
+  align-self: flex-start !important;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-top: 12px;
   text-decoration: none;
   border: none;
   cursor: pointer;
+  white-space: nowrap;
   transition: background 0.2s ease;
 }
 
