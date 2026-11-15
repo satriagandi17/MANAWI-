@@ -773,6 +773,28 @@ input, select, textarea {
   font-weight: 400;
 }
 
+.search-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  width: 100%;
+}
+
+.search-input-wrapper input {
+  flex: 1;
+  width: auto;
+  padding-right: 24px;
+}
+
+.search-input-icon {
+  width: 15px;
+  height: 15px;
+  color: #94a3b8;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
 .search-submit-btn {
   width: 52px;
   height: 52px;
