@@ -117,55 +117,153 @@ async function sbSignOut() {
  * ============================================================================
  */
 
-async function sbUploadItemPhoto(file, userId) {
-  if (!sb || !file) return null;
-  try {
-    const fileExt = file.name.split('.').pop();
-    const filePath = `${userId || 'public'}/${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-
-    const { error: uploadError } = await sb.storage
-      .from('item-images')
-      .upload(filePath, file, { cacheControl: '3600', upsert: false });
-
-    if (uploadError) {
-      console.warn("Storage upload to 'item-images' failed (bucket might need creation):", uploadError.message);
-      return null;
+/**
+ * Helper: Kompresi dan ubah File gambar menjadi string Base64 Data URL (JPEG, max 800px width, quality 0.75)
+ * Menggunakan HTML Canvas dan FileReader agar ukuran gambar ringan (~50-80KB) dan aman disimpan di LocalStorage / DB.
+ */
+function fileToCompressedDataUrl(file, maxWidth = 800, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    if (!file) {
+      resolve("");
+      return;
     }
 
-    const { data: { publicUrl } } = sb.storage
-      .from('item-images')
-      .getPublicUrl(filePath);
+    // Jika file SVG, FileReader langsung tanpa Canvas
+    if (file.type && file.type === "image/svg+xml") {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = (e) => reject(e);
+      reader.readAsDataURL(file);
+      return;
+    }
 
-    return publicUrl;
-  } catch (e) {
-    console.warn("Storage upload exception:", e);
+    const reader = new FileReader();
+    reader.onerror = (err) => reject(err);
+    reader.onload = (readerEvent) => {
+      const img = new Image();
+      img.onerror = () => {
+        // Fallback jika Image gagal decode
+        resolve(readerEvent.target.result);
+      };
+      img.onload = () => {
+        try {
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // Hasilkan Base64 Data URL terkompresi
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          resolve(dataUrl);
+        } catch (canvasErr) {
+          console.warn("Canvas compression error, fallback to raw reader data:", canvasErr);
+          resolve(readerEvent.target.result);
+        }
+      };
+      img.src = readerEvent.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+window.fileToCompressedDataUrl = fileToCompressedDataUrl;
+
+/**
+ * Upload Foto Barang ke Supabase Storage 'item-images'
+ * Menggunakan upsert: true dan mengambil publicUrl.
+ * Jika upload gagal / offline / RLS: fallback ke Base64 terkompresi permanen (~50-80KB)
+ */
+async function sbUploadItemPhoto(file, userId) {
+  if (!file) return null;
+  const bucketName = 'item-images';
+
+  // 1. Coba upload ke Supabase Storage terlebih dahulu
+  if (sb) {
+    try {
+      const fileName = Date.now() + '-' + (file.name || 'item.jpg').replace(/[^a-zA-Z0-9.]/g, '_');
+      const { data, error } = await sb.storage
+        .from(bucketName)
+        .upload(fileName, file, { upsert: true });
+
+      if (!error && data) {
+        const { data: urlData } = sb.storage
+          .from(bucketName)
+          .getPublicUrl(fileName);
+
+        if (urlData && urlData.publicUrl) {
+          console.log(`[Storage] Sukses upload foto barang ke ${bucketName}:`, urlData.publicUrl);
+          return urlData.publicUrl;
+        }
+      } else {
+        console.warn(`[Storage] Upload foto barang ke '${bucketName}' gagal:`, error ? error.message : "Tanpa respon");
+      }
+    } catch (e) {
+      console.warn(`[Storage] Exception saat upload ke '${bucketName}':`, e);
+    }
+  }
+
+  // 2. Fallback Permanen: Gunakan Base64 terkompresi (~50-80KB) - JANGAN gunakan URL.createObjectURL
+  try {
+    const base64Data = await fileToCompressedDataUrl(file, 800, 0.75);
+    console.log("[Storage] Menggunakan fallback Base64 terkompresi untuk foto barang.");
+    return base64Data;
+  } catch (err) {
+    console.error("Gagal membuat fallback foto barang:", err);
     return null;
   }
 }
 
+/**
+ * Upload Foto KTM ke Supabase Storage 'ktm-verification'
+ * Menggunakan upsert: true dan mengambil publicUrl.
+ * Jika upload gagal / offline / RLS: fallback ke Base64 terkompresi permanen (~50-80KB)
+ */
 async function sbUploadKtmPhoto(file, userId) {
-  if (!sb || !file) return null;
-  try {
-    const fileExt = file.name.split('.').pop();
-    const filePath = `${userId || 'guest'}/ktm_${Date.now()}.${fileExt}`;
+  if (!file) return null;
+  const bucketName = 'ktm-verification';
 
-    const { error: uploadError } = await sb.storage
-      .from('ktm-verification')
-      .upload(filePath, file, { cacheControl: '3600', upsert: false });
+  // 1. Coba upload ke Supabase Storage terlebih dahulu
+  if (sb) {
+    try {
+      const fileName = Date.now() + '-' + (file.name || 'ktm.jpg').replace(/[^a-zA-Z0-9.]/g, '_');
+      const { data, error } = await sb.storage
+        .from(bucketName)
+        .upload(fileName, file, { upsert: true });
 
-    if (uploadError) {
-      console.warn("Storage upload to 'ktm-verification' failed:", uploadError.message);
-      return null;
+      if (!error && data) {
+        const { data: urlData } = sb.storage
+          .from(bucketName)
+          .getPublicUrl(fileName);
+
+        if (urlData && urlData.publicUrl) {
+          console.log(`[Storage] Sukses upload foto KTM ke ${bucketName}:`, urlData.publicUrl);
+          return urlData.publicUrl;
+        }
+      } else {
+        console.warn(`[Storage] Upload foto KTM ke '${bucketName}' gagal:`, error ? error.message : "Tanpa respon");
+      }
+    } catch (e) {
+      console.warn(`[Storage] Exception saat upload ke '${bucketName}':`, e);
     }
+  }
 
-    // Create signed URL valid for 2 hours
-    const { data, error } = await sb.storage
-      .from('ktm-verification')
-      .createSignedUrl(filePath, 7200);
-
-    return data ? data.signedUrl : filePath;
-  } catch (e) {
-    console.warn("Storage KTM upload exception:", e);
+  // 2. Fallback Permanen: Gunakan Base64 terkompresi (~50-80KB) - JANGAN gunakan URL.createObjectURL
+  try {
+    const base64Data = await fileToCompressedDataUrl(file, 800, 0.75);
+    console.log("[Storage] Menggunakan fallback Base64 terkompresi untuk foto KTM.");
+    return base64Data;
+  } catch (err) {
+    console.error("Gagal membuat fallback foto KTM:", err);
     return null;
   }
 }
@@ -316,9 +414,12 @@ async function sbFetchBorrowRequests() {
       },
       itemTitle: r.items ? r.items.nama_barang : "Barang",
       itemId: r.item_id,
-      timeDuration: `${r.jam_mulai.substring(0, 5)} - ${r.jam_selesai.substring(0, 5)}`,
+      timeDuration: `${(r.jam_mulai || '09:00').substring(0, 5)} - ${(r.jam_selesai || '10:00').substring(0, 5)}`,
       codLocation: r.lokasi_cod,
-      ktmPhoto: r.foto_ktm_url,
+      ktmPhoto: r.foto_ktm_url || r.ktm_url || r.ktm_image,
+      ktm_url: r.foto_ktm_url || r.ktm_url || r.ktm_image,
+      ktm_image: r.foto_ktm_url || r.ktm_url || r.ktm_image,
+      foto_ktm_url: r.foto_ktm_url || r.ktm_url || r.ktm_image,
       kontak_peminjam: r.kontak_peminjam || r.borrower_whatsapp || "",
       borrowerWa: r.kontak_peminjam || r.borrower_whatsapp || "",
       borrower_whatsapp: r.kontak_peminjam || r.borrower_whatsapp || "",
@@ -568,6 +669,7 @@ async function updateUserProfile(userId, updates) {
 
 window.ManawiSupabase = {
   sb,
+  fileToCompressedDataUrl,
   sbGetCurrentUser,
   sbSignInWithGoogle,
   sbSignUp,

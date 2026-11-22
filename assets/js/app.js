@@ -24,11 +24,70 @@ const SVG_ICONS = {
 };
 
 /**
+ * Kompres file gambar menggunakan Canvas dan FileReader ke Base64 JPEG ringan (~50-80KB)
+ */
+function fileToCompressedDataUrl(file, maxWidth = 800, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    if (!file) return reject(new Error("File tidak ditemukan"));
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error);
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Gagal membaca gambar"));
+      img.onload = () => {
+        let width = img.width;
+        let height = img.height;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL("image/jpeg", quality);
+        resolve(dataUrl);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Panggil ulang renderer Lucide Icons untuk semua elemen dinamis
+ */
+function refreshIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    try {
+      window.lucide.createIcons({
+        attrs: {
+          'stroke-width': 1.75
+        }
+      });
+    } catch (err) {
+      console.warn("Lucide createIcons notice:", err);
+    }
+  }
+}
+
+/**
  * Sanitizer URL gambar untuk mencegah tag <img> pecah atau membocorkan atribut kode HTML
  */
 function cleanImageUrl(url) {
   if (!url) return "https://placehold.co/100x100/e2e8f0/475569?text=Barang";
   if (typeof url === "string") {
+    // Tangani invalid blob URL yang mati saat refresh
+    if (url.startsWith("blob:")) {
+      return "https://placehold.co/100x100/e2e8f0/475569?text=Barang";
+    }
+    // Jika Base64 data URL (JPEG/PNG/WebP), kembalikan langsung tanpa di-corrupt
+    if (url.startsWith("data:image/jpeg") || url.startsWith("data:image/png") || url.startsWith("data:image/webp")) {
+      return url;
+    }
     // Tangani data URI SVG unencoded yang mengandung karakter kutip atau kurung siku
     if (url.startsWith("data:image/svg+xml;utf8,<svg") || url.startsWith("data:image/svg+xml,<svg")) {
       const rawSvg = url.replace(/^data:image\/svg\+xml(;utf8)?,/, "");
@@ -342,6 +401,9 @@ const DEFAULT_STATE = {
       timeDuration: "08:00 - 10:00",
       codLocation: "Kantin Fakultas Teknik",
       ktmPhoto: SVG_ICONS.ktmDefault,
+      ktm_url: SVG_ICONS.ktmDefault,
+      ktm_image: SVG_ICONS.ktmDefault,
+      foto_ktm_url: SVG_ICONS.ktmDefault,
       status: "Menunggu",
       remainingSeconds: 3600
     },
@@ -369,6 +431,9 @@ const DEFAULT_STATE = {
       timeDuration: "13:00 - 15:00",
       codLocation: "Lobby Perpustakaan Pusat",
       ktmPhoto: SVG_ICONS.ktmDefault,
+      ktm_url: SVG_ICONS.ktmDefault,
+      ktm_image: SVG_ICONS.ktmDefault,
+      foto_ktm_url: SVG_ICONS.ktmDefault,
       status: "Disetujui",
       remainingSeconds: 3560
     }
@@ -427,7 +492,9 @@ class AppStore {
     this.selectedItemId = "item-1";
     this.selectedTimeSlots = ["09:00 - 10:00"];
     this.uploadedKtmBase64 = null;
+    this.uploadedKtmFile = null;
     this.uploadedItemPhotoBase64 = null;
+    this.uploadedItemPhotoFile = null;
     this.currentCategoryFilter = "Semua";
     this.searchQuery = "";
   }
@@ -588,6 +655,7 @@ function switchScreen(screenId) {
   if (screenId === "screen-kelola-barang") renderKelolaBarang();
   if (screenId === "screen-profil") renderProfil();
   if (screenId === "screen-favorit") renderFavorit();
+  refreshIcons();
 }
 
 // ============================================================================
@@ -601,10 +669,11 @@ function showToast(message) {
   const toast = document.createElement("div");
   toast.className = "toast-msg";
   toast.innerHTML = `
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff385c" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <i data-lucide="check-circle-2" style="width: 18px; height: 18px; color: #2563eb; flex-shrink: 0;"></i>
     <span>${message}</span>
   `;
   container.appendChild(toast);
+  refreshIcons();
 
   setTimeout(() => {
     toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
@@ -664,9 +733,7 @@ function renderKatalog() {
         <button class="btn-wishlist ${isFav ? 'active' : ''}" 
                 onclick="event.stopPropagation(); toggleWishlist('${item.id}')" 
                 title="Simpan ke Wishlist">
-          <svg viewBox="0 0 32 32" fill="${isFav ? '#f43f5e' : 'none'}" stroke="currentColor" stroke-width="2.5">
-            <path d="M16 28 C16 28 3 20.5 3 11.5 C3 7.5 6 4.5 10 4.5 C12.5 4.5 14.8 5.8 16 8 C17.2 5.8 19.5 4.5 22 4.5 C26 4.5 29 7.5 29 11.5 C29 20.5 16 28 16 28 Z" />
-          </svg>
+          <i data-lucide="heart" class="wishlist-icon ${isFav ? 'icon-filled' : ''}"></i>
         </button>
       </div>
 
@@ -674,7 +741,7 @@ function renderKatalog() {
         <div class="listing-header-row">
           <h4 class="listing-title" title="${item.title}">${item.title}</h4>
           <span class="listing-rating">
-            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <i data-lucide="star" class="star-rating-icon"></i>
             ${item.owner.rating}
           </span>
         </div>
@@ -686,7 +753,7 @@ function renderKatalog() {
 
         <div class="listing-footer-action">
           <span class="badge-free-loan">Gratis Pinjam</span>
-          <span class="btn-card-action">Lihat Jadwal &rarr;</span>
+          <span class="btn-card-action">Lihat Jadwal <i data-lucide="arrow-right" style="width: 13px; height: 13px;"></i></span>
         </div>
       </div>
     </div>
@@ -700,6 +767,7 @@ function renderKatalog() {
     const landingItems = items.length >= 7 ? items.slice(0, 7) : items;
     landingGrid.innerHTML = landingItems.map(renderCardHtml).join("");
   }
+  refreshIcons();
 }
 
 function openItemDetail(id) {
@@ -727,7 +795,7 @@ async function toggleWishlist(id) {
     }
   }
 
-  showToast(isFav ? "Barang ditambahkan ke favorit ❤️" : "Barang dihapus dari favorit.");
+  showToast(isFav ? "Barang ditambahkan ke favorit" : "Barang dihapus dari favorit.");
 }
 
 function renderFavorit() {
@@ -739,7 +807,7 @@ function renderFavorit() {
   if (favItems.length === 0) {
     grid.innerHTML = `
       <div class="empty-state-card">
-        <div class="empty-state-icon">🤍</div>
+        <div class="empty-state-icon"><i data-lucide="heart" style="width: 32px; height: 32px; color: #94a3b8;"></i></div>
         <h3 class="empty-state-title">Belum ada barang favorit</h3>
         <p class="empty-state-desc">Tandai perlengkapan kuliah yang sering Anda butuhkan dengan mengklik ikon hati di katalog.</p>
         <button class="btn-primary-action" style="width: auto; padding: 10px 24px; margin-top: 8px;" onclick="switchScreen('screen-katalog')">Jelajahi Katalog</button>
@@ -762,9 +830,7 @@ function renderFavorit() {
         <button class="btn-wishlist active" 
                 onclick="event.stopPropagation(); toggleWishlist('${item.id}')" 
                 title="Hapus dari Wishlist">
-          <svg viewBox="0 0 32 32" fill="var(--color-rausch)" stroke="currentColor" stroke-width="2.5">
-            <path d="M16 28 C16 28 3 20.5 3 11.5 C3 7.5 6 4.5 10 4.5 C12.5 4.5 14.8 5.8 16 8 C17.2 5.8 19.5 4.5 22 4.5 C26 4.5 29 7.5 29 11.5 C29 20.5 16 28 16 28 Z" />
-          </svg>
+          <i data-lucide="heart" class="wishlist-icon icon-filled"></i>
         </button>
       </div>
 
@@ -772,7 +838,7 @@ function renderFavorit() {
         <div class="listing-header-row">
           <h4 class="listing-title" title="${item.title}">${item.title}</h4>
           <span class="listing-rating">
-            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <i data-lucide="star" class="star-rating-icon"></i>
             ${item.owner.rating}
           </span>
         </div>
@@ -782,11 +848,12 @@ function renderFavorit() {
 
         <div class="listing-footer-action">
           <span style="font-weight: 700; color: #3b5bdb;">Gratis Pinjam</span>
-          <span class="btn-card-action">Lihat Jadwal &rarr;</span>
+          <span class="btn-card-action">Lihat Jadwal <i data-lucide="arrow-right" style="width: 13px; height: 13px;"></i></span>
         </div>
       </div>
     </div>
   `).join("");
+  refreshIcons();
 }
 
 function resetSearch() {
@@ -848,7 +915,7 @@ function renderDetail() {
             </div>
           </div>
           <div class="owner-rating-tag">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <i data-lucide="star" class="star-rating-icon" style="width: 14px; height: 14px; fill: currentColor;"></i>
             <span>${item.owner.rating} (${item.owner.reviews} ulasan)</span>
           </div>
         </div>
@@ -886,11 +953,12 @@ function renderDetail() {
         <button class="btn-primary-action" id="btnAjukanPinjam" onclick="goToLoanForm()">
           ${store.isUserLoggedIn() 
             ? `Ajukan Peminjaman di Jam Ini (${store.selectedTimeSlots.length} Jam Dipilih)` 
-            : `🔒 Login Mahasiswa untuk Meminjam Barang Ini`}
+            : `<i data-lucide="lock" style="width: 16px; height: 16px; margin-right: 6px;"></i> Login Mahasiswa untuk Meminjam Barang Ini`}
         </button>
       </div>
     </div>
   `;
+  refreshIcons();
 }
 
 function toggleSelectSlot(slotTime) {
@@ -959,32 +1027,52 @@ function renderPinjamForm() {
   }
 }
 
-function handleKtmFileUpload(file) {
+async function handleKtmFileUpload(file) {
   if (!file) return;
   if (!file.type.startsWith("image/")) {
     alert("Mohon pilih file gambar (JPG, PNG, atau WebP).");
     return;
   }
 
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    store.uploadedKtmBase64 = e.target.result;
+  store.uploadedKtmFile = file;
+
+  try {
+    const compressedDataUrl = await fileToCompressedDataUrl(file, 800, 0.75);
+    store.uploadedKtmBase64 = compressedDataUrl;
     const previewBox = document.getElementById("ktmPreviewBox");
     const previewImg = document.getElementById("ktmPreviewImg");
     const dropzonePrompt = document.getElementById("ktmDropzonePrompt");
 
     if (previewBox && previewImg) {
-      previewImg.src = e.target.result;
+      previewImg.src = compressedDataUrl;
       previewBox.style.display = "block";
       if (dropzonePrompt) dropzonePrompt.style.display = "none";
     }
-    showToast("Foto KTM berhasil dimuat.");
-  };
-  reader.readAsDataURL(file);
+    showToast("Foto KTM berhasil dimuat & dikompresi.");
+  } catch (err) {
+    console.warn("Gagal kompresi KTM, fallback ke FileReader:", err);
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      store.uploadedKtmBase64 = e.target.result;
+      const previewBox = document.getElementById("ktmPreviewBox");
+      const previewImg = document.getElementById("ktmPreviewImg");
+      const dropzonePrompt = document.getElementById("ktmDropzonePrompt");
+
+      if (previewBox && previewImg) {
+        previewImg.src = e.target.result;
+        previewBox.style.display = "block";
+        if (dropzonePrompt) dropzonePrompt.style.display = "none";
+      }
+      showToast("Foto KTM berhasil dimuat.");
+    };
+    reader.readAsDataURL(file);
+  }
+  refreshIcons();
 }
 
 function removeUploadedKtm() {
   store.uploadedKtmBase64 = null;
+  store.uploadedKtmFile = null;
   const previewBox = document.getElementById("ktmPreviewBox");
   const dropzonePrompt = document.getElementById("ktmDropzonePrompt");
   const fileInput = document.getElementById("ktmFileInput");
@@ -992,6 +1080,7 @@ function removeUploadedKtm() {
   if (previewBox) previewBox.style.display = "none";
   if (dropzonePrompt) dropzonePrompt.style.display = "block";
   if (fileInput) fileInput.value = "";
+  refreshIcons();
 }
 
 async function submitLoanApplication(e) {
@@ -1023,20 +1112,33 @@ async function submitLoanApplication(e) {
   user.whatsapp = borrowerWa;
   store.save();
 
+  const ktmInput = document.getElementById("ktmFileInput");
+  const fileToUpload = (ktmInput && ktmInput.files && ktmInput.files[0]) || store.uploadedKtmFile;
+
   let ktmFinalPhoto = store.uploadedKtmBase64 || SVG_ICONS.ktmDefault;
 
-  // Try uploading KTM to Supabase Storage 'ktm-verification'
-  const ktmInput = document.getElementById("ktmFileInput");
-  if (ktmInput && ktmInput.files && ktmInput.files[0] && window.ManawiSupabase) {
-    try {
-      showToast("Mengunggah foto KTM ke Supabase Storage...");
-      const uploadedKtm = await window.ManawiSupabase.sbUploadKtmPhoto(ktmInput.files[0], user.id);
-      if (uploadedKtm) {
-        ktmFinalPhoto = uploadedKtm;
-        showToast("Foto KTM berhasil diverifikasi & diunggah!");
+  // Try uploading KTM to Supabase Storage 'ktm-verification' with permanent fallback
+  if (fileToUpload) {
+    if (window.ManawiSupabase) {
+      try {
+        showToast("Mengunggah foto KTM ke Supabase Storage...");
+        const uploadedKtm = await window.ManawiSupabase.sbUploadKtmPhoto(fileToUpload, user.id);
+        if (uploadedKtm) {
+          ktmFinalPhoto = uploadedKtm;
+          showToast("Foto KTM berhasil diverifikasi & diunggah!");
+        }
+      } catch (ktmErr) {
+        console.warn("KTM upload notice:", ktmErr);
+        if (!store.uploadedKtmBase64) {
+          try {
+            ktmFinalPhoto = await fileToCompressedDataUrl(fileToUpload, 800, 0.75);
+          } catch (e) {}
+        }
       }
-    } catch (ktmErr) {
-      console.warn("KTM upload notice:", ktmErr);
+    } else if (!store.uploadedKtmBase64) {
+      try {
+        ktmFinalPhoto = await fileToCompressedDataUrl(fileToUpload, 800, 0.75);
+      } catch (e) {}
     }
   }
 
@@ -1066,6 +1168,9 @@ async function submitLoanApplication(e) {
     timeDuration: store.selectedTimeSlots.join(", "),
     codLocation: codLocation,
     ktmPhoto: ktmFinalPhoto,
+    ktm_url: ktmFinalPhoto,
+    ktm_image: ktmFinalPhoto,
+    foto_ktm_url: ktmFinalPhoto,
     status: "Menunggu",
     remainingSeconds: 3540 // 59 menit
   };
@@ -1127,7 +1232,7 @@ function renderPermintaanTable() {
     tbody.innerHTML = `
       <tr>
         <td colspan="5" style="text-align: center; padding: 48px; color: var(--color-foggy);">
-          <div style="font-size: 24px; margin-bottom: 8px;">📬</div>
+          <div class="empty-state-icon" style="margin-bottom: 8px;"><i data-lucide="inbox" style="width: 32px; height: 32px; color: #94a3b8;"></i></div>
           <p style="font-weight: 500; color: var(--color-hof); margin-bottom: 4px;">Belum ada permintaan pinjam masuk</p>
           <p style="font-size: 13px;">Permintaan dari mahasiswa lain untuk meminjam barang inventaris Anda akan muncul di sini.</p>
         </td>
@@ -1146,51 +1251,55 @@ function renderPermintaanTable() {
 
     return `
     <tr>
-      <td>
+      <td data-label="Identitas Peminjam">
         <div class="table-user-cell">
           <span class="table-user-name">${req.borrower.name}</span>
           <span class="table-user-sub">${req.borrower.nim} · ${req.borrower.prodi}</span>
           ${borrowerWa ? `
-            <span style="font-size: 11.5px; font-weight: 600; color: #166534; margin-top: 3px; display: inline-flex; align-items: center; gap: 4px;">
-              📱 ${borrowerWa}
-            </span>
+            <span class="table-user-wa"><i data-lucide="message-circle" style="width: 13px; height: 13px;"></i> ${borrowerWa}</span>
           ` : ''}
         </div>
       </td>
-      <td>
+      <td data-label="Reputasi Mahasiswa">
         <div class="reputation-badge">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <i data-lucide="star" style="width: 12px; height: 12px; fill: currentColor;"></i>
           <strong>${req.borrower.rating || 5.0}</strong>
           <span style="color: var(--color-foggy);">(${req.borrower.onTimeRate || '100%'} Tepat Waktu)</span>
         </div>
       </td>
-      <td>
-        <div><strong>${req.itemTitle}</strong></div>
-        <div style="font-size: 12px; color: var(--color-foggy);">${req.timeDuration}</div>
-        <div style="font-size: 11px; color: var(--color-foggy); margin-top: 2px;">📍 ${req.codLocation}</div>
+      <td data-label="Detail Pinjaman">
+        <div class="table-item-cell">
+          <span class="table-item-title">${req.itemTitle}</span>
+          <span class="table-item-meta">${req.timeDuration}</span>
+          <span class="table-item-meta"><i data-lucide="map-pin" style="width: 12px; height: 12px;"></i> ${req.codLocation}</span>
+        </div>
       </td>
-      <td>
-        <button class="btn-view-ktm" onclick="openKtmModal('${req.id}')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-          Lihat Foto KTM
-        </button>
+      <td data-label="Verifikasi Jaminan">
+        <div class="table-verification-cell">
+          <button class="btn-view-ktm" onclick="openKtmModal('${req.id}')">
+            <i data-lucide="id-card" style="width: 14px; height: 14px;"></i>
+            Lihat Foto KTM
+          </button>
+        </div>
       </td>
-      <td>
+      <td data-label="Aksi Persetujuan">
         ${req.status === 'Menunggu' ? `
-          <div class="table-actions">
-            <button class="btn-approve" onclick="handleApproveRequest('${req.id}')">Setujui</button>
-            <button class="btn-reject" onclick="handleRejectRequest('${req.id}')">Tolak</button>
+          <div class="table-action-cell">
+            <button class="btn-primary-action btn-approve" onclick="handleApproveRequest('${req.id}')" style="width: auto; flex: 1;">Setujui</button>
+            <button class="btn-card-action btn-reject" onclick="handleRejectRequest('${req.id}')" style="width: auto; flex: 1;">Tolak</button>
           </div>
         ` : isApprovedOrActive ? `
-          <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start;">
-            <span style="font-weight: 700; font-size: 13px; color: var(--color-success);">✓ ${req.status}</span>
+          <div class="table-action-cell" style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start; width: 100%;">
+            <span style="font-weight: 700; font-size: 13px; color: var(--color-success); display: inline-flex; align-items: center; gap: 4px;">
+              <i data-lucide="check-circle-2" style="width: 14px; height: 14px;"></i> ${req.status}
+            </span>
             ${borrowerWa ? `
-              <div style="font-size: 11.5px; font-weight: 700; color: #166534; line-height: 1.2;">
-                📱 WA: ${borrowerWa}
+              <div style="font-size: 11.5px; font-weight: 700; color: #166534; line-height: 1.2; display: inline-flex; align-items: center; gap: 4px;">
+                <i data-lucide="message-circle" style="width: 12px; height: 12px;"></i> WA: ${borrowerWa}
               </div>
-              <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp" title="Hubungi peminjam via WhatsApp">
-                <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.53 7.35C9.33 7.35 9 7.42 8.73 7.72C8.45 8.01 7.69 8.73 7.69 10.19C7.69 11.65 8.75 13.06 8.9 13.25C9.05 13.45 10.95 16.53 13.97 17.72C16.48 18.71 17 18.44 17.55 18.39C18.1 18.34 19.31 17.67 19.56 16.97C19.81 16.27 19.81 15.67 19.74 15.54C19.66 15.42 19.46 15.35 19.16 15.2C18.86 15.05 17.39 14.33 17.12 14.23C16.84 14.13 16.64 14.08 16.44 14.38C16.25 14.67 15.68 15.35 15.5 15.54C15.33 15.74 15.16 15.77 14.86 15.62C14.56 15.47 13.6 15.16 12.46 14.15C11.58 13.36 10.98 12.39 10.81 12.1C10.63 11.8 10.79 11.64 10.94 11.5C11.08 11.14 11.24 11.14 11.4 10.97C11.55 10.8 11.6 10.67 11.7 10.47C11.8 10.27 11.75 10.1 11.68 9.95C11.6 9.8 11.03 8.41 10.79 7.84C10.56 7.28 10.33 7.36 10.16 7.35C10 7.35 9.77 7.35 9.53 7.35Z"/></svg>
-                <span>💬 Hubungi Peminjam via WhatsApp</span>
+              <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-simple" title="Hubungi peminjam via WhatsApp" style="width: 100%; justify-content: center;">
+                <i data-lucide="message-circle" style="width: 14px; height: 14px;"></i>
+                Chat Peminjam (WhatsApp)
               </a>
             ` : ''}
           </div>
@@ -1202,6 +1311,7 @@ function renderPermintaanTable() {
       </td>
     </tr>
   `;}).join("");
+  refreshIcons();
 }
 
 function openKtmModal(reqId) {
@@ -1210,13 +1320,28 @@ function openKtmModal(reqId) {
 
   const modalImg = document.getElementById("ktmModalImage");
   const modalBorrowerInfo = document.getElementById("ktmModalBorrowerInfo");
-  if (modalImg) modalImg.src = req.ktmPhoto;
+  const ktmSrc = req.ktm_url || req.ktm_image || req.ktmPhoto || req.foto_ktm_url || SVG_ICONS.ktmDefault;
+
+  if (modalImg) {
+    modalImg.src = ktmSrc;
+    modalImg.style.width = "100%";
+    modalImg.style.maxHeight = "360px";
+    modalImg.style.objectFit = "contain";
+    modalImg.style.borderRadius = "10px";
+    modalImg.style.display = "block";
+    modalImg.style.margin = "0 auto";
+    modalImg.onerror = function() {
+      this.onerror = null;
+      this.src = SVG_ICONS.ktmDefault;
+    };
+  }
   if (modalBorrowerInfo) {
     modalBorrowerInfo.textContent = `${req.borrower.name} (${req.borrower.nim}) — ${req.borrower.prodi}`;
   }
 
   const modal = document.getElementById("modalKtmViewer");
   if (modal) modal.classList.add("active");
+  refreshIcons();
 }
 
 async function handleApproveRequest(reqId) {
@@ -1418,7 +1543,7 @@ function renderKelolaBarang() {
     tbody.innerHTML = `
       <tr>
         <td colspan="4" style="text-align: center; padding: 40px 20px; color: var(--color-foggy);">
-          <div style="font-size: 24px; margin-bottom: 8px;">📦</div>
+          <div class="empty-state-icon" style="margin-bottom: 8px;"><i data-lucide="package" style="width: 32px; height: 32px; color: #94a3b8;"></i></div>
           <p style="font-weight: 500; color: var(--color-hof); margin-bottom: 4px;">Belum ada barang di inventaris Anda</p>
           <p style="font-size: 13px;">Klik tombol <strong>+ Tambah Barang Baru</strong> di atas untuk mulai menyewakan perlengkapan kuliah.</p>
         </td>
@@ -1435,36 +1560,31 @@ function renderKelolaBarang() {
 
     return `
     <tr>
-      <td>
-        <div style="display: flex; align-items: center; gap: 14px;">
-          <img src='${safeImg}' alt='${safeTitle}' class="inventory-item-thumb" onerror="this.onerror=null;this.src='https://placehold.co/100x100/e2e8f0/475569?text=Barang'" style="width: 56px; height: 56px; min-width: 56px; border-radius: 8px; object-fit: cover; background: #e2e8f0;" />
-          <div>
-            <div style="font-weight: 700; color: var(--color-hof); font-size: 14px; line-height: 1.35; margin-bottom: 4px;">${safeTitle}</div>
-            <div style="font-size: 12.5px; font-weight: 700; color: #1e293b; line-height: 1.3;">
-              <strong style="color: #0f172a; font-weight: 800;">Kondisi Prima</strong> • <strong style="color: ${isAvailable ? '#15803d' : '#dc2626'}; font-weight: 800;">${isAvailable ? 'Siap Dipinjam' : 'Sedang Dipinjam'}</strong>
+      <td data-label="Barang Inventaris">
+        <div class="inventory-item-cell">
+          <img src='${safeImg}' alt='${safeTitle}' class="inventory-item-thumb" onerror="this.onerror=null;this.src='https://placehold.co/100x100/e2e8f0/475569?text=Barang'" style="width: 52px; height: 52px; min-width: 52px; border-radius: 8px; object-fit: cover; background: #e2e8f0;" />
+          <div class="inventory-item-info">
+            <div class="inventory-item-title">${safeTitle}</div>
+            <div class="inventory-item-condition">
+              <strong style="color: #0f172a; font-weight: 800;">Kondisi Prima</strong> • <strong class="status-available" style="color: ${isAvailable ? '#15803d' : '#dc2626'}; font-weight: 800;">${isAvailable ? 'Siap Dipinjam' : 'Sedang Dipinjam'}</strong>
             </div>
           </div>
         </div>
       </td>
-      <td style="font-size: 13.5px; font-weight: 500; color: #475569;">${item.category}</td>
-      <td>
-        <span class="badge-status ${isAvailable ? 'available' : 'borrowed'}" style="position: static;">
-          ${item.status}
-        </span>
+      <td data-label="Kategori" style="font-size: 13.5px; font-weight: 500; color: #475569;">${item.category}</td>
+      <td data-label="Status Saat Ini">
+        <div class="inventory-status-cell">
+          <span class="badge-status ${isAvailable ? 'available' : 'borrowed'}" style="position: static;">${item.status}</span>
+        </div>
       </td>
-      <td>
-        <div class="inventory-actions-cell">
+      <td data-label="Ketersediaan & Aksi">
+        <div class="inventory-action-row">
           <label class="toggle-switch" title="Ubah Ketersediaan">
             <input type="checkbox" ${isAvailable ? 'checked' : ''} onchange="handleToggleStatus('${item.id}')" />
             <span class="slider-round"></span>
           </label>
-          <button type="button" class="btn-delete-item" onclick="deleteInventoryItem('${item.id}', '${escapedItemName}')" title="Hapus Barang dari Inventaris">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="3 6 5 6 21 6"></polyline>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-              <line x1="10" y1="11" x2="10" y2="17"></line>
-              <line x1="14" y1="11" x2="14" y2="17"></line>
-            </svg>
+          <button type="button" class="btn-delete-item inventory-delete-btn" onclick="deleteInventoryItem('${item.id}', '${escapedItemName}')" title="Hapus Barang dari Inventaris">
+            <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
             <span>Hapus</span>
           </button>
         </div>
@@ -1530,7 +1650,7 @@ function renderProfil() {
   if (heroName) heroName.textContent = user.name;
   if (heroSub) heroSub.textContent = `${user.prodi} · NIM ${user.nim}`;
   if (heroEmail) heroEmail.textContent = user.email || `${user.nim}@student.manawi.ac.id`;
-  if (metricRating) metricRating.textContent = `${user.rating || 5.0} ★`;
+  if (metricRating) metricRating.textContent = `${user.rating || 5.0}`;
   if (metricOnTime) metricOnTime.textContent = user.onTimeRate || "100%";
   if (metricCount) metricCount.textContent = myItems.length;
 
@@ -1538,11 +1658,12 @@ function renderProfil() {
   if (user && user.id && window.ManawiSupabase) {
     window.ManawiSupabase.fetchUserProfile(user.id).then(profile => {
       if (profile) {
-        if (metricRating) metricRating.textContent = `${Number(profile.rating_kepercayaan) || 5.0} ★`;
+        if (metricRating) metricRating.textContent = `${Number(profile.rating_kepercayaan) || 5.0}`;
         if (metricOnTime) metricOnTime.textContent = `${profile.persentase_tepat_waktu || 100}%`;
       }
     }).catch(e => console.warn("Supabase fetchUserProfile notice:", e));
   }
+  refreshIcons();
 }
 
 function openEditProfileModal() {
@@ -1559,6 +1680,7 @@ function openEditProfileModal() {
 
   const modal = document.getElementById("modalEditProfile");
   if (modal) modal.classList.add("active");
+  refreshIcons();
 }
 
 async function handleSaveProfile(e) {
@@ -1619,31 +1741,50 @@ async function handleToggleStatus(itemId) {
 }
 
 // Add Item Photo File Picker & Drag-Drop Handling
-function handleNewItemPhotoUpload(file) {
+async function handleNewItemPhotoUpload(file) {
   if (!file) return;
   if (!file.type.startsWith("image/")) {
     alert("Mohon unggah file format gambar.");
     return;
   }
 
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    store.uploadedItemPhotoBase64 = e.target.result;
+  store.uploadedItemPhotoFile = file;
+
+  try {
+    const compressed = await fileToCompressedDataUrl(file, 800, 0.75);
+    store.uploadedItemPhotoBase64 = compressed;
     const previewBox = document.getElementById("newItemPhotoPreviewBox");
     const previewImg = document.getElementById("newItemPhotoPreviewImg");
     const dropzonePrompt = document.getElementById("newItemDropzonePrompt");
 
     if (previewBox && previewImg) {
-      previewImg.src = e.target.result;
+      previewImg.src = compressed;
       previewBox.style.display = "block";
       if (dropzonePrompt) dropzonePrompt.style.display = "none";
     }
-  };
-  reader.readAsDataURL(file);
+  } catch (err) {
+    console.warn("Gagal kompresi foto barang, fallback ke FileReader:", err);
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      store.uploadedItemPhotoBase64 = e.target.result;
+      const previewBox = document.getElementById("newItemPhotoPreviewBox");
+      const previewImg = document.getElementById("newItemPhotoPreviewImg");
+      const dropzonePrompt = document.getElementById("newItemDropzonePrompt");
+
+      if (previewBox && previewImg) {
+        previewImg.src = e.target.result;
+        previewBox.style.display = "block";
+        if (dropzonePrompt) dropzonePrompt.style.display = "none";
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+  refreshIcons();
 }
 
 function removeNewItemPhoto() {
   store.uploadedItemPhotoBase64 = null;
+  store.uploadedItemPhotoFile = null;
   const previewBox = document.getElementById("newItemPhotoPreviewBox");
   const dropzonePrompt = document.getElementById("newItemDropzonePrompt");
   const fileInput = document.getElementById("newItemPhotoFileInput");
@@ -1651,6 +1792,7 @@ function removeNewItemPhoto() {
   if (previewBox) previewBox.style.display = "none";
   if (dropzonePrompt) dropzonePrompt.style.display = "block";
   if (fileInput) fileInput.value = "";
+  refreshIcons();
 }
 
 function openTambahBarangModal() {
@@ -1667,6 +1809,7 @@ function openTambahBarangModal() {
     waInput.value = user.whatsapp;
   }
   modal.classList.add("active");
+  refreshIcons();
 }
 
 async function submitNewItem(e) {
@@ -1695,18 +1838,31 @@ async function submitNewItem(e) {
   const fallbackImages = [SVG_ICONS.calculator, SVG_ICONS.projector, SVG_ICONS.hdmi, SVG_ICONS.mic];
   let finalImage = store.uploadedItemPhotoBase64 || fallbackImages[Math.floor(Math.random() * fallbackImages.length)];
 
-  // Try uploading file directly to Supabase Storage 'item-images'
+  // Try uploading file directly to Supabase Storage 'item-images' with permanent fallback
   const fileInput = document.getElementById("newItemPhotoFileInput");
-  if (fileInput && fileInput.files && fileInput.files[0] && window.ManawiSupabase) {
-    try {
-      showToast("Mengunggah foto barang ke Supabase Storage...");
-      const uploadedUrl = await window.ManawiSupabase.sbUploadItemPhoto(fileInput.files[0], user.id);
-      if (uploadedUrl) {
-        finalImage = uploadedUrl;
-        showToast("Foto barang berhasil disimpan ke Supabase Storage!");
+  const fileToUpload = (fileInput && fileInput.files && fileInput.files[0]) || store.uploadedItemPhotoFile;
+
+  if (fileToUpload) {
+    if (window.ManawiSupabase) {
+      try {
+        showToast("Mengunggah foto barang ke Supabase Storage...");
+        const uploadedUrl = await window.ManawiSupabase.sbUploadItemPhoto(fileToUpload, user.id);
+        if (uploadedUrl) {
+          finalImage = uploadedUrl;
+          showToast("Foto barang berhasil disimpan ke Supabase Storage!");
+        }
+      } catch (upErr) {
+        console.warn("Upload to Supabase Storage skipped:", upErr);
+        if (!store.uploadedItemPhotoBase64) {
+          try {
+            finalImage = await fileToCompressedDataUrl(fileToUpload, 800, 0.75);
+          } catch (e) {}
+        }
       }
-    } catch (upErr) {
-      console.warn("Upload to Supabase Storage skipped:", upErr);
+    } else if (!store.uploadedItemPhotoBase64) {
+      try {
+        finalImage = await fileToCompressedDataUrl(fileToUpload, 800, 0.75);
+      } catch (e) {}
     }
   }
 
@@ -2103,6 +2259,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderProfil();
   renderFavorit();
   updateUserHeaderState();
+  refreshIcons();
 
   // Close dropdown menu when clicking anywhere outside
   document.addEventListener("click", (e) => {
@@ -2327,3 +2484,5 @@ function closeFooterModal(modalId) {
 
 window.openFooterModal = openFooterModal;
 window.closeFooterModal = closeFooterModal;
+window.refreshIcons = refreshIcons;
+window.fileToCompressedDataUrl = fileToCompressedDataUrl;
