@@ -78,11 +78,11 @@ function refreshIcons() {
  * Sanitizer URL gambar untuk mencegah tag <img> pecah atau membocorkan atribut kode HTML
  */
 function cleanImageUrl(url) {
-  if (!url) return "https://placehold.co/100x100/e2e8f0/475569?text=Barang";
+  if (!url) return "https://placehold.co/400x400/f1f5f9/64748b?text=Barang";
   if (typeof url === "string") {
     // Tangani invalid blob URL yang mati saat refresh
     if (url.startsWith("blob:")) {
-      return "https://placehold.co/100x100/e2e8f0/475569?text=Barang";
+      return "https://placehold.co/400x400/f1f5f9/64748b?text=Barang";
     }
     // Jika Base64 data URL (JPEG/PNG/WebP), kembalikan langsung tanpa di-corrupt
     if (url.startsWith("data:image/jpeg") || url.startsWith("data:image/png") || url.startsWith("data:image/webp")) {
@@ -720,13 +720,14 @@ function renderKatalog() {
 
   function renderCardHtml(item) {
     const isFav = store.isItemFavorite(item.id);
+    const isAvailable = item.status === 'Tersedia';
     const ownerInitial = item.owner && item.owner.name ? item.owner.name.split(' ').map(n=>n[0]).join('').substring(0, 2).toUpperCase() : "M";
     return `
     <div class="listing-card" onclick="openItemDetail('${item.id}')">
       <div class="listing-image-container">
-        <img class="listing-image" src="${cleanImageUrl(item.image)}" alt="${(item.title || '').replace(/"/g, '&quot;')}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x400/e2e8f0/475569?text=Barang'" />
+        <img class="listing-image" src="${cleanImageUrl(item.image)}" alt="${(item.title || '').replace(/"/g, '&quot;')}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x400/f1f5f9/64748b?text=Barang'" />
         
-        <div class="badge-status ${item.status === 'Tersedia' ? 'available' : 'borrowed'}">
+        <div class="badge-status ${isAvailable ? 'available' : 'borrowed'}">
           ${item.status}
         </div>
 
@@ -753,7 +754,7 @@ function renderKatalog() {
 
         <div class="listing-footer-action">
           <span class="badge-free-loan">Gratis Pinjam</span>
-          <span class="btn-card-action">Lihat Jadwal <i data-lucide="arrow-right" style="width: 13px; height: 13px;"></i></span>
+          <span class="btn-card-action">Lihat Jadwal <i data-lucide="arrow-up-right"></i></span>
         </div>
       </div>
     </div>
@@ -819,12 +820,12 @@ function renderFavorit() {
   grid.innerHTML = favItems.map(item => `
     <div class="listing-card" onclick="openItemDetail('${item.id}')">
       <div class="listing-image-container">
-        <img class="listing-image" src="${cleanImageUrl(item.image)}" alt="${(item.title || '').replace(/"/g, '&quot;')}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x400/e2e8f0/475569?text=Barang'" />
+        <img class="listing-image" src="${cleanImageUrl(item.image)}" alt="${(item.title || '').replace(/"/g, '&quot;')}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x400/f1f5f9/64748b?text=Barang'" />
         
         <div class="badge-favorite">Disimpan</div>
         
         <div class="badge-status ${item.status === 'Tersedia' ? 'available' : 'borrowed'}">
-          ${item.status.toUpperCase()}
+          ${item.status}
         </div>
 
         <button class="btn-wishlist active" 
@@ -847,8 +848,8 @@ function renderFavorit() {
         <p class="listing-time-slot">${item.category}</p>
 
         <div class="listing-footer-action">
-          <span style="font-weight: 700; color: #3b5bdb;">Gratis Pinjam</span>
-          <span class="btn-card-action">Lihat Jadwal <i data-lucide="arrow-right" style="width: 13px; height: 13px;"></i></span>
+          <span class="badge-free-loan">Gratis Pinjam</span>
+          <span class="btn-card-action">Lihat Jadwal <i data-lucide="arrow-up-right"></i></span>
         </div>
       </div>
     </div>
@@ -894,7 +895,7 @@ function renderDetail() {
         </div>
         <div style="display: flex; gap: 8px;">
           <div style="flex: 1; height: 70px; border-radius: 8px; overflow: hidden; background: #e2e8f0; border: 2px solid var(--color-hof);">
-            <img src="${cleanImageUrl(item.image)}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null;this.src='https://placehold.co/100x100/e2e8f0/475569?text=Barang'" />
+            <img src="${cleanImageUrl(item.image)}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null;this.src='https://placehold.co/400x400/f1f5f9/64748b?text=Barang'" />
           </div>
           <div style="flex: 1; height: 70px; border-radius: 8px; background: var(--color-faint); border: 1px dashed var(--color-bebe); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--color-foggy);">
             Kondisi Terverifikasi
@@ -1425,7 +1426,7 @@ function renderPinjamanSaya() {
 
   // Resolve item image from items array using itemId
   const itemObj = store.state.items.find(i => i.id === loan.itemId);
-  const itemImgSrc = itemObj ? cleanImageUrl(itemObj.image) : 'https://placehold.co/180x180/e2e8f0/475569?text=Barang';
+  const itemImgSrc = itemObj ? cleanImageUrl(itemObj.image) : 'https://placehold.co/400x400/f1f5f9/64748b?text=Barang';
   if (itemImageEl) itemImageEl.src = itemImgSrc;
 
   if (itemNameEl) itemNameEl.textContent = loan.itemTitle;
@@ -1562,7 +1563,7 @@ function renderKelolaBarang() {
     <tr>
       <td data-label="Barang Inventaris">
         <div class="inventory-item-cell">
-          <img src='${safeImg}' alt='${safeTitle}' class="inventory-item-thumb" onerror="this.onerror=null;this.src='https://placehold.co/100x100/e2e8f0/475569?text=Barang'" style="width: 52px; height: 52px; min-width: 52px; border-radius: 8px; object-fit: cover; background: #e2e8f0;" />
+          <img src='${safeImg}' alt='${safeTitle}' class="inventory-item-thumb" onerror="this.onerror=null;this.src='https://placehold.co/400x400/f1f5f9/64748b?text=Barang'" style="width: 52px; height: 52px; min-width: 52px; border-radius: 8px; object-fit: cover; background: #e2e8f0;" />
           <div class="inventory-item-info">
             <div class="inventory-item-title">${safeTitle}</div>
             <div class="inventory-item-condition">
@@ -1948,6 +1949,7 @@ function openAuthModal(defaultTab = "login") {
   if (!modal) return;
   modal.classList.add("active");
   switchAuthTab(defaultTab);
+  refreshIcons();
   
   // Pastikan form login bersih tanpa prefilled credentials
   const nimInput = document.getElementById("authNimInput");
@@ -2472,6 +2474,7 @@ function openFooterModal(modalId) {
   const modal = document.getElementById(modalId);
   if (modal) {
     modal.classList.add("active");
+    refreshIcons();
   }
 }
 

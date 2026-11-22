@@ -4369,3 +4369,401 @@ svg.lucide {
   gap: 6px;
   vertical-align: middle;
 }
+
+
+/* ==========================================================================
+   Redesigned Catalog Card Badges, Icons & Image Backgrounds
+   ========================================================================== */
+.listing-image-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #f1f5f9 !important;
+  margin-bottom: 6px;
+}
+
+.listing-image {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+  background-color: #f1f5f9;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Frosted Glass Status Badge with Status Dot Indicator */
+.badge-status {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 6px !important;
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+}
+
+.badge-status::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #10b981;
+  flex-shrink: 0;
+}
+
+.badge-status.borrowed::before {
+  background-color: #ef4444;
+}
+
+/* In table view, reset position */
+td .badge-status {
+  position: static !important;
+  box-shadow: none !important;
+}
+
+/* Frosted Glass Wishlist Heart Button */
+.btn-wishlist {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.btn-wishlist:hover {
+  transform: scale(1.08) !important;
+  background: rgba(255, 255, 255, 0.98) !important;
+  color: #f43f5e !important;
+}
+
+.btn-wishlist.active {
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: #f43f5e !important;
+}
+
+.btn-wishlist .wishlist-icon,
+.btn-wishlist .lucide-heart,
+.btn-wishlist [data-lucide="heart"] {
+  width: 15px !important;
+  height: 15px !important;
+  stroke-width: 1.8 !important;
+  stroke: currentColor;
+  fill: transparent;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.btn-wishlist.active .wishlist-icon,
+.btn-wishlist.active .lucide-heart,
+.btn-wishlist.active [data-lucide="heart"],
+.wishlist-icon.icon-filled {
+  fill: #f43f5e !important;
+  stroke: #f43f5e !important;
+}
+
+/* Neutral Clean "Gratis Pinjam" Tag */
+.badge-free-loan {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #334155 !important;
+  border-radius: 6px !important;
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.1px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Star Rating in Cards (13px, #f59e0b) */
+.listing-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px !important;
+  font-size: 11px !important;
+  color: #475569 !important;
+  font-weight: 600 !important;
+  flex-shrink: 0;
+}
+
+.listing-rating .star-rating-icon,
+.listing-rating .lucide-star,
+.listing-rating [data-lucide="star"] {
+  width: 13px !important;
+  height: 13px !important;
+  fill: #f59e0b !important;
+  stroke: #f59e0b !important;
+}
+
+/* "Lihat Jadwal" Action with arrow-up-right */
+.btn-card-action {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #2563eb !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  transition: color 0.15s ease, transform 0.15s ease !important;
+  cursor: pointer;
+  user-select: none;
+}
+
+.btn-card-action .lucide,
+.btn-card-action [data-lucide] {
+  width: 14px !important;
+  height: 14px !important;
+  stroke-width: 1.8 !important;
+  stroke: currentColor;
+  transition: transform 0.15s ease;
+}
+
+.listing-card:hover .btn-card-action {
+  color: #1d4ed8 !important;
+}
+
+.listing-card:hover .btn-card-action .lucide {
+  transform: translate(1px, -1px);
+}
+
+/* ==========================================================================
+   Redesigned Modal "Tim Pengembang — Kelompok 5"
+   ========================================================================== */
+#modalTimPengembang .modal-body-team {
+  padding: 16px 24px 20px !important;
+  overflow-y: auto;
+  max-height: 60vh;
+}
+
+.team-member-card {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 12px 14px !important;
+  background-color: #ffffff !important;
+  border-radius: 10px !important;
+  border: 1px solid #e2e8f0 !important;
+  position: relative;
+  z-index: 1;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer;
+}
+
+.team-member-card:hover {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04) !important;
+  transform: translateY(-2px) !important;
+  z-index: 100 !important;
+}
+
+.team-avatar {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  border: 1.5px solid #e2e8f0;
+}
+
+.team-name {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+  line-height: 1.3;
+}
+
+.team-nim {
+  font-size: 11.5px !important;
+  color: #64748b !important;
+  font-family: inherit !important;
+  margin: 1px 0 4px 0 !important;
+}
+
+/* Redesigned Minimalist Modern Role Badges */
+.team-role,
+.preview-role-badge {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #e2e8f0 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  width: fit-content !important;
+  white-space: nowrap;
+  letter-spacing: 0 !important;
+}
+
+.team-role::before,
+.preview-role-badge::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.team-role.role-backend::before,
+.preview-role-badge.role-backend::before {
+  background-color: #3b82f6 !important; /* Blue for Backend */
+}
+
+.team-role.role-frontend::before,
+.preview-role-badge.role-frontend::before {
+  background-color: #6366f1 !important; /* Indigo for Frontend */
+}
+
+.team-role.role-uiux::before,
+.preview-role-badge.role-uiux::before {
+  background-color: #f59e0b !important; /* Amber for UI/UX */
+}
+
+.team-role.role-admin::before,
+.preview-role-badge.role-admin::before {
+  background-color: #10b981 !important; /* Emerald for Sekretaris & Admin */
+}
+
+/* Clean Popover Preview */
+.team-preview-popover {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 290px;
+  background-color: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  border-top: 3px solid #2563eb;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
+  padding: 18px 16px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 1050;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.94);
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.2s;
+}
+
+.preview-avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e2e8f0;
+  margin-bottom: 10px;
+}
+
+.preview-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.preview-nim {
+  font-size: 11.5px;
+  color: #64748b;
+  margin-top: 6px;
+}
+
+.preview-prodi-wrap {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+  width: 100%;
+}
+
+.preview-prodi {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.preview-cohort {
+  font-size: 10.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+/* Modal Footer & Compact Close Button */
+.team-footer {
+  border-top: 1px solid #f1f5f9 !important;
+  padding: 14px 24px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  background: #ffffff !important;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+  flex-shrink: 0 !important;
+  width: 100% !important;
+  margin-top: 0 !important;
+}
+
+.team-slogan {
+  font-size: 12px !important;
+  color: #64748b !important;
+  font-weight: 500 !important;
+}
+
+.btn-team-close {
+  padding: 8px 18px !important;
+  border-radius: 8px !important;
+  background: #0f172a !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  width: auto !important;
+  border: none !important;
+  cursor: pointer !important;
+  transition: background-color 0.15s ease, transform 0.1s ease !important;
+}
+
+.btn-team-close:hover {
+  background: #1e293b !important;
+  transform: translateY(-1px) !important;
+}
+
+.btn-team-close:active {
+  transform: translateY(0) !important;
+}
