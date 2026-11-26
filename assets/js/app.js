@@ -489,6 +489,16 @@ class AppStore {
       this.save();
     }
 
+    // Clear stale non-Supabase / fake demo sessions on startup if stored
+    if (this.state.currentUser && this.state.currentUser.isLoggedIn) {
+      const uid = String(this.state.currentUser.id || "");
+      const isValidUuid = uid.includes("-") && uid.length > 20 && !uid.startsWith("user-");
+      if (!isValidUuid) {
+        this.state.currentUser = JSON.parse(JSON.stringify(DEFAULT_STATE.currentUser));
+        this.save();
+      }
+    }
+
     this.selectedItemId = "item-1";
     this.selectedTimeSlots = ["09:00 - 10:00"];
     this.uploadedKtmBase64 = null;
@@ -504,7 +514,21 @@ class AppStore {
   }
 
   isUserLoggedIn() {
-    return !!(this.state.currentUser && this.state.currentUser.isLoggedIn && this.state.currentUser.nim);
+    const u = this.state.currentUser;
+    if (!u || !u.isLoggedIn || !u.id) return false;
+    const uid = String(u.id);
+    return uid.includes("-") && uid.length > 20 && !uid.startsWith("user-");
+  }
+
+  hasCompletedProfile() {
+    const u = this.state.currentUser;
+    return Boolean(
+      this.isUserLoggedIn() &&
+      u.name && u.name.trim() &&
+      u.nim && u.nim.trim() &&
+      u.prodi && u.prodi.trim() &&
+      u.whatsapp && u.whatsapp.trim()
+    );
   }
 
   getItem(id) {
@@ -514,14 +538,12 @@ class AppStore {
   isItemOwnedByCurrentUser(item) {
     if (!this.isUserLoggedIn() || !item) return false;
     const user = this.state.currentUser;
-    if (user.id && (item.owner_id === user.id || (item.owner && item.owner.id === user.id))) {
-      return true;
+    const itemOwnerId = item.owner_id || (item.owner && item.owner.id);
+    if (user.id && itemOwnerId) {
+      return itemOwnerId === user.id;
     }
-    if (user.nim && item.owner && item.owner.nim === user.nim) {
-      return true;
-    }
-    if (user.name && item.owner && item.owner.name === user.name) {
-      return true;
+    if (user.nim && item.owner && item.owner.nim && item.owner.nim !== "-") {
+      return item.owner.nim === user.nim;
     }
     return false;
   }
@@ -626,10 +648,17 @@ function switchScreen(screenId) {
     "screen-pinjam-form"
   ];
 
-  if (protectedScreens.includes(screenId) && !store.isUserLoggedIn()) {
-    showToast("Akses dibatasi: Silakan login dengan akun mahasiswa terlebih dahulu.");
-    openAuthModal("login");
-    return;
+  if (protectedScreens.includes(screenId)) {
+    if (!store.isUserLoggedIn()) {
+      showToast("Akses dibatasi: Silakan masuk dengan Akun Google terlebih dahulu.");
+      openAuthModal();
+      return;
+    }
+    if (!store.hasCompletedProfile()) {
+      showToast("Lengkapi Nama Lengkap, NPM, Jurusan, dan WhatsApp Anda terlebih dahulu.");
+      openCompleteProfileModal();
+      return;
+    }
   }
 
   document.querySelectorAll(".screen-view").forEach(s => s.classList.remove("active"));
@@ -645,6 +674,11 @@ function switchScreen(screenId) {
   document.querySelectorAll(`.nav-tab-btn[data-screen="${screenId}"], .bottom-nav-item[data-screen="${screenId}"]`).forEach(tab => {
     tab.classList.add("active");
   });
+
+  // Refresh latest items & requests from Supabase when navigating key screens
+  if (["screen-landing", "screen-katalog", "screen-kelola-barang", "screen-permintaan", "screen-pinjaman-saya"].includes(screenId)) {
+    syncSupabaseData(false);
+  }
 
   // Trigger screen-specific render
   if (screenId === "screen-katalog") renderKatalog();
@@ -973,8 +1007,13 @@ function toggleSelectSlot(slotTime) {
 
 function goToLoanForm() {
   if (!store.isUserLoggedIn()) {
-    showToast("Silakan login dengan akun mahasiswa terlebih dahulu untuk meminjam.");
-    openAuthModal("login");
+    showToast("Silakan masuk dengan Akun Google terlebih dahulu untuk meminjam.");
+    openAuthModal();
+    return;
+  }
+  if (!store.hasCompletedProfile()) {
+    showToast("Lengkapi profil mahasiswa Anda terlebih dahulu untuk meminjam.");
+    openCompleteProfileModal();
     return;
   }
 
@@ -1088,8 +1127,14 @@ async function submitLoanApplication(e) {
   e.preventDefault();
 
   if (!store.isUserLoggedIn()) {
-    showToast("Silakan login dengan akun mahasiswa terlebih dahulu untuk meminjam.");
-    openAuthModal("login");
+    showToast("Silakan masuk dengan Akun Google terlebih dahulu untuk meminjam.");
+    openAuthModal();
+    return;
+  }
+
+  if (!store.hasCompletedProfile()) {
+    showToast("Lengkapi Nama Lengkap, NPM, Jurusan, dan WhatsApp Anda terlebih dahulu.");
+    openCompleteProfileModal();
     return;
   }
 
@@ -1109,16 +1154,33 @@ async function submitLoanApplication(e) {
     return;
   }
 
+  // Wajib upload foto KTM sebelum meminjam barang
+  const ktmInput = document.getElementById("ktmFileInput");
+  const fileToUpload = (ktmInput && ktmInput.files && ktmInput.files[0]) || store.uploadedKtmFile;
+  const hasUploadedKtm = Boolean(
+    fileToUpload ||
+    (store.uploadedKtmBase64 && typeof store.uploadedKtmBase64 === "string" && !store.uploadedKtmBase64.startsWith("data:image/svg+xml"))
+  );
+
+  if (!hasUploadedKtm) {
+    showToast("Wajib mengunggah foto KTM mahasiswa sebelum mengajukan pinjaman!");
+    alert("Verifikasi Jaminan Wajib: Silakan unggah foto KTM Anda terlebih dahulu sebelum meminjam barang.");
+    const ktmDropzone = document.getElementById("ktmDropzone");
+    if (ktmDropzone) {
+      ktmDropzone.scrollIntoView({ behavior: "smooth", block: "center" });
+      ktmDropzone.classList.add("dropzone-error");
+      setTimeout(() => ktmDropzone.classList.remove("dropzone-error"), 2200);
+    }
+    return;
+  }
+
   // Update borrower's WhatsApp contact in current session
   user.whatsapp = borrowerWa;
   store.save();
 
-  const ktmInput = document.getElementById("ktmFileInput");
-  const fileToUpload = (ktmInput && ktmInput.files && ktmInput.files[0]) || store.uploadedKtmFile;
+  let ktmFinalPhoto = store.uploadedKtmBase64 || "";
 
-  let ktmFinalPhoto = store.uploadedKtmBase64 || SVG_ICONS.ktmDefault;
-
-  // Try uploading KTM to Supabase Storage 'ktm-verification' with permanent fallback
+  // Try uploading KTM to Supabase Storage 'ktm-verification' with permanent Base64 fallback
   if (fileToUpload) {
     if (window.ManawiSupabase) {
       try {
@@ -1130,17 +1192,22 @@ async function submitLoanApplication(e) {
         }
       } catch (ktmErr) {
         console.warn("KTM upload notice:", ktmErr);
-        if (!store.uploadedKtmBase64) {
+        if (!ktmFinalPhoto) {
           try {
             ktmFinalPhoto = await fileToCompressedDataUrl(fileToUpload, 800, 0.75);
-          } catch (e) {}
+          } catch (err) {}
         }
       }
-    } else if (!store.uploadedKtmBase64) {
+    } else if (!ktmFinalPhoto) {
       try {
         ktmFinalPhoto = await fileToCompressedDataUrl(fileToUpload, 800, 0.75);
-      } catch (e) {}
+      } catch (err) {}
     }
+  }
+
+  if (!ktmFinalPhoto || ktmFinalPhoto.startsWith("data:image/svg+xml")) {
+    alert("Gagal memproses foto KTM. Mohon pilih ulang file foto KTM (JPG, PNG, atau WebP).");
+    return;
   }
 
   const ownerContact = item.owner ? (item.owner.whatsapp || item.owner.kontak_pemilik || "081234567000") : "081234567000";
@@ -1199,6 +1266,7 @@ async function submitLoanApplication(e) {
   }
 
   store.addRequest(newRequest);
+  removeUploadedKtm();
   showToast("Pengajuan peminjaman berhasil dikirim ke pemilik barang!");
 
   // Redirect to catalog
@@ -1534,8 +1602,9 @@ function submitRatingReview(e) {
 // ============================================================================
 
 function renderKelolaBarang() {
-  const user = store.state.currentUser;
-  const myItems = store.state.items.filter(i => (user && user.name && i.owner.name === user.name) || (user && user.id && i.owner.id === user.id));
+  const myItems = store.isUserLoggedIn()
+    ? store.state.items.filter(i => store.isItemOwnedByCurrentUser(i))
+    : [];
 
   const tbody = document.getElementById("myInventoryTableBody");
   if (!tbody) return;
@@ -1637,7 +1706,9 @@ async function deleteInventoryItem(itemId, itemName) {
 
 function renderProfil() {
   const user = store.state.currentUser;
-  const myItems = store.state.items.filter(i => (user && user.name && i.owner.name === user.name) || (user && user.id && i.owner.id === user.id));
+  const myItems = store.isUserLoggedIn()
+    ? store.state.items.filter(i => store.isItemOwnedByCurrentUser(i))
+    : [];
 
   const heroAvatar = document.getElementById("profileHeroAvatar");
   const heroName = document.getElementById("profileHeroName");
@@ -1691,8 +1762,8 @@ async function handleSaveProfile(e) {
   const prodi = document.getElementById("editProfileProdi").value.trim();
   const wa = document.getElementById("editProfileWa") ? document.getElementById("editProfileWa").value.trim() : "";
 
-  if (!name || !nim) {
-    alert("Nama dan NIM wajib diisi.");
+  if (!name || !nim || !prodi) {
+    alert("Nama Lengkap, NPM/NIM, dan Jurusan/Program Studi wajib diisi.");
     return;
   }
 
@@ -1700,6 +1771,7 @@ async function handleSaveProfile(e) {
   store.state.currentUser.nim = nim;
   store.state.currentUser.prodi = prodi;
   if (wa) store.state.currentUser.whatsapp = wa;
+  store.state.currentUser.isProfileComplete = Boolean(name && nim && prodi && store.state.currentUser.whatsapp);
   store.state.currentUser.avatar = name.split(' ').map(n=>n[0]).join('').substring(0, 2).toUpperCase();
   store.save();
 
@@ -1798,8 +1870,13 @@ function removeNewItemPhoto() {
 
 function openTambahBarangModal() {
   if (!store.isUserLoggedIn()) {
-    showToast("Silakan login dengan akun mahasiswa untuk menambahkan barang.");
-    openAuthModal("login");
+    showToast("Silakan masuk dengan Akun Google terlebih dahulu untuk menambahkan barang.");
+    openAuthModal();
+    return;
+  }
+  if (!store.hasCompletedProfile()) {
+    showToast("Lengkapi Nama Lengkap, NPM, Jurusan, dan WhatsApp Anda terlebih dahulu.");
+    openCompleteProfileModal();
     return;
   }
   const modal = document.getElementById("modalTambahBarang");
@@ -1815,6 +1892,17 @@ function openTambahBarangModal() {
 
 async function submitNewItem(e) {
   e.preventDefault();
+
+  if (!store.isUserLoggedIn()) {
+    showToast("Silakan masuk dengan Akun Google terlebih dahulu untuk menambahkan barang.");
+    openAuthModal();
+    return;
+  }
+  if (!store.hasCompletedProfile()) {
+    showToast("Lengkapi profil mahasiswa Anda terlebih dahulu.");
+    openCompleteProfileModal();
+    return;
+  }
 
   const title = document.getElementById("newItemTitle").value.trim();
   const category = document.getElementById("newItemCategory").value;
@@ -1832,7 +1920,7 @@ async function submitNewItem(e) {
     return;
   }
 
-  // Update owner WhatsApp in current session
+  // Update owner WhatsApp in current session & profile
   user.whatsapp = ownerWa;
   store.save();
 
@@ -1850,27 +1938,20 @@ async function submitNewItem(e) {
         const uploadedUrl = await window.ManawiSupabase.sbUploadItemPhoto(fileToUpload, user.id);
         if (uploadedUrl) {
           finalImage = uploadedUrl;
-          showToast("Foto barang berhasil disimpan ke Supabase Storage!");
         }
       } catch (upErr) {
         console.warn("Upload to Supabase Storage skipped:", upErr);
         if (!store.uploadedItemPhotoBase64) {
           try {
             finalImage = await fileToCompressedDataUrl(fileToUpload, 800, 0.75);
-          } catch (e) {}
+          } catch (err) {}
         }
       }
     } else if (!store.uploadedItemPhotoBase64) {
       try {
         finalImage = await fileToCompressedDataUrl(fileToUpload, 800, 0.75);
-      } catch (e) {}
+      } catch (err) {}
     }
-  }
-
-  if (!store.isUserLoggedIn()) {
-    showToast("Silakan login dengan akun mahasiswa untuk menambahkan barang.");
-    openAuthModal("login");
-    return;
   }
 
   const newItem = {
@@ -1879,11 +1960,11 @@ async function submitNewItem(e) {
     category: category,
     status: "Tersedia",
     isFavorite: false,
-    owner_id: user.id || null,
+    owner_id: user.id,
     owner_whatsapp: ownerWa,
     contact_whatsapp: ownerWa,
     owner: {
-      id: user.id || null,
+      id: user.id,
       name: user.name,
       nim: user.nim,
       prodi: user.prodi,
@@ -1906,24 +1987,32 @@ async function submitNewItem(e) {
     ]
   };
 
-  // Attempt to save item to Supabase Database
+  // Save to Supabase so all other users immediately see this item
   if (window.ManawiSupabase && user.id) {
     try {
+      // Ensure profiles row exists & latest WhatsApp is saved before inserting item (FK safety)
+      await window.ManawiSupabase.updateUserProfile(user.id, {
+        nama_lengkap: user.name,
+        nim: user.nim,
+        program_studi: user.prodi,
+        no_whatsapp: ownerWa
+      });
+
       const savedSbItem = await window.ManawiSupabase.sbInsertItem({
         nama_barang: title,
         kategori: category,
-        deskripsi_kondisi: description,
+        deskripsi_kondisi: description || "Barang dalam kondisi baik dan siap digunakan untuk keperluan perkuliahan.",
         foto_barang_url: finalImage,
-        lokasi_default: "Gedung Kuliah Bersama (GKB)",
-        kontak_pemilik: ownerWa,
-        owner_whatsapp: ownerWa
+        lokasi_default: "Gedung Kuliah Bersama (GKB)"
       }, user.id);
-      if (savedSbItem) {
+
+      if (savedSbItem && savedSbItem.id) {
         newItem.id = savedSbItem.id;
-        showToast("Data barang tersinkronisasi ke tabel Supabase!");
       }
     } catch (dbErr) {
-      console.warn("Supabase insert item notice:", dbErr.message);
+      console.error("Supabase insert item error:", dbErr);
+      alert(`Gagal menyimpan barang ke server agar tampil di pengguna lain: ${dbErr.message || "Terjadi kesalahan koneksi Supabase."}`);
+      return;
     }
   }
 
@@ -1937,25 +2026,20 @@ async function submitNewItem(e) {
 
   renderKelolaBarang();
   renderKatalog();
-  showToast("Barang baru berhasil ditambahkan ke inventaris!");
+  renderProfil();
+  syncSupabaseData(true);
+  showToast("Barang baru berhasil ditambahkan & tersinkron untuk semua mahasiswa!");
 }
 
 // ============================================================================
-// Autentikasi & Modal Handlers (NIM Login, Google SSO, Register)
+// Autentikasi (Google SSO Only + Wajib Lengkapi Profil Mahasiswa)
 // ============================================================================
 
-function openAuthModal(defaultTab = "login") {
+function openAuthModal() {
   const modal = document.getElementById("modalAuth");
   if (!modal) return;
   modal.classList.add("active");
-  switchAuthTab(defaultTab);
   refreshIcons();
-  
-  // Pastikan form login bersih tanpa prefilled credentials
-  const nimInput = document.getElementById("authNimInput");
-  const passInput = document.getElementById("authPassInput");
-  if (nimInput) nimInput.value = "";
-  if (passInput) passInput.value = "";
 }
 
 function closeAuthModal() {
@@ -1963,200 +2047,101 @@ function closeAuthModal() {
   if (modal) modal.classList.remove("active");
 }
 
-function switchAuthTab(tab) {
-  document.querySelectorAll(".auth-tab-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.tab === tab);
-  });
-
-  const loginPane = document.getElementById("authPaneLogin");
-  const registerPane = document.getElementById("authPaneRegister");
-
-  if (tab === "login") {
-    if (loginPane) loginPane.style.display = "block";
-    if (registerPane) registerPane.style.display = "none";
-  } else {
-    if (loginPane) loginPane.style.display = "none";
-    if (registerPane) registerPane.style.display = "block";
-  }
-}
-
-async function handleLoginSubmit(e) {
-  e.preventDefault();
-  const nimInput = document.getElementById("authNimInput").value.trim();
-  const passInput = document.getElementById("authPassInput").value;
-  
-  if (!nimInput) {
-    alert("Silakan masukkan NIM atau Email Anda.");
+async function handleGoogleSso() {
+  if (!window.ManawiSupabase || !window.ManawiSupabase.sb) {
+    alert("Layanan autentikasi Google sedang tidak tersedia. Pastikan koneksi internet aktif.");
     return;
   }
 
-  const cleanNim = nimInput.includes('@') ? nimInput.split('@')[0] : nimInput;
-  const knownName = cleanNim === "230411100089" ? "Roy Kurniawan" : (cleanNim === "230411100055" ? "Ahmad Farhan" : `Mahasiswa (${cleanNim})`);
-  const knownProdi = cleanNim === "230411100055" ? "Teknik Industri" : "Teknik Informatika";
-
-  // Establish active session immediately for instant, zero-latency UX
-  store.state.currentUser = {
-    id: `user-${cleanNim.replace(/[^a-zA-Z0-9]/g, '')}`,
-    name: knownName,
-    nim: cleanNim,
-    prodi: knownProdi,
-    rating: 5.0,
-    onTimeRate: "100%",
-    avatar: (knownName.split(' ').map(n=>n[0]).join('').substring(0, 2) || "M").toUpperCase(),
-    isLoggedIn: true
-  };
-  store.save();
-
-  closeAuthModal();
-  updateUserHeaderState();
-  renderKelolaBarang();
-  renderProfil();
-  renderPinjamanSaya();
-  renderPermintaanTable();
-  renderFavorit();
-  renderDetail();
-  showToast(`Selamat datang, ${knownName}!`);
-
-  // Asynchronously attempt Supabase authentication in background
-  const emailToUse = nimInput.includes('@') ? nimInput : `${nimInput}@student.manawi.ac.id`;
   try {
-    if (window.ManawiSupabase && window.ManawiSupabase.sb) {
-      const { data, error } = await window.ManawiSupabase.sbSignIn(emailToUse, passInput);
-      if (!error && data && data.user) {
-        const userFromSb = await window.ManawiSupabase.sbGetCurrentUser();
-        if (userFromSb) {
-          store.state.currentUser = userFromSb;
-          store.save();
-          updateUserHeaderState();
-          renderKelolaBarang();
-          renderProfil();
-        }
-      }
-    }
-  } catch (err) {
-    console.warn("Supabase background signin exception:", err);
-  }
-}
-
-/**
- * 1-Click Instant Demo Login (Simulasi Cepat untuk Evaluasi & Pengujian Dosen/Penguji)
- * Masuk langsung sebagai Mahasiswa Demo (Roy Kurniawan, NIM 230411100089) tanpa ketik NIM & Sandi.
- */
-function loginDemoAccount() {
-  const demoNim = "230411100089";
-  const demoName = "Roy Kurniawan";
-  const demoProdi = "Teknik Informatika";
-
-  store.state.currentUser = {
-    id: `user-${demoNim}`,
-    name: demoName,
-    nim: demoNim,
-    prodi: demoProdi,
-    rating: 5.0,
-    onTimeRate: "100%",
-    avatar: "RK",
-    isLoggedIn: true
-  };
-  store.save();
-
-  closeAuthModal();
-  updateUserHeaderState();
-  renderKelolaBarang();
-  renderProfil();
-  renderPinjamanSaya();
-  renderPermintaanTable();
-  renderFavorit();
-  renderDetail();
-  showToast(`Masuk instan sebagai Akun Demo (${demoName})!`);
-}
-
-async function handleGoogleSso() {
-  try {
-    if (window.ManawiSupabase && window.ManawiSupabase.sb) {
-      showToast("Menghubungkan ke Google OAuth Supabase...");
-      await window.ManawiSupabase.sbSignInWithGoogle();
-      return;
-    }
+    showToast("Menghubungkan ke Akun Google...");
+    await window.ManawiSupabase.sbSignInWithGoogle();
   } catch (err) {
     console.warn("Google SSO notice:", err.message);
-    showToast(`Google SSO: ${err.message}`);
-    return;
+    showToast(`Gagal masuk dengan Google: ${err.message}`);
+    alert(`Login Google gagal: ${err.message}`);
   }
-
-  // Fallback if running on local mock
-  store.state.currentUser = {
-    id: "user-google-demo",
-    name: "Mahasiswa Google",
-    nim: "230411100099",
-    prodi: "Sistem Informasi",
-    rating: 5.0,
-    onTimeRate: "100%",
-    avatar: "MG",
-    isLoggedIn: true
-  };
-  store.save();
-
-  closeAuthModal();
-  updateUserHeaderState();
-  renderKelolaBarang();
-  renderProfil();
-  renderPinjamanSaya();
-  renderPermintaanTable();
-  renderFavorit();
-  renderDetail();
-  showToast("Berhasil masuk menggunakan Akun Google!");
 }
 
-async function handleRegisterSubmit(e) {
-  e.preventDefault();
-  const name = document.getElementById("regNameInput").value.trim();
-  const nim = document.getElementById("regNimInput").value.trim();
-  const prodi = document.getElementById("regProdiInput").value.trim();
-  const pass = document.getElementById("regPassInput") ? document.getElementById("regPassInput").value : "";
-
-  if (!name || !nim) {
-    alert("Nama dan NIM wajib diisi.");
+function openCompleteProfileModal() {
+  const user = store.state.currentUser;
+  if (!user || !store.isUserLoggedIn()) {
+    openAuthModal();
     return;
   }
 
-  const generatedEmail = nim.includes('@') ? nim : `${nim}@student.manawi.ac.id`;
-  const defaultPass = pass || "Mahasiswa123!";
+  const nameInput = document.getElementById("completeProfileName");
+  const nimInput = document.getElementById("completeProfileNim");
+  const prodiInput = document.getElementById("completeProfileProdi");
+  const waInput = document.getElementById("completeProfileWa");
+  const emailHint = document.getElementById("completeProfileEmailHint");
+
+  if (nameInput) nameInput.value = user.name && user.name !== "Tamu" ? user.name : "";
+  if (nimInput) nimInput.value = user.nim || "";
+  if (prodiInput) prodiInput.value = user.prodi || "";
+  if (waInput) waInput.value = user.whatsapp || "";
+  if (emailHint) {
+    emailHint.textContent = user.email
+      ? `Akun Google: ${user.email} — Lengkapi data mahasiswa Anda`
+      : "Data wajib dilengkapi sebelum meminjam atau menambahkan barang";
+  }
+
+  const modal = document.getElementById("modalCompleteProfile");
+  if (modal) {
+    modal.classList.add("active");
+    refreshIcons();
+  }
+}
+
+async function handleCompleteProfileSubmit(e) {
+  e.preventDefault();
+  const user = store.state.currentUser;
+  if (!user || !store.isUserLoggedIn()) {
+    openAuthModal();
+    return;
+  }
+
+  const name = document.getElementById("completeProfileName").value.trim();
+  const nim = document.getElementById("completeProfileNim").value.trim();
+  const prodi = document.getElementById("completeProfileProdi").value.trim();
+  const wa = document.getElementById("completeProfileWa").value.trim();
+
+  if (!name || !nim || !prodi || !wa) {
+    alert("Nama Lengkap, NPM / NIM, Jurusan / Program Studi, dan Nomor WhatsApp wajib diisi semua.");
+    return;
+  }
 
   try {
-    if (window.ManawiSupabase && window.ManawiSupabase.sb) {
-      showToast("Mendaftarkan akun ke Supabase Auth...");
-      const { data, error } = await window.ManawiSupabase.sbSignUp(
-        generatedEmail,
-        defaultPass,
-        name,
-        nim,
-        prodi || "Teknik Informatika"
-      );
-
-      if (error) {
-        console.warn("Supabase signup notice:", error.message);
-        showToast(`Catatan Supabase: ${error.message}`);
-      } else {
-        showToast("Pendaftaran Supabase berhasil dicatat!");
-      }
+    if (window.ManawiSupabase && user.id) {
+      showToast("Menyimpan profil mahasiswa...");
+      await window.ManawiSupabase.updateUserProfile(user.id, {
+        nama_lengkap: name,
+        nim: nim,
+        program_studi: prodi,
+        no_whatsapp: wa
+      });
     }
   } catch (err) {
-    console.warn("Supabase register error:", err);
+    console.warn("Supabase save complete profile error:", err);
+    alert(`Gagal menyimpan data profil ke server: ${err.message || "Coba lagi."}`);
+    return;
   }
 
   store.state.currentUser = {
-    id: `user-${Date.now()}`,
+    ...user,
     name: name,
     nim: nim,
-    prodi: prodi || "Teknik Informatika",
-    rating: 5.0,
-    onTimeRate: "100%",
-    avatar: name.split(' ').map(n=>n[0]).join('').substring(0, 2).toUpperCase(),
-    isLoggedIn: true
+    prodi: prodi,
+    whatsapp: wa,
+    avatar: (name.split(' ').map(n => n[0]).join('').substring(0, 2) || "M").toUpperCase(),
+    isLoggedIn: true,
+    isProfileComplete: true
   };
   store.save();
 
-  closeAuthModal();
+  const modal = document.getElementById("modalCompleteProfile");
+  if (modal) modal.classList.remove("active");
+
   updateUserHeaderState();
   renderKelolaBarang();
   renderProfil();
@@ -2164,7 +2149,7 @@ async function handleRegisterSubmit(e) {
   renderPermintaanTable();
   renderFavorit();
   renderDetail();
-  showToast(`Akun berhasil didaftarkan. Halo, ${name}!`);
+  showToast(`Selamat datang di Manawi, ${name}!`);
 }
 
 function updateUserHeaderState() {
@@ -2176,13 +2161,17 @@ function updateUserHeaderState() {
   const dropdownNameEl = document.getElementById("dropdownUserName");
   const dropdownNimEl = document.getElementById("dropdownUserNim");
 
-  if (user && user.isLoggedIn) {
+  if (store.isUserLoggedIn()) {
     if (loginBtn) loginBtn.style.display = "none";
     if (userWrapper) userWrapper.style.display = "block";
     if (avatarEl) avatarEl.textContent = user.avatar || "M";
-    if (userNameEl) userNameEl.textContent = user.name.split(' ')[0];
-    if (dropdownNameEl) dropdownNameEl.textContent = user.name;
-    if (dropdownNimEl) dropdownNimEl.textContent = `${user.prodi} · NIM ${user.nim}`;
+    if (userNameEl) userNameEl.textContent = (user.name || "Mahasiswa").split(' ')[0];
+    if (dropdownNameEl) dropdownNameEl.textContent = user.name || "Mahasiswa";
+    if (dropdownNimEl) {
+      dropdownNimEl.textContent = (user.prodi && user.nim)
+        ? `${user.prodi} · NPM ${user.nim}`
+        : (user.email || "Profil belum lengkap");
+    }
   } else {
     if (loginBtn) loginBtn.style.display = "block";
     if (userWrapper) userWrapper.style.display = "none";
@@ -2228,6 +2217,9 @@ async function handleLogout() {
   };
   store.save();
 
+  const completeModal = document.getElementById("modalCompleteProfile");
+  if (completeModal) completeModal.classList.remove("active");
+
   updateUserHeaderState();
   renderKelolaBarang();
   renderPinjamanSaya();
@@ -2238,15 +2230,65 @@ async function handleLogout() {
   showToast("Anda telah berhasil keluar akun.");
 }
 
+let lastSupabaseSyncAt = 0;
+
+async function syncSupabaseData(force = false) {
+  if (!window.ManawiSupabase) return;
+  const now = Date.now();
+  if (!force && now - lastSupabaseSyncAt < 3000) return;
+  lastSupabaseSyncAt = now;
+
+  try {
+    const sbItems = await window.ManawiSupabase.sbFetchItems();
+    if (Array.isArray(sbItems)) {
+      const sbIds = new Set(sbItems.map(i => i.id));
+      const nonSbItems = store.state.items.filter(i => {
+        const isUuid = typeof i.id === "string" && i.id.includes("-") && i.id.length > 20;
+        return !isUuid && !sbIds.has(i.id);
+      });
+      store.state.items = [...sbItems, ...nonSbItems];
+      store.save();
+      renderKatalog();
+      renderKelolaBarang();
+      renderFavorit();
+      renderProfil();
+    }
+  } catch (err) {
+    console.warn("Supabase sync items notice:", err);
+  }
+
+  try {
+    const sbRequests = await window.ManawiSupabase.sbFetchBorrowRequests();
+    if (Array.isArray(sbRequests)) {
+      const sbReqIds = new Set(sbRequests.map(r => r.id));
+      const localOnlyReqs = (store.state.incomingRequests || []).filter(r => {
+        const isUuid = typeof r.id === "string" && r.id.includes("-") && r.id.length > 20;
+        return !isUuid && !sbReqIds.has(r.id);
+      });
+      store.state.incomingRequests = [...sbRequests, ...localOnlyReqs];
+      store.save();
+      renderPermintaanTable();
+      renderPinjamanSaya();
+    }
+  } catch (reqErr) {
+    console.warn("Supabase sync requests notice:", reqErr);
+  }
+}
+
 window.toggleUserDropdown = toggleUserDropdown;
 window.closeUserDropdown = closeUserDropdown;
 window.handleLogout = handleLogout;
+window.openAuthModal = openAuthModal;
+window.closeAuthModal = closeAuthModal;
+window.handleGoogleSso = handleGoogleSso;
+window.openCompleteProfileModal = openCompleteProfileModal;
+window.handleCompleteProfileSubmit = handleCompleteProfileSubmit;
 window.openEditProfileModal = openEditProfileModal;
 window.handleSaveProfile = handleSaveProfile;
-window.loginDemoAccount = loginDemoAccount;
 window.deleteInventoryItem = deleteInventoryItem;
 window.scrollCatalog = scrollCatalog;
 window.openTambahBarangModal = openTambahBarangModal;
+window.syncSupabaseData = syncSupabaseData;
 
 // ============================================================================
 // Global Event Binding & Initial Setup
@@ -2274,7 +2316,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Initialize Supabase Sync
   if (window.ManawiSupabase) {
     try {
-      // 1. Sync User Session
+      // 1. Sync User Session (Google Auth Only)
       const sbUser = await window.ManawiSupabase.sbGetCurrentUser();
       if (sbUser) {
         store.state.currentUser = sbUser;
@@ -2283,6 +2325,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         renderKelolaBarang();
         renderProfil();
         console.log("Supabase active user session detected:", sbUser.name);
+
+        if (!sbUser.isProfileComplete) {
+          openCompleteProfileModal();
+        }
 
         // Sync Favorites for this user
         if (window.ManawiSupabase.getFavoriteItemIds) {
@@ -2294,31 +2340,21 @@ document.addEventListener("DOMContentLoaded", async () => {
             renderFavorit();
           }
         }
+      } else {
+        // Ensure no stale local fake session stays logged in when Supabase session is absent
+        if (store.state.currentUser && store.state.currentUser.isLoggedIn) {
+          store.state.currentUser = JSON.parse(JSON.stringify(DEFAULT_STATE.currentUser));
+          store.save();
+          updateUserHeaderState();
+          renderKelolaBarang();
+          renderProfil();
+        }
       }
 
-      // 2. Sync Items from Supabase Database
-      const sbItems = await window.ManawiSupabase.sbFetchItems();
-      if (sbItems && sbItems.length > 0) {
-        // Merge Supabase items, avoiding duplicates
-        const existingIds = new Set(sbItems.map(i => i.id));
-        const nonDuplicateLocal = store.state.items.filter(i => !existingIds.has(i.id));
-        store.state.items = [...sbItems, ...nonDuplicateLocal];
-        store.save();
-        renderKatalog();
-        renderKelolaBarang();
-        renderFavorit();
-        console.log(`Synced ${sbItems.length} items from Supabase.`);
-      }
+      // 2 & 3. Sync Items & Borrow Requests from Supabase Database
+      await syncSupabaseData(true);
 
-      // 3. Sync Borrow Requests from Supabase Database
-      const sbRequests = await window.ManawiSupabase.sbFetchBorrowRequests();
-      if (sbRequests && sbRequests.length > 0) {
-        store.state.incomingRequests = sbRequests;
-        store.save();
-        renderPermintaanTable();
-      }
-
-      // 4. Listen to Auth State Changes
+      // 4. Listen to Auth State Changes & Realtime Items Changes
       if (window.ManawiSupabase.sb) {
         window.ManawiSupabase.sb.auth.onAuthStateChange(async (event, session) => {
           if (session && session.user) {
@@ -2329,6 +2365,13 @@ document.addEventListener("DOMContentLoaded", async () => {
               updateUserHeaderState();
               renderKelolaBarang();
               renderProfil();
+              renderDetail();
+              await syncSupabaseData(true);
+
+              if (!user.isProfileComplete) {
+                openCompleteProfileModal();
+              }
+
               if (window.ManawiSupabase.getFavoriteItemIds) {
                 const favIds = await window.ManawiSupabase.getFavoriteItemIds(user.id);
                 if (favIds && favIds.length > 0) {
@@ -2340,12 +2383,27 @@ document.addEventListener("DOMContentLoaded", async () => {
               }
             }
           } else if (event === "SIGNED_OUT") {
-            store.state.currentUser.isLoggedIn = false;
+            store.state.currentUser = JSON.parse(JSON.stringify(DEFAULT_STATE.currentUser));
             store.save();
             updateUserHeaderState();
+            renderKelolaBarang();
+            renderProfil();
+            renderDetail();
             switchScreen("screen-landing");
           }
         });
+
+        // Subscribe to realtime item changes so other users see additions immediately
+        try {
+          window.ManawiSupabase.sb
+            .channel('public:items')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, () => {
+              syncSupabaseData(true);
+            })
+            .subscribe();
+        } catch (rtErr) {
+          console.warn("Supabase realtime subscription notice:", rtErr);
+        }
       }
     } catch (sbInitErr) {
       console.warn("Supabase initial sync info:", sbInitErr);
@@ -2442,10 +2500,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // Modal Closers
+  // Modal Closers (skip locked modals such as mandatory profile completion)
   document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
     backdrop.addEventListener("click", (e) => {
-      if (e.target === backdrop) {
+      if (e.target === backdrop && backdrop.dataset.lock !== "true") {
         backdrop.classList.remove("active");
       }
     });
@@ -2454,7 +2512,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.querySelectorAll(".modal-close-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const modal = btn.closest(".modal-backdrop");
-      if (modal) modal.classList.remove("active");
+      if (modal && modal.dataset.lock !== "true") modal.classList.remove("active");
     });
   });
 
@@ -2479,7 +2537,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     if (e.key === "Escape" || e.key === "Esc") {
-      document.querySelectorAll(".modal-backdrop.active").forEach(m => m.classList.remove("active"));
+      document.querySelectorAll(".modal-backdrop.active").forEach(m => {
+        if (m.dataset.lock !== "true") m.classList.remove("active");
+      });
     }
   });
 });

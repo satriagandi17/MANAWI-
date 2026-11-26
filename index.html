@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manawi — Sistem Peminjaman Barang Komunitas Mahasiswa</title>
   <link rel="icon" type="image/svg+xml" href="assets/images/logo-manawi.svg">
-  <link rel="stylesheet" href="assets/css/styles.css?v=2.4">
+  <link rel="stylesheet" href="assets/css/styles.css?v=2.5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -563,7 +563,10 @@
 
           <!-- Fitur Upload Foto KTM Langsung dari File Explorer / Galeri -->
           <div class="form-group">
-            <label class="form-label">Verifikasi Jaminan: Upload Foto KTM Mahasiswa</label>
+            <label class="form-label">
+              Verifikasi Jaminan: Upload Foto KTM Mahasiswa <span style="color: #dc2626;">*</span>
+              <span style="font-weight: normal; font-size: 11px; color: var(--color-foggy);">(Wajib — foto harus diunggah sebelum mengajukan)</span>
+            </label>
             
             <div class="upload-dropzone" id="ktmDropzone">
               <input type="file" id="ktmFileInput" accept="image/*" style="display: none;" />
@@ -947,95 +950,74 @@
        Modals & Overlays
        ======================================================================== -->
 
-  <!-- Modal 1: Autentikasi (NIM Login, Google SSO, Register) -->
+  <!-- Modal 1: Autentikasi (Google SSO Only) -->
   <div class="modal-backdrop" id="modalAuth">
-    <div class="modal-sheet">
+    <div class="modal-sheet" style="max-width: 440px;">
       <div class="modal-header">
-        <h3 class="modal-title">Masuk ke Manawi</h3>
+        <div>
+          <h3 class="modal-title">Masuk ke Manawi</h3>
+          <p style="font-size: 12px; color: var(--color-foggy); margin-top: 2px;">Autentikasi terverifikasi menggunakan Akun Google</p>
+        </div>
         <button type="button" class="modal-close-btn" onclick="closeAuthModal()" aria-label="Tutup"><i data-lucide="x"></i></button>
       </div>
 
-      <div class="modal-body">
-        <div class="auth-tabs">
-          <button type="button" class="auth-tab-btn active" data-tab="login" onclick="switchAuthTab('login')">Masuk</button>
-          <button type="button" class="auth-tab-btn" data-tab="register" onclick="switchAuthTab('register')">Daftar Akun</button>
+      <div class="modal-body" style="text-align: center; padding: 26px 24px 28px;">
+        <div class="auth-google-hero-badge">
+          <i data-lucide="shield-check"></i>
+          <span>Login Aman Komunitas Mahasiswa</span>
         </div>
+
+        <p style="font-size: 13.5px; color: #475569; line-height: 1.55; margin: 12px 0 22px;">
+          Masuk menggunakan akun Google aktif Anda. Setelah berhasil masuk, Anda wajib mengisi <strong>Nama Lengkap</strong>, <strong>NPM / NIM</strong>, <strong>Jurusan</strong>, dan <strong>Nomor WhatsApp</strong>.
+        </p>
 
         <!-- Google SSO 1-Click Button -->
-        <button type="button" class="btn-google-sso" onclick="handleGoogleSso()">
+        <button type="button" class="btn-google-sso" id="btnGoogleLogin" onclick="handleGoogleSso()" style="margin-bottom: 14px;">
           <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-          Masuk dengan Akun Google (SSO)
+          Masuk dengan Akun Google
         </button>
 
-        <div class="divider-with-text">
-          <span>atau gunakan Akun Mahasiswa</span>
+        <p style="font-size: 11.5px; color: #94a3b8; line-height: 1.4;">
+          Akun Anda diverifikasi otomatis melalui Google OAuth sehingga tidak dapat dimasuki dengan input acak.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 1B: Lengkapi Data Profil Mahasiswa (Wajib Setelah Login Google) -->
+  <div class="modal-backdrop" id="modalCompleteProfile" data-lock="true" style="z-index: 10000;">
+    <div class="modal-sheet" style="max-width: 480px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Lengkapi Profil Mahasiswa</h3>
+          <p style="font-size: 12px; color: var(--color-foggy); margin-top: 2px;" id="completeProfileEmailHint">Data wajib dilengkapi sebelum meminjam atau menambahkan barang</p>
         </div>
-
-        <!-- Form Login Akun Mahasiswa -->
-        <div id="authPaneLogin">
-          <form onsubmit="handleLoginSubmit(event)">
-            <div class="form-group">
-              <label class="form-label" for="authNimInput">Nomor Induk Mahasiswa (NIM)</label>
-              <input type="text" id="authNimInput" class="form-input" placeholder="Contoh: 267006111..." required />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="authPassInput">Kata Sandi</label>
-              <input type="password" id="authPassInput" class="form-input" placeholder="Masukkan kata sandi..." required />
-            </div>
-
-            <button type="submit" class="btn-primary-action" style="margin-top: 8px;">
-              Masuk Sekarang
-            </button>
-          </form>
-
-          <div class="divider-with-text demo-divider">
-            <span>— atau coba simulasi cepat —</span>
+      </div>
+      <div class="modal-body">
+        <form id="formCompleteProfile" onsubmit="handleCompleteProfileSubmit(event)">
+          <div class="form-group">
+            <label class="form-label" for="completeProfileName">Nama Lengkap <span style="color: #dc2626;">*</span></label>
+            <input type="text" id="completeProfileName" class="form-input" placeholder="Masukkan nama lengkap sesuai KTM" required minlength="2" />
           </div>
-
-          <!-- Tombol Akun Demo Sekali Klik (1-Click Demo Login) -->
-          <button type="button" class="btn-demo-quick-login" onclick="loginDemoAccount()">
-            <div class="demo-avatar-badge">
-              <span>RK</span>
-            </div>
-            <div class="demo-login-info">
-              <span class="demo-login-title">Masuk Instan dengan Akun Demo Mahasiswa</span>
-              <span class="demo-login-subtitle">NIM: 230411100089 • Tanpa perlu ketik NIM &amp; Sandi</span>
-            </div>
-            <div class="demo-login-arrow">
-              <i data-lucide="arrow-right"></i>
-            </div>
+          <div class="form-group">
+            <label class="form-label" for="completeProfileNim">NPM / NIM <span style="color: #dc2626;">*</span></label>
+            <input type="text" id="completeProfileNim" class="form-input" placeholder="Contoh: 267006111075" required minlength="5" pattern="^[0-9A-Za-z.\-]{5,24}$" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="completeProfileProdi">Jurusan / Program Studi <span style="color: #dc2626;">*</span></label>
+            <input type="text" id="completeProfileProdi" class="form-input" placeholder="Contoh: Informatika / Teknik Elektro" required minlength="2" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="completeProfileWa">Nomor WhatsApp Aktif <span style="color: #dc2626;">*</span></label>
+            <input type="tel" id="completeProfileWa" class="form-input" placeholder="Contoh: 081234567890" pattern="^(08|628|\+628)[0-9]{8,14}$" required />
+          </div>
+          <button type="submit" class="btn-primary-action" style="margin-top: 8px;">
+            Simpan Data &amp; Masuk ke Manawi
           </button>
-        </div>
-
-        <!-- Form Registrasi Cepat / Daftar Akun -->
-        <div id="authPaneRegister" style="display: none;">
-          <form onsubmit="handleRegisterSubmit(event)">
-            <div class="form-group">
-              <label class="form-label" for="regNameInput">Nama Lengkap</label>
-              <input type="text" id="regNameInput" class="form-input" placeholder="Masukkan nama lengkap" required />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="regNimInput">NIM</label>
-              <input type="text" id="regNimInput" class="form-input" placeholder="Contoh: 267006111..." required />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="regProdiInput">Program Studi</label>
-              <input type="text" id="regProdiInput" class="form-input" placeholder="Contoh: Teknik Informatika" required />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="regPassInput">Kata Sandi</label>
-              <input type="password" id="regPassInput" class="form-input" placeholder="Buat kata sandi akun" />
-            </div>
-
-            <button type="submit" class="btn-primary-action" style="margin-top: 8px;">
-              Daftar Akun Mahasiswa
-            </button>
-          </form>
-        </div>
+          <button type="button" class="btn-card-action" onclick="handleLogout()" style="width: 100%; justify-content: center; margin-top: 12px; color: #64748b !important; font-size: 12.5px;">
+            Gunakan Akun Google Lain (Keluar)
+          </button>
+        </form>
       </div>
     </div>
   </div>
@@ -1507,11 +1489,11 @@
             <input type="text" id="editProfileName" class="form-input" required />
           </div>
           <div class="form-group">
-            <label class="form-label" for="editProfileNim">NIM (Nomor Induk Mahasiswa)</label>
+            <label class="form-label" for="editProfileNim">NPM / NIM (Nomor Induk Mahasiswa)</label>
             <input type="text" id="editProfileNim" class="form-input" required />
           </div>
           <div class="form-group">
-            <label class="form-label" for="editProfileProdi">Program Studi</label>
+            <label class="form-label" for="editProfileProdi">Jurusan / Program Studi</label>
             <input type="text" id="editProfileProdi" class="form-input" required />
           </div>
           <div class="form-group">
@@ -1582,9 +1564,9 @@
 
   <!-- Supabase JS Client v2 CDN & Integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/supabase-client.js?v=2.3"></script>
+  <script src="assets/js/supabase-client.js?v=2.5"></script>
 
   <!-- Core Script -->
-  <script src="assets/js/app.js?v=2.3"></script>
+  <script src="assets/js/app.js?v=2.5"></script>
 </body>
 </html>

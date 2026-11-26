@@ -25,40 +25,59 @@ async function sbGetCurrentUser() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session || !session.user) return null;
 
+    const meta = session.user.user_metadata || {};
+    const googleName = (meta.full_name || meta.name || meta.nama_lengkap || "").trim();
+
     // Fetch user profile from public.profiles
     const { data: profile, error } = await sb
       .from('profiles')
       .select('*')
       .eq('id', session.user.id)
-      .single();
+      .maybeSingle();
 
     if (profile) {
+      const name = (profile.nama_lengkap || googleName || "").trim();
+      const nim = (profile.nim || "").trim();
+      const prodi = (profile.program_studi || "").trim();
+      const whatsapp = (profile.no_whatsapp || "").trim();
+      const isProfileComplete = Boolean(name && nim && prodi && whatsapp);
+      const displayName = name || session.user.email.split('@')[0];
+
       return {
         id: session.user.id,
         email: session.user.email,
-        name: profile.nama_lengkap,
-        nim: profile.nim,
-        prodi: profile.program_studi,
+        name: displayName,
+        nim: nim,
+        prodi: prodi,
+        whatsapp: whatsapp,
         rating: Number(profile.rating_kepercayaan) || 5.0,
-        onTimeRate: `${profile.persentase_tepat_waktu}%`,
-        avatar: profile.nama_lengkap.split(' ').map(n=>n[0]).join('').substring(0, 2).toUpperCase(),
-        isLoggedIn: true
+        onTimeRate: `${profile.persentase_tepat_waktu ?? 100}%`,
+        avatar: (displayName.split(' ').map(n => n[0]).join('').substring(0, 2) || "M").toUpperCase(),
+        isLoggedIn: true,
+        isProfileComplete: isProfileComplete
       };
     }
 
-    // Fallback to user metadata if profile row isn't yet created
-    const meta = session.user.user_metadata || {};
-    const name = meta.full_name || meta.nama_lengkap || session.user.email.split('@')[0];
+    // Fallback to user metadata if profile row isn't yet created (require completion if missing)
+    const metaName = (meta.nama_lengkap || googleName || "").trim();
+    const metaNim = (meta.nim || "").trim();
+    const metaProdi = (meta.program_studi || "").trim();
+    const metaWa = (meta.no_whatsapp || "").trim();
+    const isProfileComplete = Boolean(metaName && metaNim && metaProdi && metaWa);
+    const displayName = metaName || session.user.email.split('@')[0];
+
     return {
       id: session.user.id,
       email: session.user.email,
-      name: name,
-      nim: meta.nim || "230411100089",
-      prodi: meta.program_studi || "Teknik Informatika",
+      name: displayName,
+      nim: metaNim,
+      prodi: metaProdi,
+      whatsapp: metaWa,
       rating: 5.0,
       onTimeRate: "100%",
-      avatar: name.split(' ').map(n=>n[0]).join('').substring(0, 2).toUpperCase(),
-      isLoggedIn: true
+      avatar: (displayName.split(' ').map(n => n[0]).join('').substring(0, 2) || "M").toUpperCase(),
+      isLoggedIn: true,
+      isProfileComplete: isProfileComplete
     };
   } catch (err) {
     console.error("Error fetching current user:", err);
@@ -275,9 +294,9 @@ async function sbUploadKtmPhoto(file, userId) {
  */
 
 async function sbFetchItems() {
-  if (!sb) return [];
+  if (!sb) return null;
   try {
-    const { data, error } = await sb
+    let { data, error } = await sb
       .from('items')
       .select(`
         *,
@@ -285,26 +304,40 @@ async function sbFetchItems() {
           nama_lengkap,
           nim,
           program_studi,
+          no_whatsapp,
           rating_kepercayaan
         )
       `)
       .order('created_at', { ascending: false });
 
+    // Fallback query without join if profiles RLS restricts joined read
     if (error) {
-      console.warn("Fetch items error from Supabase:", error.message);
-      return [];
+      console.warn("Fetch items with profile join notice:", error.message);
+      const fallbackRes = await sb
+        .from('items')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (fallbackRes.error) {
+        console.warn("Fetch items error from Supabase:", fallbackRes.error.message);
+        return null;
+      }
+      data = fallbackRes.data;
     }
 
     return (data || []).map(item => ({
       id: item.id,
+      owner_id: item.owner_id,
+      owner_whatsapp: item.profiles ? (item.profiles.no_whatsapp || "") : "",
       title: item.nama_barang,
       category: item.kategori,
       status: item.is_available ? "Tersedia" : "Tidak Tersedia",
       isFavorite: false,
       owner: {
+        id: item.owner_id,
         name: item.profiles ? item.profiles.nama_lengkap : "Mahasiswa",
         nim: item.profiles ? item.profiles.nim : "-",
         prodi: item.profiles ? item.profiles.program_studi : "-",
+        whatsapp: item.profiles ? (item.profiles.no_whatsapp || "") : "",
         rating: item.profiles ? Number(item.profiles.rating_kepercayaan) : 5.0,
         reviews: 12
       },
@@ -324,7 +357,7 @@ async function sbFetchItems() {
     }));
   } catch (e) {
     console.warn("Exception fetching items from Supabase:", e);
-    return [];
+    return null;
   }
 }
 
@@ -339,9 +372,6 @@ async function sbInsertItem(itemData, ownerId) {
     is_available: true,
     lokasi_default: itemData.lokasi_default || 'Gedung Kuliah Bersama (GKB)'
   };
-  if (itemData.owner_whatsapp || itemData.contact_whatsapp || itemData.kontak_pemilik) {
-    insertPayload.kontak_pemilik = itemData.owner_whatsapp || itemData.contact_whatsapp || itemData.kontak_pemilik;
-  }
   const { data, error } = await sb
     .from('items')
     .insert([insertPayload])
@@ -387,47 +417,68 @@ async function sbDeleteItem(itemId) {
  */
 
 async function sbFetchBorrowRequests() {
-  if (!sb) return [];
+  if (!sb) return null;
   try {
-    const { data, error } = await sb
+    let { data, error } = await sb
       .from('borrow_requests')
       .select(`
         *,
-        items:item_id (nama_barang),
+        items:item_id (
+          nama_barang,
+          owner_id,
+          profiles:owner_id (nama_lengkap, nim, no_whatsapp)
+        ),
         borrower:borrower_id (nama_lengkap, nim, program_studi, rating_kepercayaan, persentase_tepat_waktu)
       `)
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.warn("Fetch borrow requests error:", error.message);
-      return [];
+      console.warn("Fetch borrow requests join notice:", error.message);
+      const fallback = await sb
+        .from('borrow_requests')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (fallback.error) {
+        console.warn("Fetch borrow requests error:", fallback.error.message);
+        return null;
+      }
+      data = fallback.data;
     }
 
-    return (data || []).map(r => ({
-      id: r.id,
-      borrower: {
-        name: r.borrower ? r.borrower.nama_lengkap : "Mahasiswa",
-        nim: r.borrower ? r.borrower.nim : "-",
-        prodi: r.borrower ? r.borrower.program_studi : "-",
-        rating: r.borrower ? Number(r.borrower.rating_kepercayaan) : 5.0,
-        onTimeRate: r.borrower ? `${r.borrower.persentase_tepat_waktu}%` : "100%"
-      },
-      itemTitle: r.items ? r.items.nama_barang : "Barang",
-      itemId: r.item_id,
-      timeDuration: `${(r.jam_mulai || '09:00').substring(0, 5)} - ${(r.jam_selesai || '10:00').substring(0, 5)}`,
-      codLocation: r.lokasi_cod,
-      ktmPhoto: r.foto_ktm_url || r.ktm_url || r.ktm_image,
-      ktm_url: r.foto_ktm_url || r.ktm_url || r.ktm_image,
-      ktm_image: r.foto_ktm_url || r.ktm_url || r.ktm_image,
-      foto_ktm_url: r.foto_ktm_url || r.ktm_url || r.ktm_image,
-      kontak_peminjam: r.kontak_peminjam || r.borrower_whatsapp || "",
-      borrowerWa: r.kontak_peminjam || r.borrower_whatsapp || "",
-      borrower_whatsapp: r.kontak_peminjam || r.borrower_whatsapp || "",
-      status: r.status_pinjam
-    }));
+    return (data || []).map(r => {
+      const ownerProfile = r.items && r.items.profiles ? r.items.profiles : null;
+      return {
+        id: r.id,
+        borrower: {
+          id: r.borrower_id,
+          name: r.borrower ? r.borrower.nama_lengkap : "Mahasiswa",
+          nim: r.borrower ? r.borrower.nim : "-",
+          prodi: r.borrower ? r.borrower.program_studi : "-",
+          rating: r.borrower ? Number(r.borrower.rating_kepercayaan) : 5.0,
+          onTimeRate: r.borrower ? `${r.borrower.persentase_tepat_waktu}%` : "100%"
+        },
+        itemTitle: r.items ? r.items.nama_barang : "Barang",
+        itemId: r.item_id,
+        ownerId: r.items ? r.items.owner_id : null,
+        ownerNim: ownerProfile ? ownerProfile.nim : null,
+        ownerName: ownerProfile ? ownerProfile.nama_lengkap : "Pemilik",
+        ownerWa: ownerProfile ? (ownerProfile.no_whatsapp || "") : "",
+        owner_whatsapp: ownerProfile ? (ownerProfile.no_whatsapp || "") : "",
+        timeDuration: `${(r.jam_mulai || '09:00').substring(0, 5)} - ${(r.jam_selesai || '10:00').substring(0, 5)}`,
+        codLocation: r.lokasi_cod,
+        ktmPhoto: r.foto_ktm_url || r.ktm_url || r.ktm_image,
+        ktm_url: r.foto_ktm_url || r.ktm_url || r.ktm_image,
+        ktm_image: r.foto_ktm_url || r.ktm_url || r.ktm_image,
+        foto_ktm_url: r.foto_ktm_url || r.ktm_url || r.ktm_image,
+        kontak_peminjam: r.kontak_peminjam || r.borrower_whatsapp || "",
+        borrowerWa: r.kontak_peminjam || r.borrower_whatsapp || "",
+        borrower_whatsapp: r.kontak_peminjam || r.borrower_whatsapp || "",
+        status: r.status_pinjam
+      };
+    });
   } catch (e) {
     console.warn("Exception fetching requests:", e);
-    return [];
+    return null;
   }
 }
 
@@ -644,22 +695,39 @@ async function fetchUserProfile(userId) {
 async function updateUserProfile(userId, updates) {
   if (!sb || !userId) return null;
   try {
-    const updatePayload = {
+    const upsertPayload = {
+      id: userId,
       nama_lengkap: updates.nama_lengkap,
       nim: updates.nim,
       program_studi: updates.program_studi,
       updated_at: new Date().toISOString()
     };
     if (updates.no_whatsapp) {
-      updatePayload.no_whatsapp = updates.no_whatsapp;
+      upsertPayload.no_whatsapp = updates.no_whatsapp;
     }
+
+    // Use upsert so first-time Google OAuth users get a profiles row created cleanly
     const { data, error } = await sb
       .from('profiles')
-      .update(updatePayload)
-      .eq('id', userId)
+      .upsert([upsertPayload], { onConflict: 'id' })
       .select();
 
     if (error) throw error;
+
+    // Also sync to Supabase Auth user metadata as backup
+    try {
+      await sb.auth.updateUser({
+        data: {
+          nama_lengkap: updates.nama_lengkap,
+          nim: updates.nim,
+          program_studi: updates.program_studi,
+          no_whatsapp: updates.no_whatsapp || ""
+        }
+      });
+    } catch (metaErr) {
+      console.warn("Auth metadata sync notice:", metaErr.message);
+    }
+
     return data ? data[0] : null;
   } catch (e) {
     console.warn("updateUserProfile exception:", e);
