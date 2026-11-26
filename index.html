@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manawi — Sistem Peminjaman Barang Komunitas Mahasiswa</title>
   <link rel="icon" type="image/svg+xml" href="assets/images/logo-manawi.svg">
-  <link rel="stylesheet" href="assets/css/styles.css?v=2.5">
+  <link rel="stylesheet" href="assets/css/styles.css?v=2.7">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -610,7 +610,6 @@
           <thead>
             <tr>
               <th>Identitas Peminjam</th>
-              <th>Reputasi Mahasiswa</th>
               <th>Detail Pinjaman</th>
               <th>Verifikasi Jaminan</th>
               <th>Aksi Persetujuan</th>
@@ -680,7 +679,7 @@
           </div>
         </div>
 
-        <!-- 3-Step Progress Bar: Disetujui -> Sedang Dipinjam -> Selesai & Beri Rating -->
+        <!-- 3-Step Progress Bar: Disetujui -> Sedang Dipinjam -> Selesai -->
         <div class="progress-stepper">
           <div class="progress-track">
             <div class="progress-track-fill" id="stepperTrackFill" style="width: 50%;"></div>
@@ -698,7 +697,7 @@
 
           <div class="stepper-step" id="stepCircle3">
             <div class="step-circle">3</div>
-            <span class="step-label">3. Selesai & Beri Rating</span>
+            <span class="step-label">3. Selesai</span>
           </div>
         </div>
 
@@ -776,13 +775,6 @@
         </div>
 
         <div class="profile-metrics-grid">
-          <div class="profile-metric-card">
-            <div class="metric-icon"><i data-lucide="star"></i></div>
-            <div class="metric-value" id="profileMetricRating">4.9</div>
-            <div class="metric-label">Skor Kepercayaan</div>
-            <div class="metric-helper">Berdasarkan ulasan peminjaman</div>
-          </div>
-
           <div class="profile-metric-card">
             <div class="metric-icon"><i data-lucide="clock"></i></div>
             <div class="metric-value" id="profileMetricOnTime">98%</div>
@@ -1065,6 +1057,16 @@
           </div>
 
           <div class="form-group">
+            <label class="form-label" for="newItemCondition">Kondisi Barang</label>
+            <select id="newItemCondition" class="form-select">
+              <option value="Mulus" selected>Mulus</option>
+              <option value="Baik">Baik</option>
+              <option value="Prima">Prima</option>
+              <option value="Layak Pakai">Layak Pakai</option>
+            </select>
+          </div>
+
+          <div class="form-group">
             <label class="form-label" for="newItemDesc">Deskripsi Kondisi Barang</label>
             <textarea id="newItemDesc" class="form-input" rows="3" placeholder="Jelaskan kondisi kelayakan, aksesoris yang disertakan, dll."></textarea>
           </div>
@@ -1099,43 +1101,6 @@
 
           <button type="submit" class="btn-primary-action" style="margin-top: 12px;">
             Simpan Barang ke Inventaris
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 4: Konfirmasi Pengembalian & Beri Rating -->
-  <div class="modal-backdrop" id="modalBeriRating">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h3 class="modal-title">Beri Rating & Ulasan Peminjaman</h3>
-        <button type="button" class="modal-close-btn" onclick="document.getElementById('modalBeriRating').classList.remove('active')" aria-label="Tutup"><i data-lucide="x"></i></button>
-      </div>
-      <div class="modal-body">
-        <form onsubmit="submitRatingReview(event)">
-          <p style="font-size: 14px; color: var(--color-foggy); margin-bottom: 16px;">
-            Bagikan pengalaman Anda meminjam barang dari mahasiswa pemilik untuk membangun reputasi komunitas yang tepercaya.
-          </p>
-
-          <div class="form-group" style="text-align: center; margin-bottom: 20px;">
-            <div style="font-size: 28px; color: #eab308; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; justify-content: center;">
-              <i data-lucide="star" style="fill: currentColor; width: 28px; height: 28px;"></i>
-              <i data-lucide="star" style="fill: currentColor; width: 28px; height: 28px;"></i>
-              <i data-lucide="star" style="fill: currentColor; width: 28px; height: 28px;"></i>
-              <i data-lucide="star" style="fill: currentColor; width: 28px; height: 28px;"></i>
-              <i data-lucide="star" style="fill: currentColor; width: 28px; height: 28px;"></i>
-            </div>
-            <span style="font-size: 12px; color: var(--color-foggy); display: block; margin-top: 6px;">Pilih 5 Bintang (Sangat Memuaskan)</span>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="ratingComment">Ulasan Kondisi & Keramahan</label>
-            <textarea id="ratingComment" class="form-input" rows="3" placeholder="Barang sangat bersih, berfungsi baik, dan pemilik ramah tepat waktu saat COD."></textarea>
-          </div>
-
-          <button type="submit" class="btn-primary-action">
-            Kirim Rating & Selesaikan Transaksi
           </button>
         </form>
       </div>
@@ -1564,9 +1529,9 @@
 
   <!-- Supabase JS Client v2 CDN & Integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/supabase-client.js?v=2.6"></script>
+  <script src="assets/js/supabase-client.js?v=2.7"></script>
 
   <!-- Core Script -->
-  <script src="assets/js/app.js?v=2.6"></script>
+  <script src="assets/js/app.js?v=2.7"></script>
 </body>
 </html>

@@ -5548,7 +5548,52 @@ td .badge-status {
   height: 15px;
 }
 
+/* Upload Dropzone Error Highlight */
 .upload-dropzone.dropzone-error {
   border-color: #ef4444 !important;
   background-color: #fef2f2 !important;
+}
+
+/* Item Condition Pill Badge (Replaces Star Rating on Catalog Cards) */
+.listing-condition-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  background-color: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 6px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 2px 0 4px 0;
+}
+
+.listing-title {
+  min-height: 0 !important;
+  margin-bottom: 2px;
+}
+
+.profile-metrics-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+@media (max-width: 768px) {
+  .profile-metrics-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .listing-title {
+    min-height: 0 !important;
+  }
+
+  .listing-condition-badge {
+    font-size: 10.5px;
+    padding: 2px 7px;
+  }
 }

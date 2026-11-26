@@ -752,9 +752,22 @@ function renderKatalog() {
     return;
   }
 
+  function getItemConditionLabel(item) {
+    if (item && item.condition && item.condition.trim()) return item.condition.trim();
+    const desc = (item && item.description) ? item.description : "";
+    const match = desc.match(/^\[Kondisi:\s*([^\]]+)\]/i);
+    if (match) return match[1].trim();
+    const low = desc.toLowerCase();
+    if (low.includes("mulus")) return "Mulus";
+    if (low.includes("prima")) return "Prima";
+    if (low.includes("layak")) return "Layak Pakai";
+    return "Baik";
+  }
+
   function renderCardHtml(item) {
     const isFav = store.isItemFavorite(item.id);
     const isAvailable = item.status === 'Tersedia';
+    const itemCondition = getItemConditionLabel(item);
     const ownerInitial = item.owner && item.owner.name ? item.owner.name.split(' ').map(n=>n[0]).join('').substring(0, 2).toUpperCase() : "M";
     return `
     <div class="listing-card" onclick="openItemDetail('${item.id}')">
@@ -775,11 +788,9 @@ function renderKatalog() {
       <div class="listing-info">
         <div class="listing-header-row">
           <h4 class="listing-title" title="${item.title}">${item.title}</h4>
-          <span class="listing-rating">
-            <i data-lucide="star" class="star-rating-icon"></i>
-            ${item.owner.rating}
-          </span>
         </div>
+
+        <span class="listing-condition-badge">Kondisi: ${itemCondition}</span>
 
         <div class="listing-owner-row">
           <span class="owner-mini-avatar">${ownerInitial}</span>
@@ -851,7 +862,10 @@ function renderFavorit() {
     return;
   }
 
-  grid.innerHTML = favItems.map(item => `
+  grid.innerHTML = favItems.map(item => {
+    const cond = item.condition || "Baik";
+    const ownerInitial = item.owner && item.owner.name ? item.owner.name.split(' ').map(n=>n[0]).join('').substring(0, 2).toUpperCase() : "M";
+    return `
     <div class="listing-card" onclick="openItemDetail('${item.id}')">
       <div class="listing-image-container">
         <img class="listing-image" src="${cleanImageUrl(item.image)}" alt="${(item.title || '').replace(/"/g, '&quot;')}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x400/f1f5f9/64748b?text=Barang'" />
@@ -872,14 +886,14 @@ function renderFavorit() {
       <div class="listing-info">
         <div class="listing-header-row">
           <h4 class="listing-title" title="${item.title}">${item.title}</h4>
-          <span class="listing-rating">
-            <i data-lucide="star" class="star-rating-icon"></i>
-            ${item.owner.rating}
-          </span>
         </div>
 
-        <p class="listing-owner">${item.owner.name} · ${item.owner.prodi}</p>
-        <p class="listing-time-slot">${item.category}</p>
+        <span class="listing-condition-badge">Kondisi: ${cond}</span>
+
+        <div class="listing-owner-row">
+          <span class="owner-mini-avatar">${ownerInitial}</span>
+          <p class="listing-owner" title="${item.owner.name} · ${item.owner.prodi}">${item.owner.name} · ${item.owner.prodi}</p>
+        </div>
 
         <div class="listing-footer-action">
           <span class="badge-free-loan">Gratis Pinjam</span>
@@ -887,7 +901,7 @@ function renderFavorit() {
         </div>
       </div>
     </div>
-  `).join("");
+  `;}).join("");
   refreshIcons();
 }
 
@@ -949,10 +963,7 @@ function renderDetail() {
               <div class="owner-sub">${item.owner.prodi} · NIM ${item.owner.nim}</div>
             </div>
           </div>
-          <div class="owner-rating-tag">
-            <i data-lucide="star" class="star-rating-icon" style="width: 14px; height: 14px; fill: currentColor;"></i>
-            <span>${item.owner.rating} (${item.owner.reviews} ulasan)</span>
-          </div>
+          <span class="listing-condition-badge" style="margin: 0;">Kondisi: ${item.condition || "Baik"}</span>
         </div>
 
         <div class="detail-desc-box">
@@ -1300,13 +1311,14 @@ function renderPermintaanTable() {
   if (reqs.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="5" style="text-align: center; padding: 48px; color: var(--color-foggy);">
+        <td colspan="4" style="text-align: center; padding: 48px; color: var(--color-foggy);">
           <div class="empty-state-icon" style="margin-bottom: 8px;"><i data-lucide="inbox" style="width: 32px; height: 32px; color: #94a3b8;"></i></div>
           <p style="font-weight: 500; color: var(--color-hof); margin-bottom: 4px;">Belum ada permintaan pinjam masuk</p>
           <p style="font-size: 13px;">Permintaan dari mahasiswa lain untuk meminjam barang inventaris Anda akan muncul di sini.</p>
         </td>
       </tr>
     `;
+    refreshIcons();
     return;
   }
 
@@ -1327,13 +1339,6 @@ function renderPermintaanTable() {
           ${borrowerWa ? `
             <span class="table-user-wa"><i data-lucide="message-circle" style="width: 13px; height: 13px;"></i> ${borrowerWa}</span>
           ` : ''}
-        </div>
-      </td>
-      <td data-label="Reputasi Mahasiswa">
-        <div class="reputation-badge">
-          <i data-lucide="star" style="width: 12px; height: 12px; fill: currentColor;"></i>
-          <strong>${req.borrower.rating || 5.0}</strong>
-          <span style="color: var(--color-foggy);">(${req.borrower.onTimeRate || '100%'} Tepat Waktu)</span>
         </div>
       </td>
       <td data-label="Detail Pinjaman">
@@ -1584,17 +1589,7 @@ function completeActiveLoan() {
   if (waBtn) waBtn.style.display = "none";
 
   renderPinjamanSaya();
-
-  // Open Rating Modal
-  const ratingModal = document.getElementById("modalBeriRating");
-  if (ratingModal) ratingModal.classList.add("active");
-}
-
-function submitRatingReview(e) {
-  e.preventDefault();
-  const modal = document.getElementById("modalBeriRating");
-  if (modal) modal.classList.remove("active");
-  showToast("Terima kasih! Rating & ulasan berhasil disimpan ke profil pemilik.");
+  showToast("Peminjaman selesai! Terima kasih telah mengembalikan tepat waktu.");
 }
 
 // ============================================================================
@@ -1714,7 +1709,6 @@ function renderProfil() {
   const heroName = document.getElementById("profileHeroName");
   const heroSub = document.getElementById("profileHeroSub");
   const heroEmail = document.getElementById("profileHeroEmail");
-  const metricRating = document.getElementById("profileMetricRating");
   const metricOnTime = document.getElementById("profileMetricOnTime");
   const metricCount = document.getElementById("profileMetricItemsCount");
 
@@ -1722,7 +1716,6 @@ function renderProfil() {
   if (heroName) heroName.textContent = user.name;
   if (heroSub) heroSub.textContent = `${user.prodi} · NIM ${user.nim}`;
   if (heroEmail) heroEmail.textContent = user.email || `${user.nim}@student.manawi.ac.id`;
-  if (metricRating) metricRating.textContent = `${user.rating || 5.0}`;
   if (metricOnTime) metricOnTime.textContent = user.onTimeRate || "100%";
   if (metricCount) metricCount.textContent = myItems.length;
 
@@ -1730,7 +1723,6 @@ function renderProfil() {
   if (user && user.id && window.ManawiSupabase) {
     window.ManawiSupabase.fetchUserProfile(user.id).then(profile => {
       if (profile) {
-        if (metricRating) metricRating.textContent = `${Number(profile.rating_kepercayaan) || 5.0}`;
         if (metricOnTime) metricOnTime.textContent = `${profile.persentase_tepat_waktu || 100}%`;
       }
     }).catch(e => console.warn("Supabase fetchUserProfile notice:", e));
@@ -1906,6 +1898,7 @@ async function submitNewItem(e) {
 
   const title = document.getElementById("newItemTitle").value.trim();
   const category = document.getElementById("newItemCategory").value;
+  const condition = document.getElementById("newItemCondition") ? document.getElementById("newItemCondition").value : "Baik";
   const description = document.getElementById("newItemDesc").value.trim();
   const ownerWa = document.getElementById("newItemOwnerWa") ? document.getElementById("newItemOwnerWa").value.trim() : "";
   const user = store.state.currentUser;
@@ -1958,6 +1951,7 @@ async function submitNewItem(e) {
     id: "item-" + Date.now(),
     title: title,
     category: category,
+    condition: condition,
     status: "Tersedia",
     isFavorite: false,
     owner_id: user.id,
@@ -1968,9 +1962,7 @@ async function submitNewItem(e) {
       name: user.name,
       nim: user.nim,
       prodi: user.prodi,
-      whatsapp: ownerWa,
-      rating: user.rating || 5.0,
-      reviews: 0
+      whatsapp: ownerWa
     },
     image: finalImage,
     description: description || "Barang dalam kondisi baik dan siap digunakan untuk keperluan perkuliahan.",
@@ -1998,10 +1990,11 @@ async function submitNewItem(e) {
         no_whatsapp: ownerWa
       });
 
+      const descWithCondition = `[Kondisi: ${condition}] ${description || "Barang dalam kondisi baik dan siap digunakan untuk keperluan perkuliahan."}`;
       const savedSbItem = await window.ManawiSupabase.sbInsertItem({
         nama_barang: title,
         kategori: category,
-        deskripsi_kondisi: description || "Barang dalam kondisi baik dan siap digunakan untuk keperluan perkuliahan.",
+        deskripsi_kondisi: descWithCondition,
         foto_barang_url: finalImage,
         lokasi_default: "Gedung Kuliah Bersama (GKB)"
       }, user.id);

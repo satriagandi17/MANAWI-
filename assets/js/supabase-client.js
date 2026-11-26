@@ -324,37 +324,43 @@ async function sbFetchItems() {
       data = fallbackRes.data;
     }
 
-    return (data || []).map(item => ({
-      id: item.id,
-      owner_id: item.owner_id,
-      owner_whatsapp: item.profiles ? (item.profiles.no_whatsapp || "") : "",
-      title: item.nama_barang,
-      category: item.kategori,
-      status: item.is_available ? "Tersedia" : "Tidak Tersedia",
-      isFavorite: false,
-      owner: {
-        id: item.owner_id,
-        name: item.profiles ? item.profiles.nama_lengkap : "Mahasiswa",
-        nim: item.profiles ? item.profiles.nim : "-",
-        prodi: item.profiles ? item.profiles.program_studi : "-",
-        whatsapp: item.profiles ? (item.profiles.no_whatsapp || "") : "",
-        rating: item.profiles ? Number(item.profiles.rating_kepercayaan) : 5.0,
-        reviews: 12
-      },
-      image: item.foto_barang_url,
-      description: item.deskripsi_kondisi,
-      locationDefault: item.lokasi_default || "Gedung Kuliah Bersama (GKB)",
-      slots: [
-        { time: "08:00 - 09:00", available: true },
-        { time: "09:00 - 10:00", available: true },
-        { time: "10:00 - 11:00", available: true },
-        { time: "11:00 - 12:00", available: true },
-        { time: "13:00 - 14:00", available: true },
-        { time: "14:00 - 15:00", available: true },
-        { time: "15:00 - 16:00", available: true },
-        { time: "16:00 - 17:00", available: true }
-      ]
-    }));
+    return (data || []).map(item => {
+      const rawDesc = item.deskripsi_kondisi || "";
+      const condMatch = rawDesc.match(/^\[Kondisi:\s*([^\]]+)\]\s*/i);
+      const condition = condMatch ? condMatch[1].trim() : "Baik";
+      const cleanDesc = condMatch ? rawDesc.replace(condMatch[0], "").trim() : rawDesc;
+
+      return {
+        id: item.id,
+        owner_id: item.owner_id,
+        owner_whatsapp: item.profiles ? (item.profiles.no_whatsapp || "") : "",
+        title: item.nama_barang,
+        category: item.kategori,
+        condition: condition,
+        status: item.is_available ? "Tersedia" : "Tidak Tersedia",
+        isFavorite: false,
+        owner: {
+          id: item.owner_id,
+          name: item.profiles ? item.profiles.nama_lengkap : "Mahasiswa",
+          nim: item.profiles ? item.profiles.nim : "-",
+          prodi: item.profiles ? item.profiles.program_studi : "-",
+          whatsapp: item.profiles ? (item.profiles.no_whatsapp || "") : ""
+        },
+        image: item.foto_barang_url,
+        description: cleanDesc,
+        locationDefault: item.lokasi_default || "Gedung Kuliah Bersama (GKB)",
+        slots: [
+          { time: "08:00 - 09:00", available: true },
+          { time: "09:00 - 10:00", available: true },
+          { time: "10:00 - 11:00", available: true },
+          { time: "11:00 - 12:00", available: true },
+          { time: "13:00 - 14:00", available: true },
+          { time: "14:00 - 15:00", available: true },
+          { time: "15:00 - 16:00", available: true },
+          { time: "16:00 - 17:00", available: true }
+        ]
+      };
+    });
   } catch (e) {
     console.warn("Exception fetching items from Supabase:", e);
     return null;
