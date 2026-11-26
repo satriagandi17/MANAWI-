@@ -2111,10 +2111,11 @@ async function handleCompleteProfileSubmit(e) {
     return;
   }
 
+  let profileSyncResult = null;
   try {
     if (window.ManawiSupabase && user.id) {
       showToast("Menyimpan profil mahasiswa...");
-      await window.ManawiSupabase.updateUserProfile(user.id, {
+      profileSyncResult = await window.ManawiSupabase.updateUserProfile(user.id, {
         nama_lengkap: name,
         nim: nim,
         program_studi: prodi,
@@ -2149,7 +2150,11 @@ async function handleCompleteProfileSubmit(e) {
   renderPermintaanTable();
   renderFavorit();
   renderDetail();
-  showToast(`Selamat datang di Manawi, ${name}!`);
+  if (profileSyncResult && profileSyncResult.metadataOnly) {
+    showToast("Profil tersimpan di akun Google! (Aktifkan RLS INSERT policy tabel profiles di Supabase agar tersinkron ke DB)");
+  } else {
+    showToast(`Selamat datang di Manawi, ${name}!`);
+  }
 }
 
 function updateUserHeaderState() {

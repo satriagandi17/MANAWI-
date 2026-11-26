@@ -694,41 +694,68 @@ async function fetchUserProfile(userId) {
 
 async function updateUserProfile(userId, updates) {
   if (!sb || !userId) return null;
+
+  // 1. Selalu simpan ke Supabase Auth user_metadata lebih dulu (selalu berhasil untuk user yang login)
+  const { error: authMetaError } = await sb.auth.updateUser({
+    data: {
+      nama_lengkap: updates.nama_lengkap,
+      nim: updates.nim,
+      program_studi: updates.program_studi,
+      no_whatsapp: updates.no_whatsapp || ""
+    }
+  });
+  if (authMetaError) {
+    console.warn("Auth metadata update notice:", authMetaError.message);
+  }
+
+  // 2. Sinkronkan ke tabel public.profiles (cek apakah baris sudah ada agar UPDATE tidak memicu INSERT RLS)
   try {
-    const upsertPayload = {
-      id: userId,
+    const profileFields = {
       nama_lengkap: updates.nama_lengkap,
       nim: updates.nim,
       program_studi: updates.program_studi,
       updated_at: new Date().toISOString()
     };
     if (updates.no_whatsapp) {
-      upsertPayload.no_whatsapp = updates.no_whatsapp;
+      profileFields.no_whatsapp = updates.no_whatsapp;
     }
 
-    // Use upsert so first-time Google OAuth users get a profiles row created cleanly
-    const { data, error } = await sb
+    const { data: existing } = await sb
       .from('profiles')
-      .upsert([upsertPayload], { onConflict: 'id' })
-      .select();
+      .select('id')
+      .eq('id', userId)
+      .maybeSingle();
 
-    if (error) throw error;
+    if (existing) {
+      const { data, error } = await sb
+        .from('profiles')
+        .update(profileFields)
+        .eq('id', userId)
+        .select();
 
-    // Also sync to Supabase Auth user metadata as backup
-    try {
-      await sb.auth.updateUser({
-        data: {
-          nama_lengkap: updates.nama_lengkap,
-          nim: updates.nim,
-          program_studi: updates.program_studi,
-          no_whatsapp: updates.no_whatsapp || ""
+      if (error) {
+        if (error.code === '42501' || (error.message && error.message.toLowerCase().includes('row-level security'))) {
+          console.warn("Profiles UPDATE RLS notice:", error.message);
+          return { metadataOnly: true, rlsError: error.message };
         }
-      });
-    } catch (metaErr) {
-      console.warn("Auth metadata sync notice:", metaErr.message);
-    }
+        throw error;
+      }
+      return data ? data[0] : null;
+    } else {
+      const { data, error } = await sb
+        .from('profiles')
+        .insert([{ id: userId, ...profileFields }])
+        .select();
 
-    return data ? data[0] : null;
+      if (error) {
+        if (error.code === '42501' || (error.message && error.message.toLowerCase().includes('row-level security'))) {
+          console.warn("Profiles INSERT RLS notice (perlu policy INSERT di Supabase):", error.message);
+          return { metadataOnly: true, rlsError: error.message };
+        }
+        throw error;
+      }
+      return data ? data[0] : null;
+    }
   } catch (e) {
     console.warn("updateUserProfile exception:", e);
     throw e;
