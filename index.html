@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manawi — Sistem Peminjaman Barang Komunitas Mahasiswa</title>
   <link rel="icon" type="image/svg+xml" href="assets/images/logo-manawi.svg">
-  <link rel="stylesheet" href="assets/css/styles.css?v=2.2">
+  <link rel="stylesheet" href="assets/css/styles.css?v=2.3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -65,6 +65,12 @@
 
     <!-- Right Header Actions -->
     <div class="header-actions">
+      <!-- Tombol Panduan Penggunaan -->
+      <button type="button" class="btn-header-guide" id="headerGuideBtn" onclick="openGuideModal()" title="Cara Menggunakan Manawi" aria-label="Cara Menggunakan Manawi">
+        <i data-lucide="help-circle"></i>
+        <span class="guide-btn-label">Panduan</span>
+      </button>
+
       <!-- Tombol Login (ditampilkan jika belum login) -->
       <button type="button" class="btn-header-login" id="headerLoginBtn" onclick="openAuthModal('login')">
         Login Mahasiswa
@@ -1520,14 +1526,65 @@
     </div>
   </div>
 
+  <!-- Modal Panduan Penggunaan Interaktif -->
+  <div class="modal-backdrop guide-modal-backdrop" id="modalPanduan" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-sheet guide-modal-sheet">
+      <div class="modal-header guide-modal-header">
+        <div>
+          <h3 class="modal-title" id="guideModalTitle">Cara Menggunakan Manawi</h3>
+          <p class="modal-subtitle">Ikuti langkah mudah meminjam &amp; meminjamkan barang kampus</p>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeGuideModal()" aria-label="Tutup Panduan">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="guide-modal-body">
+        <!-- Segmented Control Role Switcher -->
+        <div class="guide-segmented-control" role="tablist" aria-label="Pilih Peran Panduan">
+          <div class="guide-segmented-slider" id="guideSegmentedSlider"></div>
+          <button type="button" class="guide-tab-btn active" id="guideTabBorrower" role="tab" aria-selected="true" onclick="switchGuideRole('borrower')">
+            <i data-lucide="user-check"></i>
+            <span>Untuk Peminjam</span>
+          </button>
+          <button type="button" class="guide-tab-btn" id="guideTabOwner" role="tab" aria-selected="false" onclick="switchGuideRole('owner')">
+            <i data-lucide="package"></i>
+            <span>Untuk Pemilik</span>
+          </button>
+        </div>
+
+        <!-- Step-by-Step Animated Carousel Content -->
+        <div class="guide-stage-wrapper" id="guideSlideContainer">
+          <!-- Injected dynamically via app.js -->
+        </div>
+
+        <!-- Progress Dots -->
+        <div class="guide-dots-row" id="guideDotsRow" aria-label="Progres Langkah">
+          <!-- Injected dynamically via app.js -->
+        </div>
+      </div>
+
+      <div class="guide-modal-footer">
+        <button type="button" class="btn-guide-prev" id="btnGuidePrev" onclick="prevGuideStep()">
+          <i data-lucide="chevron-left"></i>
+          <span>Sebelumnya</span>
+        </button>
+        <button type="button" class="btn-guide-next" id="btnGuideNext" onclick="nextGuideStep()">
+          <span>Lanjut</span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- Supabase JS Client v2 CDN & Integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/supabase-client.js?v=2.2"></script>
+  <script src="assets/js/supabase-client.js?v=2.3"></script>
 
   <!-- Core Script -->
-  <script src="assets/js/app.js?v=2.2"></script>
+  <script src="assets/js/app.js?v=2.3"></script>
 </body>
 </html>

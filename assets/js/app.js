@@ -2458,13 +2458,238 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
-  // Global Escape Key Listener for Modals
+  // Global Keyboard Navigation & Escape Key Listener for Modals
   document.addEventListener("keydown", (e) => {
+    const guideModal = document.getElementById("modalPanduan");
+    if (guideModal && guideModal.classList.contains("active")) {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (guideState.step < GUIDE_STEPS[guideState.role].length - 1) {
+          nextGuideStep();
+        }
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (guideState.step > 0) {
+          prevGuideStep();
+        }
+        return;
+      }
+    }
+
     if (e.key === "Escape" || e.key === "Esc") {
       document.querySelectorAll(".modal-backdrop.active").forEach(m => m.classList.remove("active"));
     }
   });
 });
+
+// ============================================================================
+// Interactive Guide Modal ("Cara Menggunakan Manawi")
+// ============================================================================
+
+const GUIDE_STEPS = {
+  borrower: [
+    {
+      icon: "search",
+      title: "Cari & Cek Jadwal",
+      desc: "Gunakan kolom pencarian atau katalog untuk menemukan barang kampus yang sedang berstatus Tersedia.",
+      miniIcon: "calendar-check",
+      miniText: "Filter Katalog & Slot Jam",
+      miniTag: "Tersedia"
+    },
+    {
+      icon: "id-card",
+      title: "Ajukan & Verifikasi KTM",
+      desc: "Klik Ajukan Pinjaman, pilih durasi jam, lalu unggah foto KTM sebagai jaminan identitas mahasiswa.",
+      miniIcon: "upload-cloud",
+      miniText: "Unggah Foto KTM Kampus",
+      miniTag: "Terverifikasi"
+    },
+    {
+      icon: "message-circle",
+      title: "Tunggu Persetujuan & Chat WA",
+      desc: "Pantau status di menu Pinjaman Saya. Setelah disetujui, hubungi pemilik lewat tombol WhatsApp untuk janjian ambil barang.",
+      miniIcon: "check-circle-2",
+      miniText: "Koordinasi COD via WhatsApp",
+      miniTag: "Disetujui"
+    },
+    {
+      icon: "clock",
+      title: "Kembalikan Tepat Waktu",
+      desc: "Perhatikan timer hitung mundur di halaman Pinjaman Saya dan kembalikan barang sesuai lokasi yang disepakati.",
+      miniIcon: "map-pin",
+      miniText: "Timer Aktif & Lokasi COD",
+      miniTag: "Tepat Waktu"
+    }
+  ],
+  owner: [
+    {
+      icon: "package-plus",
+      title: "Tambah Barang",
+      desc: "Buka menu Kelola Inventaris lalu unggah foto, nama, dan kondisi barang yang ingin kamu pinjamkan.",
+      miniIcon: "image",
+      miniText: "Kelola Inventaris Pribadi",
+      miniTag: "Siap Pinjam"
+    },
+    {
+      icon: "inbox",
+      title: "Cek Permintaan Masuk",
+      desc: "Buka menu Permintaan Masuk untuk melihat daftar mahasiswa yang mengajukan pinjaman beserta foto KTM mereka.",
+      miniIcon: "bell",
+      miniText: "Tinjau Profil & Foto KTM",
+      miniTag: "Menunggu"
+    },
+    {
+      icon: "check-circle-2",
+      title: "Setujui atau Tolak",
+      desc: "Verifikasi jadwal dan KTM peminjam, lalu klik Setujui agar barang otomatis berstatus Dipinjam.",
+      miniIcon: "shield-check",
+      miniText: "Status Inventaris Sinkron",
+      miniTag: "Dipinjam"
+    },
+    {
+      icon: "rotate-ccw",
+      title: "Konfirmasi Pengembalian",
+      desc: "Setelah barang kembali dengan aman, tandai transaksi selesai atau atur ulang status ketersediaan di Kelola Inventaris.",
+      miniIcon: "package",
+      miniText: "Aktifkan Kembali Ketersediaan",
+      miniTag: "Selesai"
+    }
+  ]
+};
+
+const guideState = {
+  role: "borrower",
+  step: 0,
+  direction: "fade-in"
+};
+
+function renderGuideStep() {
+  const steps = GUIDE_STEPS[guideState.role] || GUIDE_STEPS.borrower;
+  const current = steps[guideState.step] || steps[0];
+  const container = document.getElementById("guideSlideContainer");
+  const dotsRow = document.getElementById("guideDotsRow");
+  const segmented = document.querySelector(".guide-segmented-control");
+  const tabBorrower = document.getElementById("guideTabBorrower");
+  const tabOwner = document.getElementById("guideTabOwner");
+  const btnPrev = document.getElementById("btnGuidePrev");
+  const btnNext = document.getElementById("btnGuideNext");
+
+  if (segmented) {
+    segmented.classList.toggle("role-owner", guideState.role === "owner");
+  }
+  if (tabBorrower) {
+    const isBorrower = guideState.role === "borrower";
+    tabBorrower.classList.toggle("active", isBorrower);
+    tabBorrower.setAttribute("aria-selected", String(isBorrower));
+  }
+  if (tabOwner) {
+    const isOwner = guideState.role === "owner";
+    tabOwner.classList.toggle("active", isOwner);
+    tabOwner.setAttribute("aria-selected", String(isOwner));
+  }
+
+  if (container) {
+    container.innerHTML = `
+      <div class="guide-step-card ${guideState.direction}">
+        <div class="guide-illustration-stage" aria-hidden="true">
+          <div class="guide-pulse-ring"></div>
+          <div class="guide-icon-circle">
+            <i data-lucide="${current.icon}"></i>
+          </div>
+        </div>
+        <span class="guide-step-badge">Langkah ${guideState.step + 1} dari ${steps.length}</span>
+        <h4 class="guide-step-title">${current.title}</h4>
+        <p class="guide-step-desc">${current.desc}</p>
+        <div class="guide-mini-ui">
+          <span class="guide-mini-ui-left">
+            <i data-lucide="${current.miniIcon}"></i>
+            <span>${current.miniText}</span>
+          </span>
+          <span class="guide-mini-ui-tag">${current.miniTag}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  if (dotsRow) {
+    dotsRow.innerHTML = steps.map((_, idx) => `
+      <button type="button"
+              class="guide-dot-btn ${idx === guideState.step ? "active" : ""}"
+              onclick="goToGuideStep(${idx})"
+              aria-label="Langkah ${idx + 1}"></button>
+    `).join("");
+  }
+
+  if (btnPrev) {
+    btnPrev.disabled = guideState.step === 0;
+  }
+
+  if (btnNext) {
+    const isLast = guideState.step === steps.length - 1;
+    btnNext.classList.toggle("is-final", isLast);
+    btnNext.innerHTML = isLast
+      ? `<span>Mengerti, Mulai Pakai</span><i data-lucide="check"></i>`
+      : `<span>Lanjut</span><i data-lucide="chevron-right"></i>`;
+  }
+
+  refreshIcons();
+}
+
+function openGuideModal(defaultRole = "borrower") {
+  guideState.role = defaultRole === "owner" ? "owner" : "borrower";
+  guideState.step = 0;
+  guideState.direction = "fade-in";
+
+  const modal = document.getElementById("modalPanduan");
+  if (modal) {
+    modal.classList.add("active");
+    renderGuideStep();
+  }
+}
+
+function closeGuideModal() {
+  const modal = document.getElementById("modalPanduan");
+  if (modal) {
+    modal.classList.remove("active");
+  }
+}
+
+function switchGuideRole(role) {
+  if (guideState.role === role) return;
+  guideState.role = role === "owner" ? "owner" : "borrower";
+  guideState.step = 0;
+  guideState.direction = "fade-in";
+  renderGuideStep();
+}
+
+function goToGuideStep(targetIdx) {
+  const steps = GUIDE_STEPS[guideState.role] || GUIDE_STEPS.borrower;
+  if (targetIdx < 0 || targetIdx >= steps.length || targetIdx === guideState.step) return;
+  guideState.direction = targetIdx > guideState.step ? "slide-in-right" : "slide-in-left";
+  guideState.step = targetIdx;
+  renderGuideStep();
+}
+
+function prevGuideStep() {
+  if (guideState.step > 0) {
+    guideState.direction = "slide-in-left";
+    guideState.step -= 1;
+    renderGuideStep();
+  }
+}
+
+function nextGuideStep() {
+  const steps = GUIDE_STEPS[guideState.role] || GUIDE_STEPS.borrower;
+  if (guideState.step < steps.length - 1) {
+    guideState.direction = "slide-in-right";
+    guideState.step += 1;
+    renderGuideStep();
+  } else {
+    closeGuideModal();
+  }
+}
 
 // ============================================================================
 // Footer Interactive Modal Handlers
@@ -2485,6 +2710,12 @@ function closeFooterModal(modalId) {
   }
 }
 
+window.openGuideModal = openGuideModal;
+window.closeGuideModal = closeGuideModal;
+window.switchGuideRole = switchGuideRole;
+window.goToGuideStep = goToGuideStep;
+window.prevGuideStep = prevGuideStep;
+window.nextGuideStep = nextGuideStep;
 window.openFooterModal = openFooterModal;
 window.closeFooterModal = closeFooterModal;
 window.refreshIcons = refreshIcons;
