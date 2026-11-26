@@ -810,7 +810,7 @@ function renderKatalog() {
 
   const landingGrid = document.getElementById("landingPreviewGrid");
   if (landingGrid) {
-    const landingItems = items.length >= 7 ? items.slice(0, 7) : items;
+    const landingItems = items.slice(0, 15);
     landingGrid.innerHTML = landingItems.map(renderCardHtml).join("");
   }
   refreshIcons();
@@ -922,8 +922,21 @@ function resetSearch() {
 function scrollCatalog(direction) {
   const container = document.getElementById("landingPreviewGrid") || document.getElementById("katalogGrid");
   if (!container) return;
-  const amount = direction === "left" ? -340 : 340;
-  container.scrollBy({ left: amount, behavior: "smooth" });
+  const card = container.querySelector(".listing-card");
+  const step = card ? (card.offsetWidth + 14) * (window.innerWidth <= 768 ? 1 : 2) : 340;
+  if (direction === "left") {
+    if (container.scrollLeft <= 2) {
+      container.scrollTo({ left: container.scrollWidth, behavior: "smooth" });
+    } else {
+      container.scrollBy({ left: -step, behavior: "smooth" });
+    }
+  } else {
+    if (container.scrollLeft + container.clientWidth >= container.scrollWidth - 2) {
+      container.scrollTo({ left: 0, behavior: "smooth" });
+    } else {
+      container.scrollBy({ left: step, behavior: "smooth" });
+    }
+  }
 }
 
 // ============================================================================
