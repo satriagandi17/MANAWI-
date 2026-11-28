@@ -5637,3 +5637,54 @@ td .badge-status {
     max-width: calc(50% - 5px) !important;
   }
 }
+
+/* Header Guide Spotlight & Floating Pointer */
+.btn-header-guide {
+  position: relative;
+}
+
+.btn-header-guide.guide-spotlight {
+  border-color: #2563eb !important;
+  background-color: #eff6ff !important;
+  color: #1d4ed8 !important;
+  animation: guideHeaderPulse 0.9s ease-in-out 3;
+}
+
+@keyframes guideHeaderPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35); transform: scale(1); }
+  50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); transform: scale(1.05); }
+}
+
+.guide-pointer-hint {
+  position: fixed;
+  z-index: 1200;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: guideHintPop 0.25s ease-out;
+}
+
+.guide-pointer-hint::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 10px;
+  height: 10px;
+  background: #0f172a;
+}
+
+@keyframes guideHintPop {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}

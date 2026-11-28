@@ -2781,6 +2781,46 @@ function closeFooterModal(modalId) {
   }
 }
 
+let guideSpotlightTimer = null;
+
+function focusHeaderGuide() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const guideBtn = document.getElementById("headerGuideBtn");
+  if (!guideBtn) return;
+
+  // Hapus hint lama jika ada
+  const oldHint = document.getElementById("guidePointerHint");
+  if (oldHint) oldHint.remove();
+  if (guideSpotlightTimer) clearTimeout(guideSpotlightTimer);
+
+  guideBtn.classList.remove("guide-spotlight");
+  void guideBtn.offsetWidth;
+  guideBtn.classList.add("guide-spotlight");
+
+  // Tampilkan balon penunjuk tepat di bawah tombol Panduan di header
+  setTimeout(() => {
+    const rect = guideBtn.getBoundingClientRect();
+    const hint = document.createElement("div");
+    hint.id = "guidePointerHint";
+    hint.className = "guide-pointer-hint";
+    hint.innerHTML = `<i data-lucide="arrow-up" style="width:14px;height:14px;"></i><span>Klik tombol Panduan ini</span>`;
+    document.body.appendChild(hint);
+    refreshIcons();
+
+    const hintRect = hint.getBoundingClientRect();
+    const leftPos = Math.max(12, Math.min(window.innerWidth - hintRect.width - 12, rect.left + rect.width / 2 - hintRect.width / 2));
+    hint.style.top = `${rect.bottom + 10}px`;
+    hint.style.left = `${leftPos}px`;
+
+    guideSpotlightTimer = setTimeout(() => {
+      guideBtn.classList.remove("guide-spotlight");
+      hint.remove();
+    }, 3500);
+  }, 400);
+}
+
+window.focusHeaderGuide = focusHeaderGuide;
 window.openGuideModal = openGuideModal;
 window.closeGuideModal = closeGuideModal;
 window.switchGuideRole = switchGuideRole;
