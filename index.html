@@ -863,11 +863,6 @@
         <h5>Pusat Informasi & Bantuan</h5>
         <ul class="footer-links-list">
           <li>
-            <button type="button" class="footer-link-btn" onclick="openFooterModal('modalPanduanPinjam')">
-              Panduan Pinjam Barang
-            </button>
-          </li>
-          <li>
             <button type="button" class="footer-link-btn" onclick="openFooterModal('modalKetentuanKtm')">
               Ketentuan Jaminan KTM
             </button>
@@ -1103,54 +1098,6 @@
   <!-- ========================================================================
        Interactive Modals for Footer
        ======================================================================== -->
-
-  <!-- Modal Footer 1: Panduan Pinjam Barang -->
-  <div class="modal-backdrop" id="modalPanduanPinjam">
-    <div class="modal-sheet" style="max-width: 600px;">
-      <div class="modal-header">
-        <div>
-          <h3 class="modal-title">Panduan Pinjam Barang</h3>
-          <p style="font-size: 12px; color: var(--color-foggy);">4 Langkah Mudah Meminjam Perlengkapan Kuliah</p>
-        </div>
-        <button type="button" class="modal-close-btn" onclick="closeFooterModal('modalPanduanPinjam')" aria-label="Tutup"><i data-lucide="x"></i></button>
-      </div>
-      <div class="modal-body">
-        <div class="footer-modal-steps">
-          <div class="footer-step-card">
-            <div class="footer-step-num">1</div>
-            <div class="footer-step-content">
-              <h4>Cari Barang & Cek Jadwal Kosong</h4>
-              <p>Jelajahi katalog perlengkapan kuliah (kalkulator, proyektor, kabel HDMI, jas lab). Buka halaman detail untuk melihat jadwal ketersediaan jam per jam (08.00 - 17.00) dan klik slot yang kosong.</p>
-            </div>
-          </div>
-          <div class="footer-step-card">
-            <div class="footer-step-num">2</div>
-            <div class="footer-step-content">
-              <h4>Ajukan Pinjam & Unggah Jaminan KTM</h4>
-              <p>Isi formulir peminjaman singkat, tentukan titik temu COD di area kampus (seperti GKB, Perpustakaan, atau Kantin FT), lalu unggah foto KTM mahasiswa aktif sebagai bukti jaminan identitas.</p>
-            </div>
-          </div>
-          <div class="footer-step-card">
-            <div class="footer-step-num">3</div>
-            <div class="footer-step-content">
-              <h4>Tunggu Persetujuan Pemilik & COD di Kampus</h4>
-              <p>Pemilik barang akan memeriksa permohonan Anda. Setelah disetujui, lakukan serah-terima barang di lokasi COD yang telah disepakati bersama.</p>
-            </div>
-          </div>
-          <div class="footer-step-card">
-            <div class="footer-step-num">4</div>
-            <div class="footer-step-content">
-              <h4>Kembalikan Tepat Waktu Sebelum Countdown Habis</h4>
-              <p>Pantau sisa waktu pinjam secara real-time di menu "Pinjaman Saya". Kembalikan barang sebelum batas waktu habis dan beri ulasan rating untuk menjaga reputasi komunitas.</p>
-            </div>
-          </div>
-        </div>
-        <div style="margin-top: 20px; text-align: right;">
-          <button type="button" class="btn-primary-action" style="width: auto; padding: 10px 24px;" onclick="closeFooterModal('modalPanduanPinjam')">Mengerti</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- Modal Footer 2: Ketentuan Jaminan KTM -->
   <div class="modal-backdrop" id="modalKetentuanKtm">
