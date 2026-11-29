@@ -11,6 +11,50 @@
 // Helper untuk encode SVG data URI agar bebas tanda kutip ganda yang merusak atribut HTML
 const makeSvgUri = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
 
+const ID_SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+function getLocalDateString(dateObj = new Date()) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const d = String(dateObj.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function formatShortDateId(isoDate) {
+  if (!isoDate || typeof isoDate !== "string") return "";
+  const parts = isoDate.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return isoDate;
+  return `${parts[2]} ${ID_SHORT_MONTHS[parts[1] - 1] || ""}`;
+}
+
+function formatDurationSummary(totalMinutes) {
+  if (!totalMinutes || totalMinutes <= 0) return "0 Menit";
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const mins = totalMinutes % 60;
+  const parts = [];
+  if (days > 0) parts.push(`${days} Hari`);
+  if (hours > 0) parts.push(`${hours} Jam`);
+  if (mins > 0 && days === 0) parts.push(`${mins} Menit`);
+  return parts.join(" ");
+}
+
+function formatLoanScheduleLabel({ startDate, endDate, startTime, endTime }) {
+  if (!startDate || !startTime || !endTime) {
+    return startTime && endTime ? `${startTime} - ${endTime}` : "-";
+  }
+  const resolvedEnd = endDate || startDate;
+  const sDt = new Date(`${startDate}T${startTime}:00`);
+  const eDt = new Date(`${resolvedEnd}T${endTime}:00`);
+  const diffMins = (!isNaN(sDt) && !isNaN(eDt) && eDt > sDt) ? Math.round((eDt - sDt) / 60000) : 0;
+  const durLabel = diffMins > 0 ? formatDurationSummary(diffMins) : "";
+
+  if (resolvedEnd !== startDate) {
+    return `${formatShortDateId(startDate)} (${startTime}) - ${formatShortDateId(resolvedEnd)} (${endTime})${durLabel ? ` • ${durLabel}` : ""}`;
+  }
+  return `${formatShortDateId(startDate)} • ${startTime} - ${endTime}${durLabel ? ` (${durLabel})` : ""}`;
+}
+
 const SVG_ICONS = {
   itemDefault: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="none"><rect width="400" height="400" fill="#f1f5f9"/><g stroke="#94a3b8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M200 120l75 42v76l-75 42-75-42v-76l75-42z"/><path d="M125 162l75 42 75-42"/><path d="M200 204v76"/></g></svg>`),
   ktmDefault: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="500" height="320" viewBox="0 0 500 320" fill="#ffffff"><rect width="500" height="320" rx="16" fill="#1e293b"/><rect x="20" y="20" width="460" height="60" rx="8" fill="#ff385c"/><text x="40" y="56" font-family="sans-serif" font-weight="bold" font-size="20" fill="#ffffff">KARTU TANDA MAHASISWA</text><rect x="40" y="110" width="110" height="140" rx="8" fill="#cbd5e1"/><circle cx="95" cy="160" r="35" fill="#64748b"/><path d="M55 235 C55 200, 135 200, 135 235 Z" fill="#64748b"/><text x="180" y="140" font-family="sans-serif" font-weight="bold" font-size="16" fill="#ffffff">Ahmad Farhan</text><text x="180" y="170" font-family="sans-serif" font-size="14" fill="#94a3b8">NIM: 230411100055</text><text x="180" y="200" font-family="sans-serif" font-size="14" fill="#94a3b8">Teknik Industri</text><text x="180" y="230" font-family="sans-serif" font-weight="bold" font-size="12" fill="#10b981">VERIFIED STUDENT ID</text></svg>`)
@@ -193,8 +237,15 @@ class AppStore {
       }
     }
 
+    const todayStr = getLocalDateString();
     this.selectedItemId = null;
+    this.scheduleMode = "slots"; // "slots" | "flexible"
+    this.slotDate = todayStr;
     this.selectedTimeSlots = ["09:00 - 10:00"];
+    this.flexStartDate = todayStr;
+    this.flexStartTime = "18:00";
+    this.flexEndDate = todayStr;
+    this.flexEndTime = "21:00";
     this.uploadedKtmBase64 = null;
     this.uploadedKtmFile = null;
     this.uploadedItemPhotoBase64 = null;
@@ -545,7 +596,22 @@ function renderKatalog() {
 }
 
 function openItemDetail(id) {
+  const todayStr = getLocalDateString();
   store.selectedItemId = id;
+  store.scheduleMode = "slots";
+  store.slotDate = todayStr;
+  store.flexStartDate = todayStr;
+  store.flexStartTime = "18:00";
+  store.flexEndDate = todayStr;
+  store.flexEndTime = "21:00";
+
+  const item = store.getItem(id);
+  if (item && Array.isArray(item.slots)) {
+    const firstAvail = item.slots.find(s => isSlotAvailableOnDate(item, s, todayStr));
+    store.selectedTimeSlots = firstAvail ? [firstAvail.time] : [];
+  } else {
+    store.selectedTimeSlots = ["09:00 - 10:00"];
+  }
   switchScreen("screen-detail");
 }
 
@@ -684,6 +750,166 @@ function scrollCatalog(direction) {
 // Layar 3: Detail Barang & Interaktif Jadwal Slot Waktu
 // ============================================================================
 
+function isSlotAvailableOnDate(item, slot, dateStr) {
+  if (!slot || slot.available === false) return false;
+  if (!item || !dateStr) return true;
+
+  const parts = (slot.time || "").split(" - ");
+  if (parts.length !== 2) return true;
+  const slotStartMs = new Date(`${dateStr}T${parts[0].trim()}:00`).getTime();
+  const slotEndMs = new Date(`${dateStr}T${parts[1].trim()}:00`).getTime();
+  if (isNaN(slotStartMs) || isNaN(slotEndMs)) return true;
+
+  const activeStatuses = new Set(["Disetujui", "Sedang Dipinjam"]);
+  const overlapping = (store.state.incomingRequests || []).some(req => {
+    if (!req || req.itemId !== item.id || !activeStatuses.has(req.status)) return false;
+    if (!req.startDate || !req.startTime || !req.endTime) return false;
+    const rEndDate = req.endDate || req.startDate;
+    const reqStartMs = new Date(`${req.startDate}T${req.startTime}:00`).getTime();
+    const reqEndMs = new Date(`${rEndDate}T${req.endTime}:00`).getTime();
+    if (isNaN(reqStartMs) || isNaN(reqEndMs)) return false;
+    return slotStartMs < reqEndMs && slotEndMs > reqStartMs;
+  });
+  return !overlapping;
+}
+
+function getSelectedScheduleInfo() {
+  const todayStr = getLocalDateString();
+  const mode = store.scheduleMode === "flexible" ? "flexible" : "slots";
+
+  if (mode === "flexible") {
+    const startDate = store.flexStartDate || todayStr;
+    const startTime = store.flexStartTime || "";
+    const endDate = store.flexEndDate || startDate;
+    const endTime = store.flexEndTime || "";
+
+    if (!startDate || !startTime || !endDate || !endTime) {
+      return {
+        mode,
+        valid: false,
+        errorMsg: "Lengkapi tanggal dan jam mulai maupun rencana kembali.",
+        startDate,
+        endDate,
+        startTime,
+        endTime,
+        summaryLabel: "-",
+        ctaText: "Ajukan Peminjaman (Lengkapi Jadwal)"
+      };
+    }
+
+    const startDt = new Date(`${startDate}T${startTime}:00`);
+    const endDt = new Date(`${endDate}T${endTime}:00`);
+    if (isNaN(startDt.getTime()) || isNaN(endDt.getTime()) || endDt <= startDt) {
+      return {
+        mode,
+        valid: false,
+        errorMsg: "Waktu rencana kembali harus lebih besar dari waktu mulai pinjam.",
+        startDate,
+        endDate,
+        startTime,
+        endTime,
+        summaryLabel: "-",
+        ctaText: "Ajukan Peminjaman (Jadwal Belum Valid)"
+      };
+    }
+
+    const diffMins = Math.round((endDt.getTime() - startDt.getTime()) / 60000);
+    const durText = formatDurationSummary(diffMins);
+    const isCrossDay = endDate !== startDate;
+    const ctaText = isCrossDay
+      ? `Ajukan Peminjaman (${durText} • ${formatShortDateId(startDate)} - ${formatShortDateId(endDate)})`
+      : `Ajukan Peminjaman (${startTime} - ${endTime} • ${durText})`;
+
+    return {
+      mode,
+      valid: true,
+      errorMsg: "",
+      startDate,
+      endDate,
+      startTime,
+      endTime,
+      diffMinutes: diffMins,
+      summaryLabel: formatLoanScheduleLabel({ startDate, endDate, startTime, endTime }),
+      ctaText
+    };
+  }
+
+  // Mode 1: Slot Cepat (Jam Kuliah 08:00 - 17:00)
+  const slotDate = store.slotDate || todayStr;
+  const sortedSlots = [...(store.selectedTimeSlots || [])].sort((a, b) => a.localeCompare(b));
+  const count = sortedSlots.length;
+  if (count === 0) {
+    return {
+      mode: "slots",
+      valid: false,
+      errorMsg: "Silakan pilih minimal satu slot waktu peminjaman.",
+      startDate: slotDate,
+      endDate: slotDate,
+      startTime: "09:00",
+      endTime: "10:00",
+      summaryLabel: "-",
+      ctaText: slotDate === todayStr
+        ? "Ajukan Peminjaman di Jam Ini (0 Jam Dipilih)"
+        : `Ajukan Peminjaman (${formatShortDateId(slotDate)} • 0 Jam Dipilih)`
+    };
+  }
+
+  const firstParts = sortedSlots[0].split(" - ");
+  const lastParts = sortedSlots[count - 1].split(" - ");
+  const startTime = (firstParts[0] || "09:00").trim();
+  const endTime = (lastParts[1] || "10:00").trim();
+
+  const startDt = new Date(`${slotDate}T${startTime}:00`);
+  const endDt = new Date(`${slotDate}T${endTime}:00`);
+  const diffMins = (!isNaN(startDt) && !isNaN(endDt) && endDt > startDt)
+    ? Math.round((endDt - startDt) / 60000)
+    : count * 60;
+
+  const ctaText = slotDate === todayStr
+    ? `Ajukan Peminjaman di Jam Ini (${count} Jam Dipilih)`
+    : `Ajukan Peminjaman (${formatShortDateId(slotDate)} • ${count} Jam Dipilih)`;
+
+  return {
+    mode: "slots",
+    valid: true,
+    errorMsg: "",
+    startDate: slotDate,
+    endDate: slotDate,
+    startTime,
+    endTime,
+    diffMinutes: diffMins,
+    summaryLabel: `${formatShortDateId(slotDate)} • ${sortedSlots.join(", ")}`,
+    ctaText
+  };
+}
+
+function updateScheduleActionUI() {
+  const sched = getSelectedScheduleInfo();
+  const validationEl = document.getElementById("flexScheduleValidation");
+  const validationTextEl = document.getElementById("flexScheduleValidationText");
+  const ctaBtn = document.getElementById("btnAjukanPinjam");
+
+  if (validationEl && validationTextEl) {
+    if (store.scheduleMode === "flexible" && !sched.valid && sched.errorMsg) {
+      validationTextEl.textContent = sched.errorMsg;
+      validationEl.style.display = "flex";
+    } else {
+      validationEl.style.display = "none";
+    }
+  }
+
+  if (ctaBtn) {
+    if (store.isUserLoggedIn()) {
+      ctaBtn.textContent = sched.ctaText;
+      ctaBtn.classList.toggle("is-schedule-invalid", store.scheduleMode === "flexible" && !sched.valid);
+    } else {
+      ctaBtn.innerHTML = `<i data-lucide="lock" style="width: 16px; height: 16px; margin-right: 6px;"></i> Login Mahasiswa untuk Meminjam Barang Ini`;
+      ctaBtn.classList.remove("is-schedule-invalid");
+      refreshIcons();
+    }
+  }
+}
+
 function renderDetail() {
   const item = store.getItem(store.selectedItemId) || store.state.items[0];
   const container = document.getElementById("detailViewContainer");
@@ -694,6 +920,20 @@ function renderDetail() {
     refreshIcons();
     return;
   }
+
+  const todayStr = getLocalDateString();
+  if (!store.slotDate || store.slotDate < todayStr) store.slotDate = todayStr;
+  if (!store.flexStartDate || store.flexStartDate < todayStr) store.flexStartDate = todayStr;
+  if (!store.flexEndDate || store.flexEndDate < store.flexStartDate) store.flexEndDate = store.flexStartDate;
+
+  const isFlexMode = store.scheduleMode === "flexible";
+  const slotList = Array.isArray(item.slots) ? item.slots : [];
+  store.selectedTimeSlots = (store.selectedTimeSlots || []).filter(t => {
+    const found = slotList.find(s => s.time === t);
+    return found ? isSlotAvailableOnDate(item, found, store.slotDate) : false;
+  });
+
+  const sched = getSelectedScheduleInfo();
 
   container.innerHTML = `
     <div class="detail-container">
@@ -732,39 +972,170 @@ function renderDetail() {
         </div>
 
         <div class="schedule-picker-section">
-          <div class="schedule-picker-header">
-            <h4>Jadwal Ketersediaan Hari Ini:</h4>
-            <div class="slot-legend">
-              <span class="slot-legend-item"><span class="legend-dot available"></span> Kosong</span>
-              <span class="slot-legend-item"><span class="legend-dot selected"></span> Dipilih</span>
-              <span class="slot-legend-item"><span class="legend-dot booked"></span> Terpakai</span>
-            </div>
+          <div class="schedule-mode-switcher ${isFlexMode ? 'mode-flexible' : ''}" role="tablist" aria-label="Mode Jadwal Peminjaman">
+            <div class="schedule-mode-slider"></div>
+            <button type="button"
+                    class="schedule-mode-btn ${!isFlexMode ? 'active' : ''}"
+                    onclick="setScheduleMode('slots')"
+                    role="tab"
+                    aria-selected="${!isFlexMode}">
+              <i data-lucide="clock"></i>
+              <span>Slot Cepat (Jam Kuliah)</span>
+            </button>
+            <button type="button"
+                    class="schedule-mode-btn ${isFlexMode ? 'active' : ''}"
+                    onclick="setScheduleMode('flexible')"
+                    role="tab"
+                    aria-selected="${isFlexMode}">
+              <i data-lucide="calendar-range"></i>
+              <span>Multi-Hari / Luar Jam</span>
+            </button>
           </div>
 
-          <div class="time-slots-grid" id="detailTimeSlotsGrid">
-            ${item.slots.map(slot => {
-              const isSelected = store.selectedTimeSlots.includes(slot.time);
-              return `
-                <button type="button" 
-                        class="time-slot-btn ${slot.available ? (isSelected ? 'selected' : '') : 'booked'}" 
-                        ${!slot.available ? 'disabled' : ''} 
-                        onclick="toggleSelectSlot('${slot.time}')">
-                  ${slot.time}
-                </button>
-              `;
-            }).join("")}
-          </div>
+          ${!isFlexMode ? `
+            <div class="schedule-picker-header">
+              <div class="slot-date-picker-wrap">
+                <label for="slotDateInput">Tanggal:</label>
+                <input type="date"
+                       id="slotDateInput"
+                       class="schedule-date-input-mini"
+                       value="${store.slotDate}"
+                       min="${todayStr}"
+                       onchange="handleSlotDateChange(this.value)" />
+              </div>
+              <div class="slot-legend">
+                <span class="slot-legend-item"><span class="legend-dot available"></span> Kosong</span>
+                <span class="slot-legend-item"><span class="legend-dot selected"></span> Dipilih</span>
+                <span class="slot-legend-item"><span class="legend-dot booked"></span> Terpakai</span>
+              </div>
+            </div>
+
+            <div class="time-slots-grid" id="detailTimeSlotsGrid">
+              ${slotList.map(slot => {
+                const isAvail = isSlotAvailableOnDate(item, slot, store.slotDate);
+                const isSelected = isAvail && store.selectedTimeSlots.includes(slot.time);
+                return `
+                  <button type="button" 
+                          class="time-slot-btn ${isAvail ? (isSelected ? 'selected' : '') : 'booked'}" 
+                          ${!isAvail ? 'disabled' : ''} 
+                          onclick="toggleSelectSlot('${slot.time}')">
+                    ${slot.time}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          ` : `
+            <div class="flexible-schedule-box" id="flexibleScheduleBox">
+              <div class="flex-schedule-row">
+                <div class="flex-schedule-group-label">
+                  <i data-lucide="calendar-plus"></i>
+                  <span>Mulai Pinjam</span>
+                </div>
+                <div class="flex-schedule-inputs">
+                  <div class="flex-input-field">
+                    <label for="flexStartDate">Tanggal Mulai</label>
+                    <input type="date"
+                           id="flexStartDate"
+                           class="schedule-input-control"
+                           value="${store.flexStartDate}"
+                           min="${todayStr}"
+                           oninput="handleFlexibleScheduleChange()"
+                           onchange="handleFlexibleScheduleChange()" />
+                  </div>
+                  <div class="flex-input-field">
+                    <label for="flexStartTime">Jam Mulai</label>
+                    <input type="time"
+                           id="flexStartTime"
+                           class="schedule-input-control"
+                           value="${store.flexStartTime}"
+                           oninput="handleFlexibleScheduleChange()"
+                           onchange="handleFlexibleScheduleChange()" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex-schedule-row">
+                <div class="flex-schedule-group-label">
+                  <i data-lucide="calendar-check"></i>
+                  <span>Rencana Kembali</span>
+                </div>
+                <div class="flex-schedule-inputs">
+                  <div class="flex-input-field">
+                    <label for="flexEndDate">Tanggal Kembali</label>
+                    <input type="date"
+                           id="flexEndDate"
+                           class="schedule-input-control"
+                           value="${store.flexEndDate}"
+                           min="${store.flexStartDate}"
+                           oninput="handleFlexibleScheduleChange()"
+                           onchange="handleFlexibleScheduleChange()" />
+                  </div>
+                  <div class="flex-input-field">
+                    <label for="flexEndTime">Jam Kembali</label>
+                    <input type="time"
+                           id="flexEndTime"
+                           class="schedule-input-control"
+                           value="${store.flexEndTime}"
+                           oninput="handleFlexibleScheduleChange()"
+                           onchange="handleFlexibleScheduleChange()" />
+                  </div>
+                </div>
+              </div>
+
+              <div id="flexScheduleValidation" class="schedule-validation-msg" style="display: ${!sched.valid && sched.errorMsg ? 'flex' : 'none'};">
+                <i data-lucide="alert-circle"></i>
+                <span id="flexScheduleValidationText">${sched.errorMsg || ''}</span>
+              </div>
+            </div>
+          `}
         </div>
 
-        <button class="btn-primary-action" id="btnAjukanPinjam" onclick="goToLoanForm()">
-          ${store.isUserLoggedIn() 
-            ? `Ajukan Peminjaman di Jam Ini (${store.selectedTimeSlots.length} Jam Dipilih)` 
+        <button class="btn-primary-action ${isFlexMode && !sched.valid ? 'is-schedule-invalid' : ''}" id="btnAjukanPinjam" onclick="goToLoanForm()">
+          ${store.isUserLoggedIn()
+            ? sched.ctaText
             : `<i data-lucide="lock" style="width: 16px; height: 16px; margin-right: 6px;"></i> Login Mahasiswa untuk Meminjam Barang Ini`}
         </button>
       </div>
     </div>
   `;
   refreshIcons();
+}
+
+function setScheduleMode(mode) {
+  store.scheduleMode = mode === "flexible" ? "flexible" : "slots";
+  renderDetail();
+}
+
+function handleSlotDateChange(val) {
+  const todayStr = getLocalDateString();
+  store.slotDate = val && val >= todayStr ? val : todayStr;
+  renderDetail();
+}
+
+function handleFlexibleScheduleChange() {
+  const todayStr = getLocalDateString();
+  const startDateEl = document.getElementById("flexStartDate");
+  const startTimeEl = document.getElementById("flexStartTime");
+  const endDateEl = document.getElementById("flexEndDate");
+  const endTimeEl = document.getElementById("flexEndTime");
+
+  if (startDateEl) {
+    store.flexStartDate = startDateEl.value || todayStr;
+  }
+  if (startTimeEl) {
+    store.flexStartTime = startTimeEl.value;
+  }
+  if (endDateEl) {
+    endDateEl.min = store.flexStartDate || todayStr;
+    if (endDateEl.value && store.flexStartDate && endDateEl.value < store.flexStartDate) {
+      endDateEl.value = store.flexStartDate;
+    }
+    store.flexEndDate = endDateEl.value || store.flexStartDate;
+  }
+  if (endTimeEl) {
+    store.flexEndTime = endTimeEl.value;
+  }
+  updateScheduleActionUI();
 }
 
 function toggleSelectSlot(slotTime) {
@@ -794,8 +1165,16 @@ function goToLoanForm() {
     return;
   }
 
-  if (store.selectedTimeSlots.length === 0) {
-    alert("Silakan pilih minimal satu slot waktu peminjaman.");
+  const sched = getSelectedScheduleInfo();
+  if (!sched.valid) {
+    if (store.scheduleMode === "flexible") {
+      updateScheduleActionUI();
+      showToast(sched.errorMsg);
+      const endTimeEl = document.getElementById("flexEndTime");
+      if (endTimeEl) endTimeEl.focus();
+    } else {
+      alert(sched.errorMsg || "Silakan pilih minimal satu slot waktu peminjaman.");
+    }
     return;
   }
   switchScreen("screen-pinjam-form");
@@ -808,6 +1187,7 @@ function goToLoanForm() {
 function renderPinjamForm() {
   const item = store.getItem(store.selectedItemId) || store.state.items[0];
   const user = store.state.currentUser;
+  const sched = getSelectedScheduleInfo();
 
   const borrowerNameEl = document.getElementById("formBorrowerName");
   const borrowerNimEl = document.getElementById("formBorrowerNim");
@@ -818,8 +1198,8 @@ function renderPinjamForm() {
   if (borrowerNameEl) borrowerNameEl.value = user.name;
   if (borrowerNimEl) borrowerNimEl.value = user.nim;
   if (borrowerProdiEl) borrowerProdiEl.value = user.prodi;
-  if (formItemTitleEl) formItemTitleEl.value = item.title;
-  if (formTimeSlotsEl) formTimeSlotsEl.value = store.selectedTimeSlots.join(", ");
+  if (formItemTitleEl && item) formItemTitleEl.value = item.title;
+  if (formTimeSlotsEl) formTimeSlotsEl.value = sched.summaryLabel;
 
   const borrowerWaEl = document.getElementById("formBorrowerWa");
   if (borrowerWaEl) {
@@ -981,7 +1361,14 @@ async function submitLoanApplication(e) {
     return;
   }
 
+  const sched = getSelectedScheduleInfo();
+  if (!sched.valid) {
+    alert(sched.errorMsg || "Jadwal peminjaman belum valid. Silakan periksa kembali.");
+    return;
+  }
+
   const ownerContact = item.owner ? (item.owner.whatsapp || item.owner.kontak_pemilik || "081234567000") : "081234567000";
+  const initialRemainingSeconds = Math.max(60, (sched.diffMinutes || 60) * 60);
 
   const newRequest = {
     id: "req-" + Date.now(),
@@ -1004,28 +1391,33 @@ async function submitLoanApplication(e) {
     ownerId: item.owner ? (item.owner.id || item.owner_id || null) : item.owner_id,
     ownerNim: item.owner ? item.owner.nim : null,
     ownerName: item.owner ? item.owner.name : "Pemilik",
-    timeDuration: store.selectedTimeSlots.join(", "),
+    startDate: sched.startDate,
+    endDate: sched.endDate,
+    startTime: sched.startTime,
+    endTime: sched.endTime,
+    timeDuration: sched.summaryLabel,
     codLocation: codLocation,
     ktmPhoto: ktmFinalPhoto,
     ktm_url: ktmFinalPhoto,
     ktm_image: ktmFinalPhoto,
     foto_ktm_url: ktmFinalPhoto,
     status: "Menunggu",
-    remainingSeconds: 3540 // 59 menit
+    remainingSeconds: initialRemainingSeconds
   };
 
-  // Try inserting request into Supabase borrow_requests
+  // Try inserting request into Supabase borrow_requests using existing columns
   if (window.ManawiSupabase && user.id && item.id && item.id.includes("-") && item.id.length > 20) {
     try {
-      const today = new Date().toISOString().split('T')[0];
-      const timeSlots = store.selectedTimeSlots[0] ? store.selectedTimeSlots[0].split(' - ') : ['09:00', '10:00'];
+      const dbCodLocation = (sched.endDate && sched.endDate !== sched.startDate)
+        ? `${codLocation} [Kembali: ${sched.endDate}]`
+        : codLocation;
       await window.ManawiSupabase.sbCreateBorrowRequest({
         item_id: item.id,
         borrower_id: user.id,
-        tanggal_pinjam: today,
-        jam_mulai: timeSlots[0] + ':00',
-        jam_selesai: timeSlots[1] + ':00',
-        lokasi_cod: codLocation,
+        tanggal_pinjam: sched.startDate,
+        jam_mulai: sched.startTime + ':00',
+        jam_selesai: sched.endTime + ':00',
+        lokasi_cod: dbCodLocation,
         foto_ktm_url: ktmFinalPhoto,
         status_pinjam: 'Menunggu',
         kontak_peminjam: borrowerWa
@@ -1251,9 +1643,11 @@ function renderPinjamanSaya() {
 
   const loan = myActiveLoans[0];
   const timerEl = document.getElementById("loanCountdownTimer");
+  const countdownLabelEl = container.querySelector(".countdown-label");
   const itemNameEl = document.getElementById("loanItemName");
   const locationEl = document.getElementById("loanReturnLocation");
   const ownerEl = document.getElementById("loanOwnerName");
+  const scheduleEl = document.getElementById("loanScheduleText");
   const itemImageEl = document.getElementById("loanItemImage");
   const trackFill = document.getElementById("stepperTrackFill");
 
@@ -1265,6 +1659,12 @@ function renderPinjamanSaya() {
   if (itemNameEl) itemNameEl.textContent = loan.itemTitle;
   if (locationEl) locationEl.textContent = loan.codLocation || "Lobby Perpustakaan Pusat";
   if (ownerEl) ownerEl.textContent = `${loan.ownerName || 'Pemilik Barang'}`;
+  if (scheduleEl) {
+    const resolvedSchedule = (loan.startDate && loan.startTime && loan.endTime)
+      ? formatLoanScheduleLabel({ startDate: loan.startDate, endDate: loan.endDate || loan.startDate, startTime: loan.startTime, endTime: loan.endTime })
+      : (loan.timeDuration || "-");
+    scheduleEl.textContent = resolvedSchedule;
+  }
 
   // Tampilkan tombol WhatsApp jika pinjaman aktif/disetujui (hanya tombol, tanpa kotak abu-abu)
   const isApprovedOrActive = loan.status === 'Disetujui' || loan.status === 'Sedang Dipinjam';
@@ -1301,26 +1701,63 @@ function renderPinjamanSaya() {
 
   if (countdownInterval) clearInterval(countdownInterval);
 
-  if (!loan.remainingSeconds) loan.remainingSeconds = 3540; // 59 menit
+  if (!loan.remainingSeconds) loan.remainingSeconds = 3540; // fallback jika jadwal legacy tidak punya timestamp
 
   function tick() {
-    if (loan.remainingSeconds > 0) {
-      loan.remainingSeconds -= 1;
+    let labelText = "SISA WAKTU PEMINJAMAN";
+    let secsLeft = 0;
+    let isUpcoming = false;
+    let isOverdue = false;
+
+    if (loan.startDate && loan.startTime && loan.endTime) {
+      const endDateStr = loan.endDate || loan.startDate;
+      const startMs = new Date(`${loan.startDate}T${loan.startTime}:00`).getTime();
+      const endMs = new Date(`${endDateStr}T${loan.endTime}:00`).getTime();
+      const nowMs = Date.now();
+
+      if (!isNaN(startMs) && !isNaN(endMs)) {
+        if (nowMs < startMs) {
+          isUpcoming = true;
+          labelText = "MULAI PINJAM DALAM";
+          secsLeft = Math.max(0, Math.floor((startMs - nowMs) / 1000));
+        } else if (nowMs < endMs) {
+          secsLeft = Math.max(0, Math.floor((endMs - nowMs) / 1000));
+        } else {
+          isOverdue = true;
+          labelText = "BATAS WAKTU KEMBALI";
+          secsLeft = 0;
+        }
+      }
+    } else {
+      if (loan.remainingSeconds > 0) {
+        loan.remainingSeconds -= 1;
+      }
+      secsLeft = Math.max(0, loan.remainingSeconds);
     }
 
-    const hours = Math.floor(loan.remainingSeconds / 3600);
-    const minutes = Math.floor((loan.remainingSeconds % 3600) / 60);
-    const seconds = loan.remainingSeconds % 60;
+    const days = Math.floor(secsLeft / 86400);
+    const hours = Math.floor((secsLeft % 86400) / 3600);
+    const minutes = Math.floor((secsLeft % 3600) / 60);
+    const seconds = secsLeft % 60;
 
-    const formatted = 
+    const hms =
       String(hours).padStart(2, "0") + ":" +
       String(minutes).padStart(2, "0") + ":" +
       String(seconds).padStart(2, "0");
 
-    if (timerEl) timerEl.textContent = formatted;
+    if (countdownLabelEl) countdownLabelEl.textContent = labelText;
+    if (timerEl) {
+      if (days > 0) {
+        timerEl.classList.add("has-days");
+        timerEl.textContent = `${days} Hari · ${hms}`;
+      } else {
+        timerEl.classList.remove("has-days");
+        timerEl.textContent = hms;
+      }
+    }
 
     if (banner) {
-      if (loan.remainingSeconds <= 3600 && loan.remainingSeconds > 0) {
+      if (!isUpcoming && !isOverdue && secsLeft <= 3600 && secsLeft > 0) {
         banner.style.display = "flex";
         const reminderText = document.getElementById("loanReminderText");
         if (reminderText) {
@@ -2046,6 +2483,9 @@ window.deleteInventoryItem = deleteInventoryItem;
 window.scrollCatalog = scrollCatalog;
 window.openTambahBarangModal = openTambahBarangModal;
 window.syncSupabaseData = syncSupabaseData;
+window.setScheduleMode = setScheduleMode;
+window.handleSlotDateChange = handleSlotDateChange;
+window.handleFlexibleScheduleChange = handleFlexibleScheduleChange;
 
 // ============================================================================
 // Global Event Binding & Initial Setup

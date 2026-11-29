@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manawi — Sistem Peminjaman Barang Komunitas Mahasiswa</title>
   <link rel="icon" type="image/svg+xml" href="assets/images/logo-manawi.svg">
-  <link rel="stylesheet" href="assets/css/styles.css?v=3.0">
+  <link rel="stylesheet" href="assets/css/styles.css?v=3.1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -536,7 +536,7 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">Slot Jam Peminjaman Terpilih</label>
+            <label class="form-label">Jadwal & Durasi Peminjaman Terpilih</label>
             <input type="text" id="formTimeSlots" class="form-input-readonly" readonly />
           </div>
 
@@ -660,6 +660,9 @@
             <h3 id="loanItemName">-</h3>
             <p class="loan-info-line">
               <strong>Pemilik:</strong> <span id="loanOwnerName">-</span>
+            </p>
+            <p class="loan-info-line">
+              <strong>Jadwal & Durasi:</strong> <span id="loanScheduleText">-</span>
             </p>
             <p class="loan-info-line">
               <strong>Lokasi Pengembalian:</strong> <span id="loanReturnLocation">-</span>
@@ -1474,9 +1477,9 @@
 
   <!-- Supabase JS Client v2 CDN & Integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/supabase-client.js?v=3.0"></script>
+  <script src="assets/js/supabase-client.js?v=3.1"></script>
 
   <!-- Core Script -->
-  <script src="assets/js/app.js?v=3.0"></script>
+  <script src="assets/js/app.js?v=3.1"></script>
 </body>
 </html>

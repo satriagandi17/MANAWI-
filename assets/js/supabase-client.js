@@ -453,6 +453,41 @@ async function sbFetchBorrowRequests() {
 
     return (data || []).map(r => {
       const ownerProfile = r.items && r.items.profiles ? r.items.profiles : null;
+      const rawLoc = r.lokasi_cod || "";
+      const returnMatch = rawLoc.match(/\s*\[Kembali:\s*(\d{4}-\d{2}-\d{2})\]\s*/i);
+      const cleanCodLocation = returnMatch ? rawLoc.replace(returnMatch[0], " ").trim() : rawLoc;
+      const startDate = r.tanggal_pinjam || null;
+      const endDate = returnMatch ? returnMatch[1] : startDate;
+      const startTime = (r.jam_mulai || '09:00').substring(0, 5);
+      const endTime = (r.jam_selesai || '10:00').substring(0, 5);
+
+      let timeDuration = `${startTime} - ${endTime}`;
+      if (startDate && endDate) {
+        const formatShortId = (iso) => {
+          const parts = iso.split('-').map(Number);
+          if (parts.length !== 3) return iso;
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+          return `${parts[2]} ${months[(parts[1] - 1)] || ''}`;
+        };
+        const sDt = new Date(`${startDate}T${startTime}:00`);
+        const eDt = new Date(`${endDate}T${endTime}:00`);
+        const diffMins = (!isNaN(sDt) && !isNaN(eDt) && eDt > sDt) ? Math.round((eDt - sDt) / 60000) : 0;
+        const dDays = Math.floor(diffMins / 1440);
+        const dHours = Math.floor((diffMins % 1440) / 60);
+        const dMins = diffMins % 60;
+        const durParts = [];
+        if (dDays > 0) durParts.push(`${dDays} Hari`);
+        if (dHours > 0) durParts.push(`${dHours} Jam`);
+        if (dMins > 0 && dDays === 0) durParts.push(`${dMins} Menit`);
+        const durLabel = durParts.length ? durParts.join(' ') : '';
+
+        if (endDate !== startDate) {
+          timeDuration = `${formatShortId(startDate)} (${startTime}) - ${formatShortId(endDate)} (${endTime})${durLabel ? ` • ${durLabel}` : ''}`;
+        } else {
+          timeDuration = `${formatShortId(startDate)} • ${startTime} - ${endTime}${durLabel ? ` (${durLabel})` : ''}`;
+        }
+      }
+
       return {
         id: r.id,
         borrower: {
@@ -470,8 +505,12 @@ async function sbFetchBorrowRequests() {
         ownerName: ownerProfile ? ownerProfile.nama_lengkap : "Pemilik",
         ownerWa: ownerProfile ? (ownerProfile.no_whatsapp || "") : "",
         owner_whatsapp: ownerProfile ? (ownerProfile.no_whatsapp || "") : "",
-        timeDuration: `${(r.jam_mulai || '09:00').substring(0, 5)} - ${(r.jam_selesai || '10:00').substring(0, 5)}`,
-        codLocation: r.lokasi_cod,
+        startDate: startDate,
+        endDate: endDate,
+        startTime: startTime,
+        endTime: endTime,
+        timeDuration: timeDuration,
+        codLocation: cleanCodLocation,
         ktmPhoto: r.foto_ktm_url || r.ktm_url || r.ktm_image,
         ktm_url: r.foto_ktm_url || r.ktm_url || r.ktm_image,
         ktm_image: r.foto_ktm_url || r.ktm_url || r.ktm_image,
