@@ -12,14 +12,7 @@
 const makeSvgUri = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
 
 const SVG_ICONS = {
-  calculator: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><rect x="80" y="60" width="240" height="280" rx="24" fill="#222222"/><rect x="110" y="90" width="180" height="60" rx="8" fill="#94a3b8"/><text x="270" y="132" font-family="monospace" font-size="28" font-weight="bold" fill="#0f172a" text-anchor="end">84.000</text><circle cx="130" cy="190" r="14" fill="#ff385c"/><circle cx="180" cy="190" r="14" fill="#475569"/><circle cx="230" cy="190" r="14" fill="#475569"/><circle cx="270" cy="190" r="14" fill="#3b82f6"/><circle cx="130" cy="240" r="14" fill="#475569"/><circle cx="180" cy="240" r="14" fill="#475569"/><circle cx="230" cy="240" r="14" fill="#475569"/><circle cx="270" cy="240" r="14" fill="#3b82f6"/><circle cx="130" cy="290" r="14" fill="#475569"/><circle cx="180" cy="290" r="14" fill="#475569"/><circle cx="230" cy="290" r="14" fill="#10b981"/><circle cx="270" cy="290" r="14" fill="#10b981"/></svg>`),
-  projector: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><rect x="60" y="130" width="280" height="130" rx="16" fill="#ffffff" stroke="#ebebeb" stroke-width="4"/><circle cx="130" cy="195" r="45" fill="#222222"/><circle cx="130" cy="195" r="32" fill="#38bdf8"/><circle cx="130" cy="195" r="16" fill="#0284c7"/><rect x="220" y="170" width="90" height="12" rx="4" fill="#cbd5e1"/><rect x="220" y="195" width="60" height="12" rx="4" fill="#cbd5e1"/><line x1="80" y1="260" x2="70" y2="280" stroke="#222222" stroke-width="8" stroke-linecap="round"/><line x1="320" y1="260" x2="330" y2="280" stroke="#222222" stroke-width="8" stroke-linecap="round"/></svg>`),
-  hdmi: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><path d="M80 180 C 120 80, 280 80, 320 180 C 340 240, 260 320, 160 300" fill="none" stroke="#222222" stroke-width="18" stroke-linecap="round"/><rect x="60" y="160" width="50" height="35" rx="6" fill="#475569"/><rect x="40" y="170" width="20" height="16" rx="2" fill="#eab308"/><text x="200" y="220" font-family="sans-serif" font-weight="bold" font-size="24" fill="#ff385c" text-anchor="middle">4K ULTRA HD</text></svg>`),
-  camera: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><rect x="70" y="120" width="260" height="180" rx="20" fill="#222222"/><rect x="100" y="90" width="70" height="30" rx="6" fill="#334155"/><circle cx="220" cy="210" r="60" fill="#0f172a" stroke="#475569" stroke-width="6"/><circle cx="220" cy="210" r="38" fill="#ff385c"/><circle cx="205" cy="195" r="12" fill="#ffffff" opacity="0.8"/></svg>`),
-  labcoat: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><path d="M120 100 L200 170 L280 100 L320 340 L80 340 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/><line x1="200" y1="170" x2="200" y2="340" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6,6"/><circle cx="160" cy="110" r="26" fill="#38bdf8" opacity="0.6"/><circle cx="240" cy="110" r="26" fill="#38bdf8" opacity="0.6"/><line x1="186" y1="110" x2="214" y2="110" stroke="#222222" stroke-width="4"/></svg>`),
-  mic: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><rect x="150" y="90" width="100" height="150" rx="16" fill="#222222"/><circle cx="200" cy="150" r="24" fill="#ff385c"/><rect x="180" y="240" width="40" height="40" fill="#475569"/><circle cx="200" cy="300" r="18" fill="#222222"/><path d="M170 330 C 170 360, 230 360, 230 330" fill="none" stroke="#222222" stroke-width="6"/></svg>`),
-  pointer: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><rect x="175" y="70" width="50" height="250" rx="25" fill="#1e293b"/><circle cx="200" cy="115" r="9" fill="#ef4444"/><circle cx="200" cy="165" r="14" fill="#3b82f6"/><rect x="188" y="210" width="24" height="28" rx="6" fill="#64748b"/><rect x="188" y="250" width="24" height="28" rx="6" fill="#64748b"/><text x="200" y="360" font-family="sans-serif" font-weight="bold" font-size="18" fill="#ef4444" text-anchor="middle">WIRELESS PRESENTER</text></svg>`),
-  adapter: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="#f7f7f7"><rect width="400" height="400" fill="#f0f2f5"/><rect x="110" y="140" width="180" height="110" rx="16" fill="#334155"/><rect x="130" y="200" width="40" height="12" rx="3" fill="#0f172a"/><rect x="180" y="200" width="40" height="12" rx="3" fill="#0f172a"/><rect x="230" y="200" width="40" height="12" rx="3" fill="#0f172a"/><path d="M200 140 L200 70 L240 70" fill="none" stroke="#334155" stroke-width="12" stroke-linecap="round"/><rect x="240" y="62" width="28" height="16" rx="4" fill="#94a3b8"/><text x="200" y="300" font-family="sans-serif" font-weight="bold" font-size="18" fill="#38bdf8" text-anchor="middle">TYPE-C HUB 8-IN-1</text></svg>`),
+  itemDefault: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="none"><rect width="400" height="400" fill="#f1f5f9"/><g stroke="#94a3b8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M200 120l75 42v76l-75 42-75-42v-76l75-42z"/><path d="M125 162l75 42 75-42"/><path d="M200 204v76"/></g></svg>`),
   ktmDefault: makeSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="500" height="320" viewBox="0 0 500 320" fill="#ffffff"><rect width="500" height="320" rx="16" fill="#1e293b"/><rect x="20" y="20" width="460" height="60" rx="8" fill="#ff385c"/><text x="40" y="56" font-family="sans-serif" font-weight="bold" font-size="20" fill="#ffffff">KARTU TANDA MAHASISWA</text><rect x="40" y="110" width="110" height="140" rx="8" fill="#cbd5e1"/><circle cx="95" cy="160" r="35" fill="#64748b"/><path d="M55 235 C55 200, 135 200, 135 235 Z" fill="#64748b"/><text x="180" y="140" font-family="sans-serif" font-weight="bold" font-size="16" fill="#ffffff">Ahmad Farhan</text><text x="180" y="170" font-family="sans-serif" font-size="14" fill="#94a3b8">NIM: 230411100055</text><text x="180" y="200" font-family="sans-serif" font-size="14" fill="#94a3b8">Teknik Industri</text><text x="180" y="230" font-family="sans-serif" font-weight="bold" font-size="12" fill="#10b981">VERIFIED STUDENT ID</text></svg>`)
 };
 
@@ -136,313 +129,19 @@ const DEFAULT_STATE = {
     name: "Tamu",
     nim: "",
     prodi: "",
-    whatsapp: "081234567890",
+    whatsapp: "",
     rating: 5.0,
     onTimeRate: "100%",
     avatar: "T",
     isLoggedIn: false
   },
-  items: [
-    {
-      id: "item-1",
-      title: "Kalkulator Ilmiah TI-84 Plus CE",
-      category: "Alat Tulis/Hitung",
-      status: "Tersedia",
-      isFavorite: true,
-      owner: {
-        id: "owner-sarah",
-        name: "Sarah Amalia",
-        nim: "220411100012",
-        prodi: "Sistem Informasi",
-        whatsapp: "081234567001",
-        rating: 4.9,
-        reviews: 24
-      },
-      image: SVG_ICONS.calculator,
-      description: "Kalkulator grafik Texas Instruments TI-84 Plus CE dengan layar warna beresolusi tinggi. Sangat cocok untuk praktikum Statistika, Kalkulus, dan persiapan Ujian Akhir Semester. Baterai awet dan sudah include kabel charger.",
-      locationDefault: "Gedung Kuliah Bersama (GKB) Lt. 2",
-      slots: [
-        { time: "08:00 - 09:00", available: true },
-        { time: "09:00 - 10:00", available: true },
-        { time: "10:00 - 11:00", available: false },
-        { time: "11:00 - 12:00", available: false },
-        { time: "13:00 - 14:00", available: true },
-        { time: "14:00 - 15:00", available: true },
-        { time: "15:00 - 16:00", available: true },
-        { time: "16:00 - 17:00", available: true }
-      ]
-    },
-    {
-      id: "item-2",
-      title: "Proyektor Mini Epson EB-E500 3300 Lumens",
-      category: "Multimedia",
-      status: "Tersedia",
-      isFavorite: false,
-      owner: {
-        id: "owner-dimas",
-        name: "Dimas Pratama",
-        nim: "210411100045",
-        prodi: "Teknik Elektro",
-        whatsapp: "081234567002",
-        rating: 5.0,
-        reviews: 31
-      },
-      image: SVG_ICONS.projector,
-      description: "Proyektor Epson 3300 Lumens tajam dan jernih untuk ruang kelas maupun auditorium kecil. Termasuk tas jinjing, kabel power 3 meter, dan remote control. Siap pakai untuk presentasi tugas akhir.",
-      locationDefault: "Lobby Perpustakaan Pusat",
-      slots: [
-        { time: "08:00 - 09:00", available: false },
-        { time: "09:00 - 10:00", available: true },
-        { time: "10:00 - 11:00", available: true },
-        { time: "11:00 - 12:00", available: true },
-        { time: "13:00 - 14:00", available: true },
-        { time: "14:00 - 15:00", available: true },
-        { time: "15:00 - 16:00", available: false },
-        { time: "16:00 - 17:00", available: true }
-      ]
-    },
-    {
-      id: "item-3",
-      title: "Kabel HDMI 5m Ugreen Ultra HD 4K",
-      category: "Kabel & Adapter",
-      status: "Tersedia",
-      isFavorite: true,
-      owner: {
-        id: "owner-roy",
-        name: "Roy Kurniawan",
-        nim: "230411100089",
-        prodi: "Teknik Informatika",
-        whatsapp: "081234567003",
-        rating: 4.9,
-        reviews: 18
-      },
-      image: SVG_ICONS.hdmi,
-      description: "Kabel HDMI braided nilon tebal 5 meter Ugreen. Mendukung refresh rate tinggi dan resolusi hingga 4K 60Hz. Sangat fleksibel untuk menghubungkan laptop ke proyektor kelas yang jauh.",
-      locationDefault: "Kantin Fakultas Teknik",
-      slots: [
-        { time: "08:00 - 09:00", available: true },
-        { time: "09:00 - 10:00", available: true },
-        { time: "10:00 - 11:00", available: true },
-        { time: "11:00 - 12:00", available: true },
-        { time: "13:00 - 14:00", available: true },
-        { time: "14:00 - 15:00", available: true },
-        { time: "15:00 - 16:00", available: true },
-        { time: "16:00 - 17:00", available: true }
-      ]
-    },
-    {
-      id: "item-4",
-      title: "Sony Alpha A6400 Mirrorless + Lens 16-50mm",
-      category: "Multimedia",
-      status: "Dipinjam",
-      isFavorite: false,
-      owner: {
-        id: "owner-naufal",
-        name: "Naufal Dzaki",
-        nim: "220411100099",
-        prodi: "Desain Komunikasi Visual",
-        whatsapp: "081234567004",
-        rating: 4.8,
-        reviews: 42
-      },
-      image: SVG_ICONS.camera,
-      description: "Kamera mirrorless Sony A6400 autofocus super cepat untuk dokumentasi kepanitiaan, konten video, atau liputan organisasi mahasiswa. Termasuk SD Card 64GB Sandisk Extreme Pro dan 2 baterai cadangan.",
-      locationDefault: "Gedung UKM / Student Center",
-      slots: [
-        { time: "08:00 - 09:00", available: false },
-        { time: "09:00 - 10:00", available: false },
-        { time: "10:00 - 11:00", available: false },
-        { time: "11:00 - 12:00", available: false },
-        { time: "13:00 - 14:00", available: false },
-        { time: "14:00 - 15:00", available: false },
-        { time: "15:00 - 16:00", available: false },
-        { time: "16:00 - 17:00", available: false }
-      ]
-    },
-    {
-      id: "item-5",
-      title: "Jas Lab Kimia Putih (Size L) & Safety Goggles",
-      category: "Laboratorium",
-      status: "Tersedia",
-      isFavorite: false,
-      owner: {
-        id: "owner-anisa",
-        name: "Anisa Putri",
-        nim: "230411100034",
-        prodi: "Teknik Kimia",
-        whatsapp: "081234567005",
-        rating: 4.9,
-        reviews: 15
-      },
-      image: SVG_ICONS.labcoat,
-      description: "Jas laboratorium katun tebal standar K3 ukuran L (bersih, sudah dicuci & disetrika rapi) lengkap dengan kacamata pelindung (safety goggles anti-fog). Wajib untuk praktikum kimia dan biologi.",
-      locationDefault: "Depan Lab Kimia Dasar",
-      slots: [
-        { time: "08:00 - 09:00", available: true },
-        { time: "09:00 - 10:00", available: true },
-        { time: "10:00 - 11:00", available: true },
-        { time: "11:00 - 12:00", available: true },
-        { time: "13:00 - 14:00", available: true },
-        { time: "14:00 - 15:00", available: true },
-        { time: "15:00 - 16:00", available: true },
-        { time: "16:00 - 17:00", available: true }
-      ]
-    },
-    {
-      id: "item-6",
-      title: "Mic Wireless Lavalier Boya BY-V20 Type-C",
-      category: "Elektronik",
-      status: "Tersedia",
-      isFavorite: false,
-      owner: {
-        id: "owner-roy",
-        name: "Roy Kurniawan",
-        nim: "230411100089",
-        prodi: "Teknik Informatika",
-        whatsapp: "081234567003",
-        rating: 4.9,
-        reviews: 18
-      },
-      image: SVG_ICONS.mic,
-      description: "Mikrofon wireless clip-on Boya Type-C dual transmitter. Jernih dengan noise cancellation aktif. Sangat bagus untuk rekaman presentasi video tugas atau podcast mahasiswa.",
-      locationDefault: "Gedung Kuliah Bersama (GKB) Lt. 1",
-      slots: [
-        { time: "08:00 - 09:00", available: true },
-        { time: "09:00 - 10:00", available: true },
-        { time: "10:00 - 11:00", available: true },
-        { time: "11:00 - 12:00", available: true },
-        { time: "13:00 - 14:00", available: true },
-        { time: "14:00 - 15:00", available: true },
-        { time: "15:00 - 16:00", available: true },
-        { time: "16:00 - 17:00", available: true }
-      ]
-    },
-    {
-      id: "item-7",
-      title: "Laser Pointer Wireless Logitech R400",
-      category: "Multimedia",
-      status: "Tersedia",
-      isFavorite: false,
-      owner: {
-        id: "owner-lintang",
-        name: "Lintang Dwi",
-        nim: "267006111004",
-        prodi: "Teknik Informatika",
-        whatsapp: "081234567007",
-        rating: 5.0,
-        reviews: 19
-      },
-      image: SVG_ICONS.pointer,
-      description: "Wireless presenter remote control dengan pointer laser merah tajam. Plug and play USB receiver tanpa perlu install driver, jangkauan hingga 15 meter untuk presentasi tugas dan seminar.",
-      locationDefault: "Gedung Kuliah Bersama (GKB) Lt. 3",
-      slots: [
-        { time: "08:00 - 09:00", available: true },
-        { time: "09:00 - 10:00", available: true },
-        { time: "10:00 - 11:00", available: true },
-        { time: "11:00 - 12:00", available: true },
-        { time: "13:00 - 14:00", available: true },
-        { time: "14:00 - 15:00", available: true },
-        { time: "15:00 - 16:00", available: true },
-        { time: "16:00 - 17:00", available: true }
-      ]
-    },
-    {
-      id: "item-8",
-      title: "USB-C Hub Multiport 8-in-1 Baseus Metal Gleam",
-      category: "Kabel & Adapter",
-      status: "Tersedia",
-      isFavorite: true,
-      owner: {
-        id: "owner-azril",
-        name: "Azril Valentino",
-        nim: "267006111095",
-        prodi: "Teknik Informatika",
-        whatsapp: "081234567008",
-        rating: 4.9,
-        reviews: 27
-      },
-      image: SVG_ICONS.adapter,
-      description: "Hub Type-C 8 port: HDMI 4K, 3x USB 3.0, SD/TF Card reader, RJ45 LAN Gigabit, dan PD 100W Charging. Sangat praktis untuk laptop modern yang minim port saat praktikum di kampus.",
-      locationDefault: "Gedung Laboratorium Komputer",
-      slots: [
-        { time: "08:00 - 09:00", available: true },
-        { time: "09:00 - 10:00", available: true },
-        { time: "10:00 - 11:00", available: true },
-        { time: "11:00 - 12:00", available: true },
-        { time: "13:00 - 14:00", available: true },
-        { time: "14:00 - 15:00", available: true },
-        { time: "15:00 - 16:00", available: true },
-        { time: "16:00 - 17:00", available: true }
-      ]
-    }
-  ],
-  incomingRequests: [
-    {
-      id: "req-demo-1",
-      borrower: {
-        id: "user-230411100055",
-        name: "Ahmad Farhan",
-        nim: "230411100055",
-        prodi: "Teknik Industri",
-        rating: 4.9,
-        onTimeRate: "100%"
-      },
-      borrower_whatsapp: "081234567055",
-      borrowerWa: "081234567055",
-      kontak_peminjam: "081234567055",
-      owner_whatsapp: "081234567003",
-      ownerWa: "081234567003",
-      kontak_pemilik: "081234567003",
-      itemTitle: "Kabel HDMI 5m Ugreen Ultra HD 4K",
-      itemId: "item-3",
-      ownerId: "owner-roy",
-      ownerNim: "230411100089",
-      ownerName: "Roy Kurniawan",
-      timeDuration: "08:00 - 10:00",
-      codLocation: "Kantin Fakultas Teknik",
-      ktmPhoto: SVG_ICONS.ktmDefault,
-      ktm_url: SVG_ICONS.ktmDefault,
-      ktm_image: SVG_ICONS.ktmDefault,
-      foto_ktm_url: SVG_ICONS.ktmDefault,
-      status: "Menunggu",
-      remainingSeconds: 3600
-    },
-    {
-      id: "req-demo-2",
-      borrower: {
-        id: "user-230411100089",
-        name: "Roy Kurniawan",
-        nim: "230411100089",
-        prodi: "Teknik Informatika",
-        rating: 5.0,
-        onTimeRate: "100%"
-      },
-      borrower_whatsapp: "081234567003",
-      borrowerWa: "081234567003",
-      kontak_peminjam: "081234567003",
-      owner_whatsapp: "081234567002",
-      ownerWa: "081234567002",
-      kontak_pemilik: "081234567002",
-      itemTitle: "Proyektor Mini Epson EB-E500 3300 Lumens",
-      itemId: "item-2",
-      ownerId: "owner-dimas",
-      ownerNim: "220411100045",
-      ownerName: "Dimas Pratama",
-      timeDuration: "13:00 - 15:00",
-      codLocation: "Lobby Perpustakaan Pusat",
-      ktmPhoto: SVG_ICONS.ktmDefault,
-      ktm_url: SVG_ICONS.ktmDefault,
-      ktm_image: SVG_ICONS.ktmDefault,
-      foto_ktm_url: SVG_ICONS.ktmDefault,
-      status: "Disetujui",
-      remainingSeconds: 3560
-    }
-  ],
+  items: [],
+  incomingRequests: [],
   activeLoan: null
 };
 
 // ============================================================================
-// State Manager with LocalStorage Persistence (Zero Data Loss)
+// State Manager with LocalStorage Persistence (Zero Dummy Seed Data)
 // ============================================================================
 
 class AppStore {
@@ -462,32 +161,27 @@ class AppStore {
 
     this.state.deletedItemIds = this.state.deletedItemIds || [];
 
-    // Ensure default items exist on initial run (excluding items deliberately deleted by user)
-    if (!this.state.items || this.state.items.length === 0) {
-      this.state.items = [];
-      DEFAULT_STATE.items.forEach(defItem => {
-        if (!this.state.deletedItemIds.includes(defItem.id)) {
-          this.state.items.push(defItem);
-        }
-      });
-      this.save();
-    }
+    // Bersihkan seluruh data dummy / seed bawaan lama yang mungkin tersisa di LocalStorage
+    const LEGACY_SEED_ITEM_IDS = new Set([
+      "item-1", "item-2", "item-3", "item-4", "item-5", "item-6", "item-7", "item-8"
+    ]);
+    const LEGACY_SEED_REQ_IDS = new Set(["req-demo-1", "req-demo-2"]);
 
-    // Sanitize all item images to ensure no unescaped SVG quotes break HTML attributes
-    if (this.state.items && Array.isArray(this.state.items)) {
-      this.state.items.forEach(item => {
-        if (item.image) {
-          item.image = cleanImageUrl(item.image);
-        }
-      });
-      this.save();
-    }
+    this.state.items = Array.isArray(this.state.items)
+      ? this.state.items.filter(item => item && !LEGACY_SEED_ITEM_IDS.has(item.id))
+      : [];
 
-    // Ensure default demo requests exist if empty
-    if (!this.state.incomingRequests || this.state.incomingRequests.length === 0) {
-      this.state.incomingRequests = JSON.parse(JSON.stringify(DEFAULT_STATE.incomingRequests));
-      this.save();
-    }
+    this.state.incomingRequests = Array.isArray(this.state.incomingRequests)
+      ? this.state.incomingRequests.filter(req => req && !LEGACY_SEED_REQ_IDS.has(req.id))
+      : [];
+
+    // Sanitize all item images
+    this.state.items.forEach(item => {
+      if (item.image) {
+        item.image = cleanImageUrl(item.image);
+      }
+    });
+    this.save();
 
     // Clear stale non-Supabase / fake demo sessions on startup if stored
     if (this.state.currentUser && this.state.currentUser.isLoggedIn) {
@@ -499,7 +193,7 @@ class AppStore {
       }
     }
 
-    this.selectedItemId = "item-1";
+    this.selectedItemId = null;
     this.selectedTimeSlots = ["09:00 - 10:00"];
     this.uploadedKtmBase64 = null;
     this.uploadedKtmFile = null;
@@ -721,36 +415,26 @@ function showToast(message) {
 // Layar 1 & 2: Katalog Rendering
 // ============================================================================
 
+function buildCatalogEmptyStateHtml() {
+  return `
+    <div class="catalog-empty-state">
+      <div class="catalog-empty-icon">
+        <i data-lucide="package-open"></i>
+      </div>
+      <h3 class="catalog-empty-title">Belum ada barang terdaftar di katalog</h3>
+      <p class="catalog-empty-desc">Tambahkan perlengkapan kuliah atau inventaris pribadi untuk mulai dipinjam komunitas.</p>
+      <button type="button" class="btn-empty-add-item" onclick="openTambahBarangModal()">
+        <i data-lucide="plus"></i>
+        <span>Tambah Barang</span>
+      </button>
+    </div>
+  `;
+}
+
 function renderKatalog() {
   const grid = document.getElementById("katalogGrid");
-  if (!grid) return;
-
-  let items = store.state.items;
-
-  // Apply category filter
-  if (store.currentCategoryFilter && store.currentCategoryFilter !== "Semua") {
-    items = items.filter(i => i.category === store.currentCategoryFilter);
-  }
-
-  // Apply search query
-  if (store.searchQuery.trim()) {
-    const q = store.searchQuery.toLowerCase();
-    items = items.filter(i => 
-      i.title.toLowerCase().includes(q) || 
-      i.category.toLowerCase().includes(q) ||
-      i.owner.name.toLowerCase().includes(q)
-    );
-  }
-
-  if (items.length === 0) {
-    grid.innerHTML = `
-      <div style="grid-column: 1 / -1; padding: 48px; text-align: center; color: var(--color-foggy);">
-        <p style="font-size: 16px; font-weight: 500; margin-bottom: 8px;">Tidak ada barang yang cocok dengan kriteria pencarian.</p>
-        <button class="btn-card-action" onclick="resetSearch()">Reset Filter</button>
-      </div>
-    `;
-    return;
-  }
+  const landingGrid = document.getElementById("landingPreviewGrid");
+  const allItems = Array.isArray(store.state.items) ? store.state.items : [];
 
   function getItemConditionLabel(item) {
     if (item && item.condition && item.condition.trim()) return item.condition.trim();
@@ -772,7 +456,7 @@ function renderKatalog() {
     return `
     <div class="listing-card" onclick="openItemDetail('${item.id}')">
       <div class="listing-image-container">
-        <img class="listing-image" src="${cleanImageUrl(item.image)}" alt="${(item.title || '').replace(/"/g, '&quot;')}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x400/f1f5f9/64748b?text=Barang'" />
+        <img class="listing-image" src="${cleanImageUrl(item.image)}" alt="${(item.title || '').replace(/"/g, '&quot;')}" loading="lazy" onerror="this.onerror=null;this.src=SVG_ICONS.itemDefault" />
         
         <div class="badge-status ${isAvailable ? 'available' : 'borrowed'}">
           ${item.status}
@@ -806,13 +490,57 @@ function renderKatalog() {
   `;
   }
 
-  grid.innerHTML = items.map(renderCardHtml).join("");
-
-  const landingGrid = document.getElementById("landingPreviewGrid");
+  // Render Preview Landing Grid (selalu bersih menampilkan empty state jika belum ada barang sama sekali)
   if (landingGrid) {
-    const landingItems = items.slice(0, 15);
-    landingGrid.innerHTML = landingItems.map(renderCardHtml).join("");
+    if (allItems.length === 0) {
+      landingGrid.innerHTML = buildCatalogEmptyStateHtml();
+    } else {
+      const landingItems = allItems.slice(0, 15);
+      landingGrid.innerHTML = landingItems.map(renderCardHtml).join("");
+    }
   }
+
+  // Render Katalog Utama (dengan filter kategori & kata kunci)
+  if (grid) {
+    if (allItems.length === 0) {
+      grid.innerHTML = buildCatalogEmptyStateHtml();
+      refreshIcons();
+      return;
+    }
+
+    let items = allItems;
+
+    // Apply category filter
+    if (store.currentCategoryFilter && store.currentCategoryFilter !== "Semua") {
+      items = items.filter(i => i.category === store.currentCategoryFilter);
+    }
+
+    // Apply search query
+    if (store.searchQuery.trim()) {
+      const q = store.searchQuery.toLowerCase();
+      items = items.filter(i => 
+        (i.title || "").toLowerCase().includes(q) || 
+        (i.category || "").toLowerCase().includes(q) ||
+        (i.owner && i.owner.name ? i.owner.name.toLowerCase().includes(q) : false)
+      );
+    }
+
+    if (items.length === 0) {
+      grid.innerHTML = `
+        <div class="catalog-empty-state">
+          <div class="catalog-empty-icon">
+            <i data-lucide="search-x"></i>
+          </div>
+          <h3 class="catalog-empty-title">Tidak ada barang yang cocok</h3>
+          <p class="catalog-empty-desc">Coba ubah kata kunci pencarian atau pilih kategori lain.</p>
+          <button type="button" class="btn-empty-add-item" onclick="resetSearch()">Reset Filter</button>
+        </div>
+      `;
+    } else {
+      grid.innerHTML = items.map(renderCardHtml).join("");
+    }
+  }
+
   refreshIcons();
 }
 
@@ -916,6 +644,19 @@ function resetSearch() {
   renderKatalog();
 }
 
+function filterKatalogCategory(category) {
+  store.currentCategoryFilter = category || "Semua";
+  store.searchQuery = "";
+  const searchInput = document.getElementById("searchBarKeyword");
+  if (searchInput) searchInput.value = "";
+  document.querySelectorAll(".category-pill-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.category === store.currentCategoryFilter);
+  });
+  switchScreen("screen-katalog");
+  renderKatalog();
+}
+window.filterKatalogCategory = filterKatalogCategory;
+
 /**
  * Navigasi geser halus katalog tanpa notifikasi toast
  */
@@ -947,6 +688,12 @@ function renderDetail() {
   const item = store.getItem(store.selectedItemId) || store.state.items[0];
   const container = document.getElementById("detailViewContainer");
   if (!container) return;
+
+  if (!item) {
+    container.innerHTML = buildCatalogEmptyStateHtml();
+    refreshIcons();
+    return;
+  }
 
   container.innerHTML = `
     <div class="detail-container">
@@ -1930,8 +1677,7 @@ async function submitNewItem(e) {
   user.whatsapp = ownerWa;
   store.save();
 
-  const fallbackImages = [SVG_ICONS.calculator, SVG_ICONS.projector, SVG_ICONS.hdmi, SVG_ICONS.mic];
-  let finalImage = store.uploadedItemPhotoBase64 || fallbackImages[Math.floor(Math.random() * fallbackImages.length)];
+  let finalImage = store.uploadedItemPhotoBase64 || SVG_ICONS.itemDefault;
 
   // Try uploading file directly to Supabase Storage 'item-images' with permanent fallback
   const fileInput = document.getElementById("newItemPhotoFileInput");

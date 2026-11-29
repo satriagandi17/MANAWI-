@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manawi — Sistem Peminjaman Barang Komunitas Mahasiswa</title>
   <link rel="icon" type="image/svg+xml" href="assets/images/logo-manawi.svg">
-  <link rel="stylesheet" href="assets/css/styles.css?v=2.9">
+  <link rel="stylesheet" href="assets/css/styles.css?v=3.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -376,53 +376,53 @@
 
       <div class="schedule-recommendations-grid">
         <!-- Card 1: Minggu Ujian -->
-        <div class="schedule-card accent-red" onclick="openItemDetail('item-1')">
+        <div class="schedule-card accent-red" onclick="filterKatalogCategory('Alat Tulis/Hitung')">
           <div class="schedule-card-top">
             <div class="schedule-category-header">
               <span class="schedule-status-dot dot-red"></span>
               <span class="schedule-category-title">UJIAN AKHIR</span>
             </div>
-            <span class="schedule-stock-tag">6 Tersedia</span>
+            <span class="schedule-stock-tag">Kategori Hitung</span>
           </div>
 
           <h3 class="schedule-card-title">Kalkulator Ilmiah & Alat Hitung</h3>
 
           <div class="schedule-card-footer">
-            <span class="schedule-card-action">Lihat Barang &rarr;</span>
+            <span class="schedule-card-action">Lihat Katalog &rarr;</span>
           </div>
         </div>
 
         <!-- Card 2: Kuliah Pagi & Presentasi -->
-        <div class="schedule-card accent-blue" onclick="openItemDetail('item-3')">
+        <div class="schedule-card accent-blue" onclick="filterKatalogCategory('Kabel & Adapter')">
           <div class="schedule-card-top">
             <div class="schedule-category-header">
               <span class="schedule-status-dot dot-blue"></span>
               <span class="schedule-category-title">KULIAH PAGI</span>
             </div>
-            <span class="schedule-stock-tag">Stok Lengkap</span>
+            <span class="schedule-stock-tag">Presentasi</span>
           </div>
 
           <h3 class="schedule-card-title">Kabel HDMI & Proyektor</h3>
 
           <div class="schedule-card-footer">
-            <span class="schedule-card-action">Lihat Barang &rarr;</span>
+            <span class="schedule-card-action">Lihat Katalog &rarr;</span>
           </div>
         </div>
 
         <!-- Card 3: Praktikum Lab -->
-        <div class="schedule-card accent-green" onclick="openItemDetail('item-5')">
+        <div class="schedule-card accent-green" onclick="filterKatalogCategory('Laboratorium')">
           <div class="schedule-card-top">
             <div class="schedule-category-header">
               <span class="schedule-status-dot dot-green"></span>
               <span class="schedule-category-title">PRAKTIKUM LAB</span>
             </div>
-            <span class="schedule-stock-tag">Siap Pakai</span>
+            <span class="schedule-stock-tag">Laboratorium</span>
           </div>
 
           <h3 class="schedule-card-title">Jas Lab & Kacamata K3</h3>
 
           <div class="schedule-card-footer">
-            <span class="schedule-card-action">Lihat Barang &rarr;</span>
+            <span class="schedule-card-action">Lihat Katalog &rarr;</span>
           </div>
         </div>
       </div>
@@ -657,12 +657,12 @@
           <!-- Middle: Item Info -->
           <div class="loan-item-info">
             <span class="badge-status available" id="loanStatusBadge">SEDANG BERJALAN</span>
-            <h3 id="loanItemName">Proyektor Mini Epson EB-E500</h3>
+            <h3 id="loanItemName">-</h3>
             <p class="loan-info-line">
-              <strong>Pemilik:</strong> <span id="loanOwnerName">Dimas Pratama</span>
+              <strong>Pemilik:</strong> <span id="loanOwnerName">-</span>
             </p>
             <p class="loan-info-line">
-              <strong>Lokasi Pengembalian:</strong> <span id="loanReturnLocation">Lobby Perpustakaan Pusat</span>
+              <strong>Lokasi Pengembalian:</strong> <span id="loanReturnLocation">-</span>
             </p>
 
             <!-- Simplified WhatsApp Button Only -->
@@ -675,7 +675,7 @@
           <!-- Right: Countdown Box -->
           <div class="countdown-box">
             <div class="countdown-label">SISA WAKTU PEMINJAMAN</div>
-            <div class="countdown-timer" id="loanCountdownTimer">00:58:19</div>
+            <div class="countdown-timer" id="loanCountdownTimer">00:00:00</div>
           </div>
         </div>
 
@@ -1474,9 +1474,9 @@
 
   <!-- Supabase JS Client v2 CDN & Integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/supabase-client.js?v=2.9"></script>
+  <script src="assets/js/supabase-client.js?v=3.0"></script>
 
   <!-- Core Script -->
-  <script src="assets/js/app.js?v=2.9"></script>
+  <script src="assets/js/app.js?v=3.0"></script>
 </body>
 </html>
