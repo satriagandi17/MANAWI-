@@ -306,10 +306,13 @@ class AppStore {
   getCurrentUserLoans() {
     if (!this.isUserLoggedIn()) return [];
     const user = this.state.currentUser;
+    const activeStatuses = new Set(["disetujui", "sedang dipinjam", "approved", "active"]);
+    const completedStatuses = new Set(["selesai", "completed", "returned"]);
     return this.state.incomingRequests.filter(req => {
       const isBorrower = (user.id && req.borrower && req.borrower.id === user.id) ||
                          (user.nim && req.borrower && req.borrower.nim === user.nim);
-      return isBorrower && (req.status === 'Disetujui' || req.status === 'Sedang Dipinjam');
+      const statusNorm = String(req.status || "").trim().toLowerCase();
+      return isBorrower && !completedStatuses.has(statusNorm) && activeStatuses.has(statusNorm);
     });
   }
 
@@ -1570,7 +1573,7 @@ function renderPermintaanTable() {
             ` : ''}
           </div>
         ` : `
-          <span style="font-weight: 600; font-size: 13px; color: ${req.status === 'Selesai' ? 'var(--color-hof)' : '#c51d24'};">
+          <span style="font-weight: 600; font-size: 13px; color: ${['selesai', 'completed', 'returned'].includes(String(req.status || '').trim().toLowerCase()) ? 'var(--color-hof)' : '#c51d24'};">
             ${req.status}
           </span>
         `}
@@ -1652,6 +1655,11 @@ function renderPinjamanSaya() {
   const banner = document.getElementById("loanReminderBanner");
   const loanDetailCard = container.querySelector(".loan-card-detail");
   const emptyCard = document.getElementById("emptyLoansCard");
+
+  if (countdownInterval) {
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
 
   if (!store.isUserLoggedIn()) {
     if (banner) banner.style.display = "none";
@@ -1813,20 +1821,88 @@ function renderPinjamanSaya() {
   countdownInterval = setInterval(tick, 1000);
 }
 
-function completeActiveLoan() {
+async function completeActiveLoan() {
   const myActiveLoans = store.getCurrentUserLoans();
-  if (myActiveLoans.length > 0) {
-    const loan = myActiveLoans[0];
-    loan.status = "Selesai";
-    loan.remainingSeconds = 0;
-    store.save();
+  if (myActiveLoans.length === 0) {
+    renderPinjamanSaya();
+    return;
   }
+
+  const loan = myActiveLoans[0];
+  const confirmBtn = document.getElementById("btnConfirmReturnLoan");
+  const prevBtnText = confirmBtn ? confirmBtn.textContent : "Konfirmasi Pengembalian Barang";
+  if (confirmBtn) {
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = "Memproses Pengembalian...";
+  }
+
+  const isSupabaseRequest = Boolean(
+    window.ManawiSupabase &&
+    loan.id &&
+    typeof loan.id === "string" &&
+    loan.id.includes("-") &&
+    loan.id.length > 20
+  );
+
+  // 1. Update status di tabel borrow_requests Supabase (status_pinjam: 'Selesai')
+  if (isSupabaseRequest) {
+    try {
+      await window.ManawiSupabase.sbUpdateRequestStatus(loan.id, "Selesai");
+    } catch (err) {
+      console.error("Gagal mengupdate status pengembalian di Supabase:", err);
+      if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = prevBtnText;
+      }
+      alert("Gagal mengonfirmasi pengembalian barang ke server: " + (err && err.message ? err.message : "Terjadi kesalahan koneksi / izin database."));
+      showToast("Gagal menyimpan pengembalian ke database.");
+      return;
+    }
+
+    // 2. Setelah borrow_requests berhasil diupdate, kembalikan status ketersediaan barang di tabel items
+    if (loan.itemId && typeof loan.itemId === "string" && loan.itemId.includes("-") && loan.itemId.length > 20) {
+      await window.ManawiSupabase.sbToggleItemAvailability(loan.itemId, true);
+    }
+  }
+
+  // 3. Perbarui state lokal secara sinkron hanya setelah update server sukses
+  store.updateRequestStatus(loan.id, "Selesai");
+  loan.remainingSeconds = 0;
+
+  if (loan.itemId) {
+    const itemObj = store.getItem(loan.itemId);
+    if (itemObj) {
+      itemObj.status = "Tersedia";
+    }
+  }
+  store.save();
+
+  if (countdownInterval) {
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
+
+  const banner = document.getElementById("loanReminderBanner");
+  if (banner) banner.style.display = "none";
 
   const waBtn = document.getElementById("loanOwnerWaBtn");
   if (waBtn) waBtn.style.display = "none";
 
+  if (confirmBtn) {
+    confirmBtn.disabled = false;
+    confirmBtn.textContent = prevBtnText;
+  }
+
   renderPinjamanSaya();
-  showToast("Peminjaman selesai! Terima kasih telah mengembalikan tepat waktu.");
+  renderPermintaanTable();
+  renderKatalog();
+  renderKelolaBarang();
+  renderDetail();
+  showToast("Pengembalian barang berhasil dikonfirmasi! Status tersimpan permanen.");
+
+  if (window.ManawiSupabase) {
+    await syncSupabaseData(true);
+  }
 }
 
 // ============================================================================
@@ -2526,6 +2602,7 @@ window.syncSupabaseData = syncSupabaseData;
 window.setScheduleMode = setScheduleMode;
 window.handleSlotDateChange = handleSlotDateChange;
 window.handleFlexibleScheduleChange = handleFlexibleScheduleChange;
+window.completeActiveLoan = completeActiveLoan;
 
 // ============================================================================
 // Global Event Binding & Initial Setup

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manawi — Sistem Peminjaman Barang Komunitas Mahasiswa</title>
   <link rel="icon" type="image/svg+xml" href="assets/images/logo-manawi.svg">
-  <link rel="stylesheet" href="assets/css/styles.css?v=3.2">
+  <link rel="stylesheet" href="assets/css/styles.css?v=3.3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -712,7 +712,7 @@
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
-          <button type="button" class="btn-primary-action" style="width: auto; padding: 10px 20px;" onclick="completeActiveLoan()">
+          <button type="button" id="btnConfirmReturnLoan" class="btn-primary-action" style="width: auto; padding: 10px 20px;" onclick="completeActiveLoan()">
             Konfirmasi Pengembalian Barang
           </button>
         </div>
@@ -1484,9 +1484,9 @@
 
   <!-- Supabase JS Client v2 CDN & Integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/supabase-client.js?v=3.2"></script>
+  <script src="assets/js/supabase-client.js?v=3.3"></script>
 
   <!-- Core Script -->
-  <script src="assets/js/app.js?v=3.2"></script>
+  <script src="assets/js/app.js?v=3.3"></script>
 </body>
 </html>

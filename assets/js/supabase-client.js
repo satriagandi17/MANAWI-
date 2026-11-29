@@ -388,13 +388,23 @@ async function sbInsertItem(itemData, ownerId) {
 }
 
 async function sbToggleItemAvailability(itemId, isAvailable) {
-  if (!sb) return;
-  const { error } = await sb
-    .from('items')
-    .update({ is_available: isAvailable, updated_at: new Date().toISOString() })
-    .eq('id', itemId);
+  if (!sb || !itemId) return { ok: false, error: null };
+  try {
+    const { data, error } = await sb
+      .from('items')
+      .update({ is_available: isAvailable, updated_at: new Date().toISOString() })
+      .eq('id', itemId)
+      .select();
 
-  if (error) console.warn("Failed to toggle item in Supabase:", error.message);
+    if (error) {
+      console.warn("Failed to toggle item in Supabase:", error.message);
+      return { ok: false, error };
+    }
+    return { ok: true, data };
+  } catch (err) {
+    console.warn("Exception toggling item availability:", err);
+    return { ok: false, error: err };
+  }
 }
 
 async function sbDeleteItem(itemId) {
@@ -539,7 +549,7 @@ async function sbCreateBorrowRequest(reqData) {
 }
 
 async function sbUpdateRequestStatus(requestId, status) {
-  if (!sb) return;
+  if (!sb) throw new Error("Supabase client not initialized.");
   const { data, error } = await sb
     .from('borrow_requests')
     .update({ 
@@ -550,6 +560,9 @@ async function sbUpdateRequestStatus(requestId, status) {
     .select();
 
   if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error("Status pinjaman tidak berubah di server (periksa izin RLS UPDATE pada tabel borrow_requests).");
+  }
   return data;
 }
 
