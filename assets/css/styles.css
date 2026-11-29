@@ -1642,6 +1642,20 @@ input, select, textarea {
   border-color: var(--color-hof);
 }
 
+.hidden {
+  display: none !important;
+}
+
+.cod-custom-input {
+  margin-top: 10px;
+  animation: codInputFadeIn 0.18s ease-out;
+}
+
+@keyframes codInputFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* KTM Upload Area with File Picker & Drag-Drop */
 .upload-dropzone {
   border: 2px dashed var(--color-deco);

@@ -1184,6 +1184,22 @@ function goToLoanForm() {
 // Layar 4: Formulir Peminjaman & Upload Foto KTM
 // ============================================================================
 
+function syncCustomCodInputVisibility(focusWhenShown = false) {
+  const codSelectEl = document.getElementById("formCodLocation");
+  const codCustomInputEl = document.getElementById("formCodLocationCustom");
+  if (!codSelectEl || !codCustomInputEl) return;
+
+  if (codSelectEl.value === "custom") {
+    codCustomInputEl.classList.remove("hidden");
+    codCustomInputEl.style.display = "block";
+    if (focusWhenShown) codCustomInputEl.focus();
+  } else {
+    codCustomInputEl.classList.add("hidden");
+    codCustomInputEl.style.display = "none";
+    codCustomInputEl.value = "";
+  }
+}
+
 function renderPinjamForm() {
   const item = store.getItem(store.selectedItemId) || store.state.items[0];
   const user = store.state.currentUser;
@@ -1205,6 +1221,8 @@ function renderPinjamForm() {
   if (borrowerWaEl) {
     borrowerWaEl.value = user.whatsapp || "";
   }
+
+  syncCustomCodInputVisibility(false);
 
   // Reset or show preview if already selected
   const previewBox = document.getElementById("ktmPreviewBox");
@@ -1297,7 +1315,25 @@ async function submitLoanApplication(e) {
     return;
   }
 
-  const codLocation = document.getElementById("formCodLocation").value;
+  const codSelectEl = document.getElementById("formCodLocation");
+  const codCustomInputEl = document.getElementById("formCodLocationCustom");
+  let codLocation = codSelectEl ? codSelectEl.value : "";
+
+  if (codLocation === "custom") {
+    const customCodVal = codCustomInputEl ? codCustomInputEl.value.trim() : "";
+    if (!customCodVal) {
+      showToast("Mohon isi lokasi titik temu COD terlebih dahulu.");
+      alert("Silakan ketik lokasi titik temu COD yang Anda inginkan sebelum mengirim pengajuan.");
+      if (codCustomInputEl) {
+        codCustomInputEl.classList.remove("hidden");
+        codCustomInputEl.style.display = "block";
+        codCustomInputEl.focus();
+      }
+      return;
+    }
+    codLocation = customCodVal;
+  }
+
   const borrowerWa = document.getElementById("formBorrowerWa") ? document.getElementById("formBorrowerWa").value.trim() : "";
 
   if (!borrowerWa) {
@@ -1430,6 +1466,10 @@ async function submitLoanApplication(e) {
 
   store.addRequest(newRequest);
   removeUploadedKtm();
+  if (codSelectEl) {
+    codSelectEl.selectedIndex = 0;
+    syncCustomCodInputVisibility(false);
+  }
   showToast("Pengajuan peminjaman berhasil dikirim ke pemilik barang!");
 
   // Redirect to catalog
@@ -2634,6 +2674,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       switchScreen("screen-katalog");
       renderKatalog();
     });
+  }
+
+  // Custom COD Location Dropdown Toggle
+  const formCodSelectEl = document.getElementById("formCodLocation");
+  if (formCodSelectEl) {
+    formCodSelectEl.addEventListener("change", () => syncCustomCodInputVisibility(true));
   }
 
   // KTM Upload Drag & Drop

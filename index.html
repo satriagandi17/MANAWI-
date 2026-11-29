@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manawi — Sistem Peminjaman Barang Komunitas Mahasiswa</title>
   <link rel="icon" type="image/svg+xml" href="assets/images/logo-manawi.svg">
-  <link rel="stylesheet" href="assets/css/styles.css?v=3.1">
+  <link rel="stylesheet" href="assets/css/styles.css?v=3.2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -549,7 +549,14 @@
               <option value="Kantin Fakultas Teknik">Kantin Fakultas Teknik</option>
               <option value="Gedung UKM / Student Center">Gedung UKM / Student Center</option>
               <option value="Koridor Rektorat Lt. 1">Koridor Rektorat Lt. 1</option>
+              <option value="custom">Lainnya (Ketik Lokasi Sendiri)...</option>
             </select>
+            <input type="text"
+                   id="formCodLocationCustom"
+                   class="form-input cod-custom-input hidden"
+                   placeholder="Ketik titik temu (misal: Depan Masjid Kampus, Parkiran FT, dll.)"
+                   maxlength="120"
+                   style="display: none;" />
           </div>
 
           <!-- Input Nomor WhatsApp Peminjam untuk Koordinasi COD -->
@@ -1477,9 +1484,9 @@
 
   <!-- Supabase JS Client v2 CDN & Integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/supabase-client.js?v=3.1"></script>
+  <script src="assets/js/supabase-client.js?v=3.2"></script>
 
   <!-- Core Script -->
-  <script src="assets/js/app.js?v=3.1"></script>
+  <script src="assets/js/app.js?v=3.2"></script>
 </body>
 </html>
